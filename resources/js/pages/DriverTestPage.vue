@@ -5,6 +5,7 @@
             <a>Xicar Driver</a>
             <Button v-if="!isOnline" @click="goOnline" label="Online" :loading="buttonLoading" />
             <Button v-if="isOnline" @click="goOffline" label="Offline" severity="danger" :loading="buttonLoading"  />
+            <a>adafasf</a>
 
             <Dialog v-model:visible="notificationModal" modal header="Booking Found!">
 
