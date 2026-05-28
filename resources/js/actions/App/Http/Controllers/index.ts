@@ -1,0 +1,12 @@
+import LoginController from './LoginController'
+import DriverController from './DriverController'
+import CustomerController from './CustomerController'
+import MiddlewareTestController from './MiddlewareTestController'
+const Controllers = {
+    LoginController: Object.assign(LoginController, LoginController),
+DriverController: Object.assign(DriverController, DriverController),
+CustomerController: Object.assign(CustomerController, CustomerController),
+MiddlewareTestController: Object.assign(MiddlewareTestController, MiddlewareTestController),
+}
+
+export default Controllers

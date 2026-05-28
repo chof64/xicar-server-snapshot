@@ -1,0 +1,18 @@
+<?php
+
+use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\DriverController;
+use App\Http\Controllers\CustomerController;
+
+Route::middleware('firebase.auth')->group(function () {
+    Route::middleware('role:driver')->group(function () {
+        Route::post('/driver/go-online', [DriverController::class, 'goOnline'])->name('driver.goOnline');
+        Route::post('/driver/update-location', [DriverController::class, 'updateLocation'])->name('driver.updateLocation');
+    });
+
+    Route::middleware('role:customer')->group(function () {
+        Route::post('/customer/create-booking', [CustomerController::class, 'createBooking'])->name('customer.createBooking');
+    });
+});
+
+Route::get('/customer/sendMessage', [CustomerController::class, 'sendMessage'])->name('customer.sendMessage');
