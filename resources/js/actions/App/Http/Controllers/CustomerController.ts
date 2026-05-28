@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:13
+ * @see app/Http/Controllers/CustomerController.php:15
  * @route '/api/customer/create-booking'
  */
 export const createBooking = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ createBooking.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:13
+ * @see app/Http/Controllers/CustomerController.php:15
  * @route '/api/customer/create-booking'
  */
 createBooking.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ createBooking.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:13
+ * @see app/Http/Controllers/CustomerController.php:15
  * @route '/api/customer/create-booking'
  */
 createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
     /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:13
+ * @see app/Http/Controllers/CustomerController.php:15
  * @route '/api/customer/create-booking'
  */
     const createBookingForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
             /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:13
+ * @see app/Http/Controllers/CustomerController.php:15
  * @route '/api/customer/create-booking'
  */
         createBookingForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -56,7 +56,7 @@ createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
     createBooking.form = createBookingForm
 /**
 * @see \App\Http\Controllers\CustomerController::sendMessage
- * @see app/Http/Controllers/CustomerController.php:30
+ * @see app/Http/Controllers/CustomerController.php:41
  * @route '/api/customer/sendMessage'
  */
 export const sendMessage = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -71,7 +71,7 @@ sendMessage.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerController::sendMessage
- * @see app/Http/Controllers/CustomerController.php:30
+ * @see app/Http/Controllers/CustomerController.php:41
  * @route '/api/customer/sendMessage'
  */
 sendMessage.url = (options?: RouteQueryOptions) => {
@@ -80,7 +80,7 @@ sendMessage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerController::sendMessage
- * @see app/Http/Controllers/CustomerController.php:30
+ * @see app/Http/Controllers/CustomerController.php:41
  * @route '/api/customer/sendMessage'
  */
 sendMessage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -89,7 +89,7 @@ sendMessage.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\CustomerController::sendMessage
- * @see app/Http/Controllers/CustomerController.php:30
+ * @see app/Http/Controllers/CustomerController.php:41
  * @route '/api/customer/sendMessage'
  */
 sendMessage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -99,7 +99,7 @@ sendMessage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\CustomerController::sendMessage
- * @see app/Http/Controllers/CustomerController.php:30
+ * @see app/Http/Controllers/CustomerController.php:41
  * @route '/api/customer/sendMessage'
  */
     const sendMessageForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -109,7 +109,7 @@ sendMessage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\CustomerController::sendMessage
- * @see app/Http/Controllers/CustomerController.php:30
+ * @see app/Http/Controllers/CustomerController.php:41
  * @route '/api/customer/sendMessage'
  */
         sendMessageForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -118,7 +118,7 @@ sendMessage.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\CustomerController::sendMessage
- * @see app/Http/Controllers/CustomerController.php:30
+ * @see app/Http/Controllers/CustomerController.php:41
  * @route '/api/customer/sendMessage'
  */
         sendMessageForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

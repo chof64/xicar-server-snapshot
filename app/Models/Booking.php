@@ -15,6 +15,7 @@ class Booking extends Model
         'dropoff_longitude',
         'dropoff_place_id',
         'scheduled_at',
+        'status',
     ];
 
     protected $attributes = [

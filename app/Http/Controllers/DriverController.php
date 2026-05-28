@@ -18,7 +18,7 @@ class DriverController extends Controller
 
         Redis::pipeline(function ($pipe) use ($driverId, $validated) {
             $pipe->hset("driver:data:{$driverId}:state", [
-                "status" => "online",
+                "status" => "available",
                 "latitude" => $validated['latitude'],
                 "longitude" => $validated['longitude'],
                 "last_seen" => now()->timestamp,
@@ -30,8 +30,6 @@ class DriverController extends Controller
                 $validated['latitude'],
                 $driverId
             );
-
-            $pipe->sadd("driver:indexed:available", $driverId);
         });
 
         return response()->json([

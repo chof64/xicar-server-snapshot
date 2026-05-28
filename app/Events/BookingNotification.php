@@ -14,14 +14,14 @@ class BookingNotification implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $bookingID;
+    public $booking;
     public $driverIDs;
     /**
      * Create a new event instance.
      */
-    public function __construct($bookingID, $driverIDs)
+    public function __construct($booking, $driverIDs)
     {
-        $this->bookingID = $bookingID;
+        $this->booking = $booking;
         $this->driverIDs = $driverIDs;
     }
 
@@ -47,7 +47,11 @@ class BookingNotification implements ShouldBroadcast
     public function broadcastWith()
     {
         return [
-            'bookingID' => $this->bookingID,
+            'bookingID' => $this->booking->id,
+            'pickup_latitude' => $this->booking->pickup_latitude,
+            'pickup_longitude' => $this->booking->pickup_longitude,
+            'dropoff_latitude' => $this->booking->dropoff_latitude,
+            'dropoff_longitude' => $this->booking->dropoff_longitude,
         ];
     }
 
