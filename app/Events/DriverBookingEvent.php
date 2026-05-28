@@ -10,20 +10,18 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class BookingNotification implements ShouldBroadcast
+class DriverBookingEvent implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
-    public $booking;
-    public $driverIDs;
     /**
      * Create a new event instance.
      */
-    public function __construct($booking, $driverIDs)
-    {
-        $this->booking = $booking;
-        $this->driverIDs = $driverIDs;
-    }
+    public function __construct(
+        public $booking, 
+        public $eventType, 
+        public $driverIDs
+    ) {}
 
     /**
      * Get the channels the event should broadcast on.
@@ -32,22 +30,16 @@ class BookingNotification implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
-        // return array_map(
-        //     fn ($id) => new PrivateChannel("driver.$id"),
-        //     $this->driverIDs
-        // );
-
         return collect($this->driverIDs)
             ->map(fn($id) => new Channel("driver.$id"))
             ->all();
-
-        // return new Channel('driver');
     }
 
     public function broadcastWith()
     {
         return [
-            'bookingID' => $this->booking->id,
+            'booking_id' => $this->booking->id,
+            'event_type' => $this->eventType,
             'pickup_latitude' => $this->booking->pickup_latitude,
             'pickup_longitude' => $this->booking->pickup_longitude,
             'dropoff_latitude' => $this->booking->dropoff_latitude,

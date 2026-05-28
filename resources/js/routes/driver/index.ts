@@ -55,8 +55,63 @@ goOnline.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     
     goOnline.form = goOnlineForm
 /**
-* @see \App\Http\Controllers\DriverController::updateLocation
+* @see \App\Http\Controllers\DriverController::goOffline
  * @see app/Http/Controllers/DriverController.php:42
+ * @route '/api/driver/go-offline'
+ */
+export const goOffline = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: goOffline.url(options),
+    method: 'post',
+})
+
+goOffline.definition = {
+    methods: ["post"],
+    url: '/api/driver/go-offline',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\DriverController::goOffline
+ * @see app/Http/Controllers/DriverController.php:42
+ * @route '/api/driver/go-offline'
+ */
+goOffline.url = (options?: RouteQueryOptions) => {
+    return goOffline.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverController::goOffline
+ * @see app/Http/Controllers/DriverController.php:42
+ * @route '/api/driver/go-offline'
+ */
+goOffline.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: goOffline.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\DriverController::goOffline
+ * @see app/Http/Controllers/DriverController.php:42
+ * @route '/api/driver/go-offline'
+ */
+    const goOfflineForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: goOffline.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\DriverController::goOffline
+ * @see app/Http/Controllers/DriverController.php:42
+ * @route '/api/driver/go-offline'
+ */
+        goOfflineForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: goOffline.url(options),
+            method: 'post',
+        })
+    
+    goOffline.form = goOfflineForm
+/**
+* @see \App\Http\Controllers\DriverController::updateLocation
+ * @see app/Http/Controllers/DriverController.php:58
  * @route '/api/driver/update-location'
  */
 export const updateLocation = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -71,7 +126,7 @@ updateLocation.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverController::updateLocation
- * @see app/Http/Controllers/DriverController.php:42
+ * @see app/Http/Controllers/DriverController.php:58
  * @route '/api/driver/update-location'
  */
 updateLocation.url = (options?: RouteQueryOptions) => {
@@ -80,7 +135,7 @@ updateLocation.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverController::updateLocation
- * @see app/Http/Controllers/DriverController.php:42
+ * @see app/Http/Controllers/DriverController.php:58
  * @route '/api/driver/update-location'
  */
 updateLocation.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -90,7 +145,7 @@ updateLocation.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
     /**
 * @see \App\Http\Controllers\DriverController::updateLocation
- * @see app/Http/Controllers/DriverController.php:42
+ * @see app/Http/Controllers/DriverController.php:58
  * @route '/api/driver/update-location'
  */
     const updateLocationForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -100,7 +155,7 @@ updateLocation.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
             /**
 * @see \App\Http\Controllers\DriverController::updateLocation
- * @see app/Http/Controllers/DriverController.php:42
+ * @see app/Http/Controllers/DriverController.php:58
  * @route '/api/driver/update-location'
  */
         updateLocationForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -111,6 +166,7 @@ updateLocation.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
     updateLocation.form = updateLocationForm
 const driver = {
     goOnline: Object.assign(goOnline, goOnline),
+goOffline: Object.assign(goOffline, goOffline),
 updateLocation: Object.assign(updateLocation, updateLocation),
 }
 

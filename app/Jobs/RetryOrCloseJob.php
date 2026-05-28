@@ -6,7 +6,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use App\Models\Booking;
 use Illuminate\Support\Facades\Redis;
-use App\Events\BookingEvent;
+use App\Events\ClientBookingEvent;
 use Illuminate\Queue\SerializesModels;
 
 class RetryOrCloseJob implements ShouldQueue
@@ -34,8 +34,9 @@ class RetryOrCloseJob implements ShouldQueue
         if ($retry >= 12) {
             $state['status'] = 'closed';
             Redis::hset("booking_match:{$this->booking->id}", $state);
+            Redis::expire("booking_match:{$this->booking->id}", 600);
             Booking::find($this->booking->id)->update(['status' => 'no_driver_found']);
-            broadcast(new BookingEvent($this->booking, 'closed'));
+            broadcast(new ClientBookingEvent($this->booking, 'closed'));
             return;
         }
 

@@ -5,7 +5,7 @@ namespace App\Jobs;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Redis;
-use App\Events\BookingNotification;
+use App\Events\DriverBookingEvent;
 
 class OfferToNextDriverJob implements ShouldQueue
 {
@@ -58,7 +58,7 @@ class OfferToNextDriverJob implements ShouldQueue
             ]);
         });
 
-        broadcast(new BookingNotification($this->booking, $driverID));
+        broadcast(new DriverBookingEvent($this->booking, 'found', $driverID));
 
         DriverResponseTimeoutJob::dispatch($this->booking, $driverID)
             ->delay(now()->addSeconds(5));

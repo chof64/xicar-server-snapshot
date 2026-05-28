@@ -59,7 +59,7 @@ class FindDriversJob_Old implements ShouldQueue
 
         // Event::dispatch(new BookingNotification($this->booking->id, $valid));
         // broadcast(new BookingNotification($this->booking->id, $valid))->toOthers();
-        broadcast(new BookingNotification($this->booking->id, $valid));
+        broadcast(new BookingFound($this->booking->id, $valid));
 
         Redis::hmset("booking:{$this->booking->id}:state", $booking_data); // ✅ hmset
         Redis::expire("booking:{$this->booking->id}:state", 20);

@@ -14,10 +14,10 @@ class DriverController extends Controller
     {
         $validated = $request->validated();
         $user = $request->user();
-        $driverId = $user['user_id'];
+        $driverID = $user['user_id'];
 
-        Redis::pipeline(function ($pipe) use ($driverId, $validated) {
-            $pipe->hset("driver:data:{$driverId}:state", [
+        Redis::pipeline(function ($pipe) use ($driverID, $validated) {
+            $pipe->hset("driver:data:{$driverID}:state", [
                 "status" => "available",
                 "latitude" => $validated['latitude'],
                 "longitude" => $validated['longitude'],
@@ -28,14 +28,30 @@ class DriverController extends Controller
                 "driver:indexed:geo",
                 $validated['longitude'],
                 $validated['latitude'],
-                $driverId
+                $driverID
             );
         });
 
         return response()->json([
             'code' => 'Driver_Online',
             'message' => `The driver is now online. Ready to receive bookings`,
-            'user_id' => $driverId,
+            'user_id' => $driverID,
+        ], 200);
+    }
+
+    public function goOffline(Request $request)
+    {
+        $user = $request->user();
+        $driverID = $user['user_id'];
+
+        Redis::pipeline(function ($pipe) use ($driverID) {
+            $pipe->hdel("driver:data:{$driverID}:state");
+            $pipe->zrem("driver:indexed:geo", $driverID);
+        });
+
+        return response()->json([
+            'code' => 'Driver_Offline',
+            'message' => 'The driver is now offline.',
         ], 200);
     }
 
@@ -43,25 +59,27 @@ class DriverController extends Controller
     {
         $validated = $request->validated();
         $user = $request->user();
-        $driverId = $user['user_id'];
+        $driverID = $user['user_id'];
 
-        Redis::pipeline(function ($pipe) use ($driverId, $validated) {
-            $pipe->hset("driver:data:{$driverId}:state", [
+        Redis::pipeline(function ($pipe) use ($driverID, $validated) {
+            $pipe->hset("driver:data:{$driverID}:state", [
                 "latitude" => $validated['latitude'],
                 "longitude" => $validated['longitude'],
                 "last_seen" => now()->timestamp,
             ]);
 
+            $pipe->expire("driver:data:{$driverID}:state", 600);
+
             $pipe->geoadd(
                 "driver:indexed:geo",
                 $validated['longitude'],
                 $validated['latitude'],
-                $driverId
+                $driverID
             );
         });
 
         Broadcast::event(new DriverLocationUpdated(
-            $driverId,
+            $driverID,
             $validated['latitude'],
             $validated['longitude']
         ));

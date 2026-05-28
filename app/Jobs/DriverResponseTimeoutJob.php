@@ -5,6 +5,7 @@ namespace App\Jobs;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Redis;
+use App\Events\DriverBookingEvent;
 
 class DriverResponseTimeoutJob implements ShouldQueue
 {

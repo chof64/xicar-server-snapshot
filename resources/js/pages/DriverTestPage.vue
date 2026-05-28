@@ -3,31 +3,64 @@
     <Toast position="bottom-right" />
         <div class="flex flex-col justify-center gap-4 border-2 p-4 bg-slate-200 rounded-2xl">
             <a>Xicar Driver</a>
-            <Button v-if="!isOnline" @click="goOnline" label="Online" />
-            <Button v-if="isOnline" @click="goOffline" label="Offline" severity="danger" />
+            <Button v-if="!isOnline" @click="goOnline" label="Online" :loading="buttonLoading" />
+            <Button v-if="isOnline" @click="goOffline" label="Offline" severity="danger" :loading="buttonLoading"  />
+
+            <Dialog v-model:visible="notificationModal" modal header="Booking Found!">
+
+                <div class="flex flex-col gap-4">
+                    <a>{{ `Booking ID: ${notificationData.bookingID}` }}</a>
+
+                    <div class="flex flex-row gap-8">
+                        <a>{{ `Pickup Latitude: ${notificationData.pickupLatitude}` }}</a>  
+                        <a>{{ `Pickup Longitude: ${notificationData.pickupLongitude}` }}</a>
+                    </div>
+
+                    <div class="flex flex-row gap-8">
+                        <a>{{ `Dropoff Latitude: ${notificationData.dropoffLatitude}` }}</a>
+                        <a>{{ `Dropoff Longitude: ${notificationData.dropoffLongitude}` }}</a>
+                    </div>
+
+                    <div class="flex flex-col">
+                        <Button fluid @click="acceptBooking" label="Accept Booking" />
+                    </div>
+                </div>
+            </Dialog>
         </div>
     </div>
 </template>
 
 <script setup>
-    import { InputText, Button, useToast } from 'primevue';
-    import { reactive, ref } from 'vue';
+    import { Button, Dialog, ProgressBar } from 'primevue';
+    import { reactive, ref, watch } from 'vue';
     import Toast from "primevue/toast";
     import axios from 'axios';
     import { useIntervalFn } from '@vueuse/core'
-
+    
     const updateInterval = 2000;
 
-    const toast = useToast();
+    const buttonLoading = ref(false);
     const isOnline = ref(false);
+    let timer = null
+
+    const notificationModal = ref(false);
+    const notificationData = reactive({
+        bookingID: "",
+        pickupLongitude: "",
+        pickupLatitude: "",
+        dropoffLongitude: "",
+        dropoffLatitude: "",
+    });
 
     function goOnline()
     {
+        buttonLoading.value = true;
         console.log(route('driver.goOnline'));
         const coords = getLocation();
 
         axios.post(route('driver.goOnline', coords))
             .then((res) => {
+                buttonLoading.value = false;
                 isOnline.value = true;
                 resume();
                 console.log(res);
@@ -37,8 +70,13 @@
 
     function goOffline()
     {
-        isOnline.value = false;
+        buttonLoading.value = true;
         pause();
+        axios.post(route('driver.goOffline'))
+            .then(() => {
+                isOnline.value = false;
+                buttonLoading.value = false;
+            });
     }
 
     function getLocation() {
@@ -57,8 +95,33 @@
     {
         const channel = window.Echo.channel(`driver.${user_id}`)
             .listen('.BookingNotification', (e) => {
-                toast.add({ severity: 'success', summary: `Booking received with id: ${e}`, life: 3000 });
                 console.log(e);
+                notificationModal.value = true;
+                notificationData.bookingID = e.booking_id;
+                notificationData.pickupLatitude = e.pickup_latitude;
+                notificationData.pickupLongitude = e.pickup_longitude;
+                notificationData.dropoffLatitude = e.dropoff_latitude;
+                notificationData.dropoffLongitude = e.dropoff_longitude;
             });
     }
+
+    function acceptBooking()
+    {
+        
+    }
+
+    watch(notificationModal, (val) => {
+        if (val) {
+            // clear any existing timer
+            if (timer) clearTimeout(timer)
+
+            timer = setTimeout(() => {
+            notificationModal.value = false
+            }, 5000) // ⬅️ change seconds here
+        } else {
+            // cleanup if manually closed
+            if (timer) clearTimeout(timer)
+            timer = null
+        }
+    })
 </script>
