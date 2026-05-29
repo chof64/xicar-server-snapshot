@@ -64,7 +64,7 @@ class AccountController extends Controller
 
         return response()->json([
             'type' => 'Account_Created',
-            'error' => 'User account created successfully',
+            'message' => 'User account created successfully',
         ], 201);
     }
 }
