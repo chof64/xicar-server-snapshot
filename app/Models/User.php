@@ -12,6 +12,7 @@ class User extends Model
         'middle_name',
         'last_name',
         'phone_number',
+        'role',
     ];
 
     protected $attributes = [
