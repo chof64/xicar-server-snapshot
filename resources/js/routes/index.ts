@@ -188,6 +188,61 @@ createUserAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> 
     
     createUserAccount.form = createUserAccountForm
 /**
+* @see \App\Http\Controllers\AccountController::createDriverAccount
+ * @see app/Http/Controllers/AccountController.php:71
+ * @route '/api/create-driver-account'
+ */
+export const createDriverAccount = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: createDriverAccount.url(options),
+    method: 'post',
+})
+
+createDriverAccount.definition = {
+    methods: ["post"],
+    url: '/api/create-driver-account',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\AccountController::createDriverAccount
+ * @see app/Http/Controllers/AccountController.php:71
+ * @route '/api/create-driver-account'
+ */
+createDriverAccount.url = (options?: RouteQueryOptions) => {
+    return createDriverAccount.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\AccountController::createDriverAccount
+ * @see app/Http/Controllers/AccountController.php:71
+ * @route '/api/create-driver-account'
+ */
+createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: createDriverAccount.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\AccountController::createDriverAccount
+ * @see app/Http/Controllers/AccountController.php:71
+ * @route '/api/create-driver-account'
+ */
+    const createDriverAccountForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: createDriverAccount.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\AccountController::createDriverAccount
+ * @see app/Http/Controllers/AccountController.php:71
+ * @route '/api/create-driver-account'
+ */
+        createDriverAccountForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: createDriverAccount.url(options),
+            method: 'post',
+        })
+    
+    createDriverAccount.form = createDriverAccountForm
+/**
 * @see \App\Http\Controllers\LoginController::dashboard
  * @see app/Http/Controllers/LoginController.php:16
  * @route '/dashboard'

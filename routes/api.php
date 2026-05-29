@@ -19,4 +19,5 @@ Route::middleware('firebase.auth')->group(function () {
 });
 
 Route::post('/create-user-account', [AccountController::class, 'createUserAccount'])->name('createUserAccount');
+Route::post('/create-driver-account', [AccountController::class, 'createDriverAccount'])->name('createDriverAccount');
 Route::get('/customer/sendMessage', [CustomerController::class, 'sendMessage'])->name('customer.sendMessage');
