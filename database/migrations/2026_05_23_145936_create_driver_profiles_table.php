@@ -14,9 +14,6 @@ return new class extends Migration
         Schema::create('driver_profiles', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('user_id');
-            $table->string('first_name');
-            $table->string('middle_name')->nullable();
-            $table->string('last_name');
             $table->string('address');
             $table->integer('zip_code');
             $table->unsignedBigInteger('profile_image_attachment_id');

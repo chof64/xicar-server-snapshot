@@ -133,6 +133,61 @@ logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     
     logout.form = logoutForm
 /**
+* @see \App\Http\Controllers\AccountController::createUserAccount
+ * @see app/Http/Controllers/AccountController.php:17
+ * @route '/api/create-user-account'
+ */
+export const createUserAccount = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: createUserAccount.url(options),
+    method: 'post',
+})
+
+createUserAccount.definition = {
+    methods: ["post"],
+    url: '/api/create-user-account',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\AccountController::createUserAccount
+ * @see app/Http/Controllers/AccountController.php:17
+ * @route '/api/create-user-account'
+ */
+createUserAccount.url = (options?: RouteQueryOptions) => {
+    return createUserAccount.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\AccountController::createUserAccount
+ * @see app/Http/Controllers/AccountController.php:17
+ * @route '/api/create-user-account'
+ */
+createUserAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: createUserAccount.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\AccountController::createUserAccount
+ * @see app/Http/Controllers/AccountController.php:17
+ * @route '/api/create-user-account'
+ */
+    const createUserAccountForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: createUserAccount.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\AccountController::createUserAccount
+ * @see app/Http/Controllers/AccountController.php:17
+ * @route '/api/create-user-account'
+ */
+        createUserAccountForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: createUserAccount.url(options),
+            method: 'post',
+        })
+    
+    createUserAccount.form = createUserAccountForm
+/**
 * @see \App\Http\Controllers\LoginController::dashboard
  * @see app/Http/Controllers/LoginController.php:16
  * @route '/dashboard'

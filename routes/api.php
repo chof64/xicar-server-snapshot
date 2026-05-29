@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\AccountController;
 
 Route::middleware('firebase.auth')->group(function () {
     Route::middleware('role:driver')->group(function () {
@@ -14,6 +15,8 @@ Route::middleware('firebase.auth')->group(function () {
     Route::middleware('role:customer')->group(function () {
         Route::post('/customer/create-booking', [CustomerController::class, 'createBooking'])->name('customer.createBooking');
     });
+
 });
 
+Route::post('/create-user-account', [AccountController::class, 'createUserAccount'])->name('createUserAccount');
 Route::get('/customer/sendMessage', [CustomerController::class, 'sendMessage'])->name('customer.sendMessage');

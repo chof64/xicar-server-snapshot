@@ -15,7 +15,11 @@ return new class extends Migration
             $table->id();
             $table->string('user_id');
             $table->enum('role', ['customer', 'driver', 'admin'])->default('customer');
-            $table->enum('status', ['active', 'suspended', 'banned'])->default('active');
+            $table->string('first_name')->nullable();
+            $table->string('middle_name')->nullable();
+            $table->string('last_name')->nullable();
+            $table->string('phone_number')->nullable();
+            $table->enum('status', ['active', 'unverified', 'suspended', 'banned'])->default('active');
             $table->timestamps();
             $table->softDeletes();
         });
