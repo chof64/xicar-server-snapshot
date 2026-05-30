@@ -22,7 +22,7 @@ jobs:
             git fetch origin production
 
             echo "Pulling latest code..."
-            git reset --hard origin/main
+            git reset --hard origin/production
 
             echo "Cleaning local code..."
             git clean -fd
