@@ -151,8 +151,9 @@ class DriverController extends Controller
 
     public function getProfileCard(Request $request)
     {
+        $user = $request->user();
+        $user = User::with('driverProfile')->find($user['user_id']);
         $user = $request->user()->with('driverProfile');
-        $driverProfile = $user->driverProfile;
         return response()->json([
             'data' => $driverProfile ? [
                 'name' => "{$user->first_name} {$user->last_name}",

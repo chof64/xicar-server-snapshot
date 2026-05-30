@@ -15,8 +15,7 @@ class FirebaseService
         return Cache::remember($cacheKey, now()->addMinutes(10), function () use ($sessionToken) {
             $verifiedToken = Firebase::auth()->verifyIdToken($sessionToken, false);
             $uid = $verifiedToken->claims()->get('sub');
-            // $user = User::where('user_id', $uid)->first();
-            $user = User::find($uid);
+            $user = User::where('user_id', $uid)->first();
 
             if (!$user) {
                 $user = User::create([
@@ -24,7 +23,10 @@ class FirebaseService
                 ]);
             }
 
-            return $user;
+            return [
+                'user_id' => $uid,
+                'role' => $user['role'],
+            ];
         });
     }
 }
