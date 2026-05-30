@@ -1,3 +1,3 @@
 <template>
-    <a>If you can see this, then you are authenticated</a>
+    <a>Hello if you can see this, then you are authenticated</a>
 </template>
