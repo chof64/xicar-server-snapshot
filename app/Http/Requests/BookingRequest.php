@@ -28,6 +28,7 @@ class BookingRequest extends FormRequest
             'dropoff_longitude' => ['required', 'numeric', 'between:-180,180'],
             'dropoff_latitude' => ['required', 'numeric', 'between:-90,90'],
             'scheduled_at' => ['nullable', 'date'],
+            'fare' => ['required', 'numeric', 'max:999999999999.99'],
         ];
     }
 }

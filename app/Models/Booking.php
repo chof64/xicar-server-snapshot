@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Booking extends Model
 {
     protected $fillable = [
-        'user_id',
+        'customer_id',
         'pickup_latitude',
         'pickup_longitude',
         'pickup_place_id',
@@ -15,7 +15,7 @@ class Booking extends Model
         'dropoff_longitude',
         'dropoff_place_id',
         'scheduled_at',
-        'status',
+        'fare',
     ];
 
     protected $attributes = [

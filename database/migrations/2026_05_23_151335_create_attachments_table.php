@@ -13,9 +13,10 @@ return new class extends Migration
     {
         Schema::create('attachments', function (Blueprint $table) {
             $table->id();
-            $table->string('file_name');
-            $table->enum('type', ['document', 'image']);
-            $table->string('link');
+            $table->unsignedBigInteger('attachmentable_id');
+            $table->string('attachmentable_type');
+            $table->string('filename');
+            $table->string('file_path');
             $table->softDeletes();
         });
     }

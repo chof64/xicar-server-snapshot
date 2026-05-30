@@ -10,6 +10,8 @@ Route::middleware('firebase.auth')->group(function () {
         Route::post('/driver/go-online', [DriverController::class, 'goOnline'])->name('driver.goOnline');
         Route::post('/driver/go-offline', [DriverController::class, 'goOffline'])->name('driver.goOffline');
         Route::post('/driver/update-location', [DriverController::class, 'updateLocation'])->name('driver.updateLocation');
+        Route::post('/driver/create-profile', [DriverController::class, 'createProfile'])->name('driver.createProfile');
+        Route::get('/driver/get-profile-card', [DriverController::class, 'getProfileCard'])->name('driver.getProfileCard');
     });
 
     Route::middleware('role:customer')->group(function () {

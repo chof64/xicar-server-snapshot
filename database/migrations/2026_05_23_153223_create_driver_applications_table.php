@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->unsignedBigInteger('driver_profile_id');
             $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
-            $table->mediumText('rejected_reason');
+            $table->mediumText('rejected_reason')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });

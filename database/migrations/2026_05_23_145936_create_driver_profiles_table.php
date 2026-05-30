@@ -13,26 +13,23 @@ return new class extends Migration
     {
         Schema::create('driver_profiles', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id');
-            $table->string('address');
+            $table->string('user_id');
+            $table->integer('driver_license_number');
+            $table->string('ltfrb_case_number');
+            $table->string('home_address');
+            $table->string('city');
+            $table->string('province');
             $table->integer('zip_code');
-            $table->unsignedBigInteger('profile_image_attachment_id');
 
-            $table->integer('ltfrb_case_number');
-            $table->unsignedBigInteger('ltfrb_image_attachment_id');
-
-            $table->string('license_number');
-            $table->string('license_plate');
-            $table->unsignedBigInteger('license_image_attachment_id');
-
+            $table->string('vehicle_type');
+            $table->string('license_plate_number');
             $table->string('vehicle_color');
-            $table->string('vehicle_brand');
-            $table->unsignedBigInteger('driver_service_type_id');
-
+            $table->integer('body_number')->nullable();
             $table->date('vehicle_registration_date');
-            $table->date('vehicle_expiration_date');
-            $table->unsignedBigInteger('vehicle_image_attachment_id');
-            $table->unsignedBigInteger('orcr_image_attachment_id');
+
+            $table->decimal('rating', 3, 2)->nullable();
+
+            $table->unsignedBigInteger('driver_service_type_id')->nullable();
 
             $table->timestamps();
             $table->softDeletes();

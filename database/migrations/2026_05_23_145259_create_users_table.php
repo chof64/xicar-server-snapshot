@@ -12,8 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->id();
-            $table->string('user_id');
+            $table->string('user_id')->primary();
             $table->enum('role', ['customer', 'driver', 'admin'])->default('customer');
             $table->string('first_name')->nullable();
             $table->string('middle_name')->nullable();

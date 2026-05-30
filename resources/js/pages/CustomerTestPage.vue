@@ -38,6 +38,7 @@
         dropoff_latitude: "",
         dropoff_longitude: "",
         scheduled_at: "",
+        fare: "10.10",
     });
 
     function createBooking()

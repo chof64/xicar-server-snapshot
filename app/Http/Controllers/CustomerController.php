@@ -17,7 +17,7 @@ class CustomerController extends Controller
         $validated = $request->validated();
         $user = $request->user();
 
-        $validated['user_id'] = $user['user_id'];
+        $validated['customer_id'] = $user['user_id'];
 
         $booking = Booking::create($validated);
         

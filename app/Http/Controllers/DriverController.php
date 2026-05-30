@@ -7,6 +7,10 @@ use Illuminate\Support\Facades\Redis;
 use App\Http\Requests\LocationRequest;
 use Illuminate\Support\Facades\Broadcast;
 use App\Events\DriverLocationUpdated;
+use App\Http\Requests\DriverProfileRequest;
+use App\Models\DriverProfile;
+use App\Models\Attachment;
+use Illuminate\Support\Facades\DB;
 
 class DriverController extends Controller
 {
@@ -87,6 +91,77 @@ class DriverController extends Controller
         return response()->json([
             'code' => 'Location_Updated',
             'message' => `The driver's location has been updated`,
+        ], 200);
+    }
+
+    public function createProfile(DriverProfileRequest $request)
+    {
+        $validated = $request->validated();
+        $user = $request->user();
+        $driverID = $user['user_id'];
+        $validated['user_id'] = $driverID;
+        
+        DB::transaction(function () use ($validated, $driverID) {
+            $driverProfile = DriverProfile::create($validated);
+            $driverProfile->driverApplication()->create();
+
+            Attachment::saveAttachment(
+                $driverProfile,
+                $validated['profile_picture_attachment'],
+                "image/{$driverID}",
+                'profile',
+            );
+            Attachment::saveAttachment(
+                $driverProfile,
+                $validated['driver_license_attachment'],
+                "image/{$driverID}/documents",
+                'driver_license',
+            );
+            Attachment::saveAttachment(
+                $driverProfile,
+                $validated['license_plate_attachment'],
+                "image/{$driverID}/documents",
+                'license_plate',
+            );
+            Attachment::saveAttachment(
+                $driverProfile,
+                $validated['vehicle_photo_attachment'],
+                "image/{$driverID}/documents",
+                'vehicle_photo',
+            );
+            Attachment::saveAttachment(
+                $driverProfile,
+                $validated['ltfrb_franchise_attachment'],
+                "image/{$driverID}/documents",
+                'ltfrb_franchise',
+            );
+            Attachment::saveAttachment(
+                $driverProfile,
+                $validated['orcr_attachment'],
+                "image/{$driverID}/documents",
+                'orcr',
+            );
+        });
+
+        return response()->json([
+            'code' => 'Profile_Updated',
+            'message' => `The driver's profile has been updated`,
+        ], 200);
+    }
+
+    public function getProfileCard(Request $request)
+    {
+        $user = $request->user()->with('driverProfile');
+        $driverProfile = $user->driverProfile;
+        return response()->json([
+            'data' => $driverProfile ? [
+                'name' => "{$user->first_name} {$user->last_name}",
+                'rating' => $driverProfile->rating,
+                'plate' => $driverProfile->license_plate_number,
+                'body' => $driverProfile->body_number,
+                'color' => $driverProfile->vehicle_color,
+                'type' => $driverProfile->vehicle_type,
+            ] : null,
         ], 200);
     }
 }

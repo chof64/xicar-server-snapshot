@@ -36,7 +36,7 @@ class OfferToNextDriverJob implements ShouldQueue
             $driverID = array_shift($driverQueue);
 
             if ($driverID === null) {
-                RetryOrCloseJob::dispatch($this->booking);
+                RetryOrCloseJob::dispatch($this->booking)->delay(now()->addSeconds(5));
                 return;
             }
 

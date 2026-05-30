@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('bookings', function (Blueprint $table) {
             $table->id();
-            $table->string('user_id');
+            $table->string('customer_id');
             $table->string('driver_id')->nullable();
             $table->enum('status', ['pending', 'scheduled','in_progress', 'completed', 'canceled', 'no_driver_found'])->default('pending');
 
@@ -26,6 +26,8 @@ return new class extends Migration
             $table->string('dropoff_place_id')->nullable()->index();
 
             $table->dateTime('scheduled_at')->nullable();
+
+            $table->decimal('fare', 14, 2);
 
             $table->enum('cancelled_by', ['user', 'driver'])->nullable();
             $table->text('cancellation_reason')->nullable();
