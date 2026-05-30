@@ -21,6 +21,7 @@ class User extends Model
 
     protected $attributes = [
         'status' => 'active',
+        'role' => 'customer',
     ];
 
     public function driverProfile()
