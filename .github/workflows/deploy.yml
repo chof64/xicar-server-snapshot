@@ -1,0 +1,46 @@
+name: Deploy Laravel
+
+on:
+  push:
+    branches: [ production ]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SSH_PRIVATE_KEY }}
+          script: |
+            cd /var/www/app
+
+            echo "Fetching for changes..."
+            git fetch origin production
+
+            echo "Pulling latest code..."
+            git reset --hard origin/main
+
+            echo "Cleaning local code..."
+            git clean -fd
+
+            echo "Installing PHP deps..."
+            composer install --no-dev --optimize-autoloader
+
+            echo "Installing Node deps..."
+            npm install
+
+            echo "Building frontend..."
+            npm run build
+
+            echo "Running Laravel optimizations..."
+            php artisan migrate --force
+            php artisan config:cache
+            php artisan route:cache
+            php artisan view:cache
+
+            echo "Restarting queue..."
+            php artisan queue:restart
