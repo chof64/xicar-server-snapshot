@@ -31,11 +31,14 @@ class RetryOrCloseJob implements ShouldQueue
 
         $radiusSteps = [1000, 2000, 3000];
 
-        if ($retry >= 12) {
+        if ($retry >= 1) {
             $state['status'] = 'closed';
             Redis::hset("booking_match:{$this->booking->id}", $state);
             Redis::expire("booking_match:{$this->booking->id}", 600);
-            Booking::find($this->booking->id)->update(['status' => 'no_driver_found']);
+            Booking::where('id', $this->booking->id)->update([
+                'status' => 'no_driver_found',
+            ]);
+            // Booking::find($this->booking->id)->update(['status' => 'no_driver_found']);
             broadcast(new ClientBookingEvent($this->booking, 'closed'));
             return;
         }
