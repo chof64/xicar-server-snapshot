@@ -31,7 +31,7 @@ class RetryOrCloseJob implements ShouldQueue
 
         $radiusSteps = [1000, 2000, 3000];
 
-        if ($retry >= 1) {
+        if ($retry >= 12) {
             $state['status'] = 'closed';
             Redis::hset("booking_match:{$this->booking->id}", $state);
             Redis::expire("booking_match:{$this->booking->id}", 600);
