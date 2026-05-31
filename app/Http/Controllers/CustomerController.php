@@ -25,8 +25,8 @@ class CustomerController extends Controller
             "status" => "searching",
             "retry_count" => 0,
             "radius" => 2000,
-            "driver_queue" => [],
-            "current_driver" => null,
+            "driver_queue" => json_encode([]),
+            "current_driver" => '',
         ]);
 
         FindDriverJob::dispatch($booking);
