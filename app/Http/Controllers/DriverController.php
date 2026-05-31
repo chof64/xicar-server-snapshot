@@ -156,6 +156,7 @@ class DriverController extends Controller
         $user = $request->user()->with('driverProfile');
         return response()->json([
             'data' => $driverProfile ? [
+                'user_id' => $user->user_id,
                 'name' => "{$user->first_name} {$user->last_name}",
                 'rating' => $driverProfile->rating,
                 'plate' => $driverProfile->license_plate_number,
