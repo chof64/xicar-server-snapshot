@@ -20,7 +20,7 @@ class User extends Model
     ];
 
     protected $attributes = [
-        'status' => 'active',
+        'status' => 'pending',
         'role' => 'customer',
     ];
 
