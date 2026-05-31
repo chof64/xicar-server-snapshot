@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('middle_name')->nullable();
             $table->string('last_name')->nullable();
             $table->string('phone_number')->nullable();
-            $table->enum('status', ['active', 'unverified', 'suspended', 'banned'])->default('active');
+            $table->enum('status', ['pending', 'active', 'unverified', 'suspended', 'banned'])->default('pending');
             $table->timestamps();
             $table->softDeletes();
         });
