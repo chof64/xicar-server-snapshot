@@ -48,7 +48,7 @@ class OfferToNextDriverJob implements ShouldQueue
         $booking = $this->booking;
 
         Redis::pipeline(function ($pipe) use ($booking, $driverID, $state, $driverQueue) {
-            $state['driver_queue'] = $driverQueue;
+            $state['driver_queue'] = json_encode($driverQueue);
             $state['current_driver'] = $driverID;
             $state['status'] = 'offered';
             $pipe->hset("booking_match:{$booking->id}", $state);

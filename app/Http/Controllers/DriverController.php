@@ -11,6 +11,7 @@ use App\Http\Requests\DriverProfileRequest;
 use App\Models\DriverProfile;
 use App\Models\Attachment;
 use Illuminate\Support\Facades\DB;
+use App\Models\User;
 
 class DriverController extends Controller
 {
@@ -38,7 +39,7 @@ class DriverController extends Controller
 
         return response()->json([
             'code' => 'Driver_Online',
-            'message' => `The driver is now online. Ready to receive bookings`,
+            'message' => 'The driver is now online. Ready to receive bookings',
             'user_id' => $driverID,
         ], 200);
     }
@@ -49,7 +50,7 @@ class DriverController extends Controller
         $driverID = $user['user_id'];
 
         Redis::pipeline(function ($pipe) use ($driverID) {
-            $pipe->hdel("driver:data:{$driverID}:state");
+            $pipe->del("driver:data:{$driverID}:state");
             $pipe->zrem("driver:indexed:geo", $driverID);
         });
 
@@ -109,7 +110,7 @@ class DriverController extends Controller
                 $driverProfile,
                 $validated['profile_picture_attachment'],
                 "image/{$driverID}",
-                'profile',
+                'profile_picture',
             );
             Attachment::saveAttachment(
                 $driverProfile,
@@ -153,7 +154,7 @@ class DriverController extends Controller
     {
         $user = $request->user();
         $user = User::with('driverProfile')->find($user['user_id']);
-        $user = $request->user()->with('driverProfile');
+        $driverProfile = $user->driverProfile;
         return response()->json([
             'data' => $driverProfile ? [
                 'user_id' => $user->user_id,

@@ -24,7 +24,7 @@ class BookingRequest extends FormRequest
     {
         return [
             'pickup_longitude' => ['required', 'numeric', 'between:-180,180'],
-            'pickup_latitude' => ['required', 'numeric', 'between:-90,180'],
+            'pickup_latitude' => ['required', 'numeric', 'between:-90,90'],
             'dropoff_longitude' => ['required', 'numeric', 'between:-180,180'],
             'dropoff_latitude' => ['required', 'numeric', 'between:-90,90'],
             'scheduled_at' => ['nullable', 'date'],

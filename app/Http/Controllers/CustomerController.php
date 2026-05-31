@@ -34,7 +34,7 @@ class CustomerController extends Controller
 
         return response()->json([
             'code' => 'Booking_Created',
-            'message' => `The customer booking has been created successfuly`,
+            'message' => 'The customer booking has been created successfuly',
         ], 200);
     }
 
