@@ -12,7 +12,7 @@ Route::middleware('firebase.auth')->group(function () {
         Route::post('/driver/update-location', [DriverController::class, 'updateLocation'])->name('driver.updateLocation');
         Route::post('/driver/create-profile', [DriverController::class, 'createProfile'])->name('driver.createProfile');
         Route::get('/driver/get-profile-card', [DriverController::class, 'getProfileCard'])->name('driver.getProfileCard');
-        Route::post('/driver/bookings/{bookingID}/accept', [DriverController::class , 'acceptBooking'])->name('driver.acceptBooking')
+        Route::post('/driver/bookings/{bookingID}/accept', [DriverController::class , 'acceptBooking'])->name('driver.acceptBooking');
     });
 
     Route::middleware('role:customer')->group(function () {
