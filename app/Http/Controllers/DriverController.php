@@ -12,6 +12,7 @@ use App\Models\DriverProfile;
 use App\Models\Attachment;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
+use App\Models\Booking;
 
 class DriverController extends Controller
 {
@@ -91,7 +92,7 @@ class DriverController extends Controller
 
         return response()->json([
             'code' => 'Location_Updated',
-            'message' => `The driver's location has been updated`,
+            'message' => "The driver's location has been updated",
         ], 200);
     }
 
@@ -146,15 +147,16 @@ class DriverController extends Controller
 
         return response()->json([
             'code' => 'Profile_Updated',
-            'message' => `The driver's profile has been updated`,
+            'message' => "The driver's profile has been updated",
         ], 200);
     }
 
     public function getProfileCard(Request $request)
     {
         $user = $request->user();
-        $user = User::with('driverProfile')->find($user['user_id']);
+        $user = User::with('driverProfile.driverApplication')->find($user['user_id']);
         $driverProfile = $user->driverProfile;
+        $driverApplication = $driverProfile->driverApplication;
         return response()->json([
             'data' => $driverProfile ? [
                 'user_id' => $user->user_id,
@@ -164,7 +166,53 @@ class DriverController extends Controller
                 'body' => $driverProfile->body_number,
                 'color' => $driverProfile->vehicle_color,
                 'type' => $driverProfile->vehicle_type,
+                'status' => $driverApplication->status,
             ] : null,
         ], 200);
+    }
+
+    public function acceptBooking(string $bookingID, Request $request)
+    {
+        $user = $request->user();
+        $driverID = $user['user_id'];
+
+        $driver = Redis::hgetall("driver:data:{$driverID}:state");
+        if (empty($driver)) {
+            return response()->json([
+                'code' => 'Missing_Driver_State',
+                'message' => 'The current driver state is missing',
+            ], 404);
+        }
+
+        if ($driver['status'] != 'notified') {
+            return response()->json([
+                'code' => 'Invalid_Driver_State',
+                'message' => 'The current driver was not assigned',
+            ], 409);
+        }
+
+        $state = Redis::hgetall("booking_match:{$bookingID}");
+        if (empty($state)) {
+            return response()->json([
+                'code' => 'Missing_Booking',
+                'message' => 'The requested booking is missing',
+            ], 404);
+        }
+
+        if ($state['current_driver'] != $driverID) {
+            return response()->json([
+                'code' => 'Driver_Mismatch',
+                'message' => 'The requested booking has different assigned driver',
+            ], 409);
+        }
+
+        if ($state['status'] != 'offered') {
+            return response()->json([
+                'code' => 'Invalid_Booking_State',
+                'message' => 'The requested booking is not available',
+            ], 409);
+        }
+
+        // do something
     }
 }

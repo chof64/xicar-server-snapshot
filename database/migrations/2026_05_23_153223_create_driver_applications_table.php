@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('driver_applications', function (Blueprint $table) {
             $table->id();
             $table->unsignedBigInteger('driver_profile_id');
-            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->enum('status', ['pending', 're-approval', 'approved', 'rejected'])->default('pending');
             $table->mediumText('rejected_reason')->nullable();
             $table->timestamps();
             $table->softDeletes();
