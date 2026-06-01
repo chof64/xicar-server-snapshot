@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('driver_profiles', function (Blueprint $table) {
             $table->id();
             $table->string('user_id');
-            $table->integer('driver_license_number');
+            $table->string('driver_license_number');
             $table->string('ltfrb_case_number');
             $table->string('home_address');
             $table->string('city');
