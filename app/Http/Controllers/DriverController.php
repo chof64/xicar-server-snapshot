@@ -14,6 +14,8 @@ use App\RedisKeys\BookingKeys;
 
 class DriverController extends Controller
 {
+    private const ACTIVE_WINDOW_SECONDS = 30;
+
     public function goOnline(LocationRequest $request)
     {
         $validated = $request->validated();
@@ -24,7 +26,7 @@ class DriverController extends Controller
             return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($validated, $driverID) {
                 $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
 
-                if (!empty($driverState)) {
+                if (!empty($driverState) && $driverState['lastSeen'] < now()->subSeconds(self::ACTIVE_WINDOW_SECONDS)->timestamp) {
                     return response()->json([
                         'code' => 'Already_Online',
                         'message' => 'Driver is already online',
