@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use App\RedisKeys\DriverKeys;
 use App\RedisKeys\BookingKeys;
+use App\Models\Booking;
 
 class DriverController extends Controller
 {
@@ -180,7 +181,21 @@ class DriverController extends Controller
                         'message' => 'The requested booking is at invalid state',
                     ], 404);
                 }
-            
+
+                Booking::find($bookingID)->update([
+                    'status' => 'in_progress',
+                ]);
+                
+                $pipe = Redis::pipeline();
+                $pipe->hset(DriverKeys::getStateKey($driverID), [
+                    'status' => 'occupied',
+                    'booking' => $bookingID,
+                ]);
+                $pipe->hset(BookingKeys::getBookingKey($bookingID), [
+                    'status' => 'on_the_way',
+                ]);
+                $pipe->exec();
+
             });
         } catch (LockTimeoutException $e) { 
             return response()->json([

@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\DriverController::goOnline
- * @see app/Http/Controllers/DriverController.php:19
+ * @see app/Http/Controllers/DriverController.php:20
  * @route '/api/driver/go-online'
  */
 export const goOnline = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ goOnline.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverController::goOnline
- * @see app/Http/Controllers/DriverController.php:19
+ * @see app/Http/Controllers/DriverController.php:20
  * @route '/api/driver/go-online'
  */
 goOnline.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ goOnline.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverController::goOnline
- * @see app/Http/Controllers/DriverController.php:19
+ * @see app/Http/Controllers/DriverController.php:20
  * @route '/api/driver/go-online'
  */
 goOnline.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ goOnline.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\DriverController::goOnline
- * @see app/Http/Controllers/DriverController.php:19
+ * @see app/Http/Controllers/DriverController.php:20
  * @route '/api/driver/go-online'
  */
     const goOnlineForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ goOnline.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\DriverController::goOnline
- * @see app/Http/Controllers/DriverController.php:19
+ * @see app/Http/Controllers/DriverController.php:20
  * @route '/api/driver/go-online'
  */
         goOnlineForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -56,7 +56,7 @@ goOnline.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     goOnline.form = goOnlineForm
 /**
 * @see \App\Http\Controllers\DriverController::goOffline
- * @see app/Http/Controllers/DriverController.php:67
+ * @see app/Http/Controllers/DriverController.php:68
  * @route '/api/driver/go-offline'
  */
 export const goOffline = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -71,7 +71,7 @@ goOffline.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverController::goOffline
- * @see app/Http/Controllers/DriverController.php:67
+ * @see app/Http/Controllers/DriverController.php:68
  * @route '/api/driver/go-offline'
  */
 goOffline.url = (options?: RouteQueryOptions) => {
@@ -80,7 +80,7 @@ goOffline.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverController::goOffline
- * @see app/Http/Controllers/DriverController.php:67
+ * @see app/Http/Controllers/DriverController.php:68
  * @route '/api/driver/go-offline'
  */
 goOffline.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -90,7 +90,7 @@ goOffline.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\DriverController::goOffline
- * @see app/Http/Controllers/DriverController.php:67
+ * @see app/Http/Controllers/DriverController.php:68
  * @route '/api/driver/go-offline'
  */
     const goOfflineForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -100,7 +100,7 @@ goOffline.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\DriverController::goOffline
- * @see app/Http/Controllers/DriverController.php:67
+ * @see app/Http/Controllers/DriverController.php:68
  * @route '/api/driver/go-offline'
  */
         goOfflineForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -111,7 +111,7 @@ goOffline.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     goOffline.form = goOfflineForm
 /**
 * @see \App\Http\Controllers\DriverController::updateLocation
- * @see app/Http/Controllers/DriverController.php:108
+ * @see app/Http/Controllers/DriverController.php:109
  * @route '/api/driver/update-location'
  */
 export const updateLocation = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -126,7 +126,7 @@ updateLocation.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverController::updateLocation
- * @see app/Http/Controllers/DriverController.php:108
+ * @see app/Http/Controllers/DriverController.php:109
  * @route '/api/driver/update-location'
  */
 updateLocation.url = (options?: RouteQueryOptions) => {
@@ -135,7 +135,7 @@ updateLocation.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverController::updateLocation
- * @see app/Http/Controllers/DriverController.php:108
+ * @see app/Http/Controllers/DriverController.php:109
  * @route '/api/driver/update-location'
  */
 updateLocation.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -145,7 +145,7 @@ updateLocation.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
     /**
 * @see \App\Http\Controllers\DriverController::updateLocation
- * @see app/Http/Controllers/DriverController.php:108
+ * @see app/Http/Controllers/DriverController.php:109
  * @route '/api/driver/update-location'
  */
     const updateLocationForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -155,7 +155,7 @@ updateLocation.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
             /**
 * @see \App\Http\Controllers\DriverController::updateLocation
- * @see app/Http/Controllers/DriverController.php:108
+ * @see app/Http/Controllers/DriverController.php:109
  * @route '/api/driver/update-location'
  */
         updateLocationForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -166,7 +166,7 @@ updateLocation.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
     updateLocation.form = updateLocationForm
 /**
 * @see \App\Http\Controllers\DriverController::acceptBooking
- * @see app/Http/Controllers/DriverController.php:161
+ * @see app/Http/Controllers/DriverController.php:162
  * @route '/api/driver/bookings/{bookingID}/accept'
  */
 export const acceptBooking = (args: { bookingID: string | number } | [bookingID: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -181,7 +181,7 @@ acceptBooking.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverController::acceptBooking
- * @see app/Http/Controllers/DriverController.php:161
+ * @see app/Http/Controllers/DriverController.php:162
  * @route '/api/driver/bookings/{bookingID}/accept'
  */
 acceptBooking.url = (args: { bookingID: string | number } | [bookingID: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -209,7 +209,7 @@ acceptBooking.url = (args: { bookingID: string | number } | [bookingID: string |
 
 /**
 * @see \App\Http\Controllers\DriverController::acceptBooking
- * @see app/Http/Controllers/DriverController.php:161
+ * @see app/Http/Controllers/DriverController.php:162
  * @route '/api/driver/bookings/{bookingID}/accept'
  */
 acceptBooking.post = (args: { bookingID: string | number } | [bookingID: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -219,7 +219,7 @@ acceptBooking.post = (args: { bookingID: string | number } | [bookingID: string 
 
     /**
 * @see \App\Http\Controllers\DriverController::acceptBooking
- * @see app/Http/Controllers/DriverController.php:161
+ * @see app/Http/Controllers/DriverController.php:162
  * @route '/api/driver/bookings/{bookingID}/accept'
  */
     const acceptBookingForm = (args: { bookingID: string | number } | [bookingID: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -229,7 +229,7 @@ acceptBooking.post = (args: { bookingID: string | number } | [bookingID: string 
 
             /**
 * @see \App\Http\Controllers\DriverController::acceptBooking
- * @see app/Http/Controllers/DriverController.php:161
+ * @see app/Http/Controllers/DriverController.php:162
  * @route '/api/driver/bookings/{bookingID}/accept'
  */
         acceptBookingForm.post = (args: { bookingID: string | number } | [bookingID: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
