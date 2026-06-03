@@ -27,6 +27,9 @@ class FindDriverJob implements ShouldQueue
     public function handle(): void
     {
         $state = Redis::hgetall("booking_match:{$this->booking->id}");
+        if (empty($state)) {
+            return;
+        }
 
         if ($state['status'] !== 'searching') return;
 

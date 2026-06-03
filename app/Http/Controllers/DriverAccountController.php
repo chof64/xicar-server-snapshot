@@ -8,6 +8,7 @@ use App\Models\DriverProfile;
 use App\Models\User;
 use App\Http\Requests\DriverProfileRequest;
 use Illuminate\Support\Facades\DB;
+use App\Http\Requests\UserAccountRequest;
 
 
 class DriverAccountController extends Controller
@@ -104,5 +105,59 @@ class DriverAccountController extends Controller
             'province' => $user->driverProfile?->province ?? null,
             'zip_code' => $user->driverProfile?->zip_code ?? null,
         ]);
+    }
+    
+    public function createDriverAccount(UserAccountRequest $request)
+    {
+        $validated = $request->validated();
+
+        $auth = app('firebase.auth');
+
+        try {
+            $user = $auth->createUser([
+                'email' => $validated['email'],
+                'emailVerified' => false,
+                'password' => $validated['password'],
+                'disabled' => false,
+            ]);
+        } catch (EmailExists $e) {
+            return response()->json([
+                'error' => 'Email_Exists',
+                'message' => 'Email already exists',
+            ], 422);
+        } catch (AuthException $e) {
+            return response()->json([
+                'error' => 'Auth_Error',
+                'message' => $e->getMessage(),
+            ], 422);
+        } catch (FirebaseException $e) {
+            \Log::error($e->getMessage());
+            return response()->json([
+                'type' => 'System_Error',
+                'error' => 'System error occurred',
+            ], 500);
+        } catch (\Exception $e) {
+            \Log::error($e->getMessage());
+            return response()->json([
+                'type' => 'System_Error',
+                'error' => 'System error occurred',
+            ], 500);
+        }
+
+        $userData = Arr::only($validated, [
+            'first_name',
+            'middle_name',
+            'last_name',
+            'phone_number',
+        ]);
+        $userData['user_id'] = $user->uid;
+        $userData['role'] = 'driver';
+    
+        User::create($userData);
+
+        return response()->json([
+            'type' => 'Account_Created',
+            'message' => 'User account created successfully',
+        ], 201);
     }
 }

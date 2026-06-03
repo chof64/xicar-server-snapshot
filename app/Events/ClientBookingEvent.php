@@ -27,9 +27,9 @@ class ClientBookingEvent implements ShouldBroadcast
      *
      * @return array<int, Channel>
      */
-    public function broadcastOn()
+    public function broadcastOn(): Channel
     {
-        return new Channel('driver.',$this->booking->id);
+        return new Channel('driver.'.$this->booking->id);
     }
 
     public function broadcastWith()
@@ -37,10 +37,5 @@ class ClientBookingEvent implements ShouldBroadcast
         return [
             'event_type' => $this->eventType,
         ];
-    }
-
-    public function broadcastAs(): string
-    {
-        return 'BookingEvent';
     }
 }

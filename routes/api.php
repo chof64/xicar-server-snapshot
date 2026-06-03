@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DriverController;
 use App\Http\Controllers\DriverAccountController;
 use App\Http\Controllers\CustomerController;
-use App\Http\Controllers\AccountController;
+use App\Http\Controllers\CustomerAccountController;
 
 Route::middleware('firebase.auth')->group(function () {
     Route::middleware('role:driver')->group(function () {
@@ -25,6 +25,6 @@ Route::middleware('firebase.auth')->group(function () {
 
 });
 
-Route::post('/create-user-account', [AccountController::class, 'createUserAccount'])->name('createUserAccount');
-Route::post('/create-driver-account', [AccountController::class, 'createDriverAccount'])->name('createDriverAccount');
+Route::post('/create-user-account', [CustomerAccountController::class, 'createUserAccount'])->name('createUserAccount');
+Route::post('/create-driver-account', [DriverAccountController::class, 'createDriverAccount'])->name('createDriverAccount');
 Route::get('/customer/sendMessage', [CustomerController::class, 'sendMessage'])->name('customer.sendMessage');

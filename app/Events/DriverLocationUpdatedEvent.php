@@ -18,7 +18,7 @@ class DriverLocationUpdated
      * Create a new event instance.
      */
     public function __construct(
-        public string $driverId,
+        public string $bookingID,
         public float $latitude,
         public float $longitude,
     ) {}
@@ -31,7 +31,7 @@ class DriverLocationUpdated
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('channel-name'),
+            new Channel("driver.{$this->bookingID}"),
         ];
     }
 }

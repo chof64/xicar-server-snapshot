@@ -94,7 +94,7 @@
     function connectWebsocket(user_id)
     {
         const channel = window.Echo.channel(`driver.${user_id}`)
-            .listen('.BookingNotification', (e) => {
+            .listen('.BookingFoundNotification', (e) => {
                 console.log(e);
                 notificationModal.value = true;
                 notificationData.bookingID = e.booking_id;

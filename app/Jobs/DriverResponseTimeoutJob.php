@@ -5,7 +5,10 @@ namespace App\Jobs;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Redis;
-use App\Events\DriverBookingEvent;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use App\RedisKeys\DriverKeys;
+use App\RedisKeys\BookingKeys;
 
 class DriverResponseTimeoutJob implements ShouldQueue
 {
@@ -24,20 +27,23 @@ class DriverResponseTimeoutJob implements ShouldQueue
      */
     public function handle(): void
     {
-        $state = Redis::hgetall("booking_match:{$this->booking->id}");
-        $currentDriver = $state['current_driver'];
+        try {
+            Cache::lock(DriverKeys::getLockKey($this->driverID), 10)->block(3, function () {
+                $state = Redis::hgetall(BookingKeys::getBookingKey($this->booking->id));
+                if (empty($state) || ($state['status'] ?? null) !== 'offered' || ($state['current_driver'] ?? null) !== $this->driverID) {
+                    return;
+                }
 
-        if ($state['status'] !== 'offered' || $state['current_driver'] !== $this->driverID) {
-            return;
+                $state['status'] = 'searching';
+                $pipe = Redis::pipeline();
+                $pipe->hset(DriverKeys::getStateKey($this->driverID), ["status" => "available"]);
+                $pipe->hset(BookingKeys::getBookingKey($this->booking->id), $state);
+                $pipe->exec();
+
+                OfferToNextDriverJob::dispatch($this->booking);
+            });
+        } catch (LockTimeoutException $e) {
+            throw $e; 
         }
-
-        $state['status'] = 'searching';
-
-        Redis::hset("driver:data:{$currentDriver}:state", [
-            "status" => "available",
-        ]);
-        Redis::hset("booking_match:{$this->booking->id}", $state);
-
-        OfferToNextDriverJob::dispatch($this->booking);
     }
 }

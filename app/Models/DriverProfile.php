@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DriverProfile extends Model
 {
@@ -60,5 +61,10 @@ class DriverProfile extends Model
     public function driverApplication()
     {
         return $this->hasOne(DriverApplication::class, 'driver_profile_id');
+    }
+
+    public function ratings()
+    {
+        return $this->hasMany(Rating::class, 'rateable');
     }
 }

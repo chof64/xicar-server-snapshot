@@ -27,6 +27,10 @@ class RetryOrCloseJob implements ShouldQueue
     public function handle(): void
     {
         $state = Redis::hgetall("booking_match:{$this->booking->id}");
+        if (empty($state)) {
+            return;
+        }
+        
         $retry = $state['retry_count'];
 
         $radiusSteps = [1000, 2000, 3000];
@@ -38,7 +42,6 @@ class RetryOrCloseJob implements ShouldQueue
             Booking::where('id', $this->booking->id)->update([
                 'status' => 'no_driver_found',
             ]);
-            // Booking::find($this->booking->id)->update(['status' => 'no_driver_found']);
             broadcast(new ClientBookingEvent($this->booking, 'closed'));
             return;
         }

@@ -10,7 +10,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class DriverBookingEvent implements ShouldBroadcast
+class BookingFoundEvent implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -18,8 +18,8 @@ class DriverBookingEvent implements ShouldBroadcast
      * Create a new event instance.
      */
     public function __construct(
-        public $booking, 
-        public $eventType, 
+        public $booking,
+        public $customer,
         public $driverIDs
     ) {}
 
@@ -39,16 +39,14 @@ class DriverBookingEvent implements ShouldBroadcast
     {
         return [
             'booking_id' => $this->booking->id,
-            'event_type' => $this->eventType,
+            'first_name' => $this->customer->first_name,
+            'middle_name' => $this->customer->middle_name,
+            'last_name'=> $this->customer->last_name,
             'pickup_latitude' => $this->booking->pickup_latitude,
             'pickup_longitude' => $this->booking->pickup_longitude,
             'dropoff_latitude' => $this->booking->dropoff_latitude,
             'dropoff_longitude' => $this->booking->dropoff_longitude,
+            'fare' => $this->booking->fare,
         ];
-    }
-
-    public function broadcastAs(): string
-    {
-        return 'BookingNotification';
     }
 }
