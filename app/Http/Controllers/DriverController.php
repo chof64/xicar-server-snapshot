@@ -13,6 +13,9 @@ use App\Models\Attachment;
 use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\Booking;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use App\RedisKeys\DriverKeys;
 
 class DriverController extends Controller
 {
@@ -22,27 +25,45 @@ class DriverController extends Controller
         $user = $request->user();
         $driverID = $user['user_id'];
 
-        Redis::pipeline(function ($pipe) use ($driverID, $validated) {
-            $pipe->hset("driver:data:{$driverID}:state", [
-                "status" => "available",
-                "latitude" => $validated['latitude'],
-                "longitude" => $validated['longitude'],
-                "last_seen" => now()->timestamp,
-            ]);
+        try {
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($validated, $driverID) {
+                $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
 
-            $pipe->geoadd(
-                "driver:indexed:geo",
-                $validated['longitude'],
-                $validated['latitude'],
-                $driverID
-            );
-        });
+                if (!empty($driverState)) {
+                    return response()->json([
+                        'code' => 'Already_Online',
+                        'message' => 'Driver is already online',
+                    ], 409);
+                }
 
-        return response()->json([
-            'code' => 'Driver_Online',
-            'message' => 'The driver is now online. Ready to receive bookings',
-            'user_id' => $driverID,
-        ], 200);
+                $pipe = Redis::pipeline();
+                $pipe->hset(DriverKeys::getStateKey($driverID), [
+                    "status" => "available",
+                    "latitude" => $validated['latitude'],
+                    "longitude" => $validated['longitude'],
+                    "last_seen" => now()->timestamp,
+                ]);
+                $pipe->expire(DriverKeys::getStateKey($driverID), 600);
+                $pipe->geoadd(
+                    DriverKeys::getGeoKey(),
+                    $validated['longitude'],
+                    $validated['latitude'],
+                    $driverID
+                );
+                $pipe->exec();
+
+                return response()->json([
+                    'code' => 'Driver_Online',
+                    'message' => 'The driver is now online. Ready to receive bookings',
+                    'user_id' => $driverID,
+                ], 200);
+            });
+        } catch (LockTimeoutException $e) {
+            return response()->json([
+                'code' => 'Driver_State_Busy',
+                'message' => 'Driver state is currently being updated. Please try again.',
+            ], 409);
+        }
     }
 
     public function goOffline(Request $request)
@@ -50,15 +71,40 @@ class DriverController extends Controller
         $user = $request->user();
         $driverID = $user['user_id'];
 
-        Redis::pipeline(function ($pipe) use ($driverID) {
-            $pipe->del("driver:data:{$driverID}:state");
-            $pipe->zrem("driver:indexed:geo", $driverID);
-        });
+        try {
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) { 
+                $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
 
-        return response()->json([
-            'code' => 'Driver_Offline',
-            'message' => 'The driver is now offline.',
-        ], 200);
+                if (empty($driverState)) {
+                    return response()->json([
+                        'code' => 'Already_Offline',
+                        'message' => 'Driver is already offline',
+                    ], 409);
+                }
+
+                if ($driverState['status'] != 'available') {
+                    return response()->json([
+                        'code' => 'Driver_Busy',
+                        'message' => 'Driver is still busy. Cannot go offline',
+                    ], 409);
+                }
+
+                $pipe = Redis::pipeline();
+                $pipe->del(DriverKeys::getStateKey($driverID));
+                $pipe->zrem(DriverKeys::getGeoKey(), $driverID);
+                $pipe->exec();
+                
+                return response()->json([
+                    'code' => 'Driver_Offline',
+                    'message' => 'The driver is now offline.',
+                ], 200);
+            });
+        } catch (LockTimeoutException $e) {
+            return response()->json([
+                'code' => 'Driver_State_Busy',
+                'message' => 'Driver state is currently being updated. Please try again.',
+            ], 409);
+        }
     }
 
     public function updateLocation(LocationRequest $request)
@@ -67,33 +113,49 @@ class DriverController extends Controller
         $user = $request->user();
         $driverID = $user['user_id'];
 
-        Redis::pipeline(function ($pipe) use ($driverID, $validated) {
-            $pipe->hset("driver:data:{$driverID}:state", [
-                "latitude" => $validated['latitude'],
-                "longitude" => $validated['longitude'],
-                "last_seen" => now()->timestamp,
-            ]);
+        try {
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($validated, $driverID) {
+                $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
+                
+                if (empty($driverState)) {
+                    return response()->json([
+                        'code' => 'Driver_Offline',
+                        'message' => 'Cannot update location. Driver is offline',
+                    ], 409);
+                }
 
-            $pipe->expire("driver:data:{$driverID}:state", 600);
+                $pipe = Redis::pipeline();
+                $pipe->hset(DriverKeys::getStateKey($driverID), [
+                    "latitude" => $validated['latitude'],
+                    "longitude" => $validated['longitude'],
+                    "last_seen" => now()->timestamp,
+                ]);
+                $pipe->expire(DriverKeys::getStateKey($driverID), 600);
+                $pipe->geoadd(
+                    DriverKeys::getGeoKey(),
+                    $validated['longitude'],
+                    $validated['latitude'],
+                    $driverID
+                );
+                $pipe->exec();
 
-            $pipe->geoadd(
-                "driver:indexed:geo",
-                $validated['longitude'],
-                $validated['latitude'],
-                $driverID
-            );
-        });
-
-        Broadcast::event(new DriverLocationUpdated(
-            $driverID,
-            $validated['latitude'],
-            $validated['longitude']
-        ));
-
-        return response()->json([
-            'code' => 'Location_Updated',
-            'message' => "The driver's location has been updated",
-        ], 200);
+                Broadcast::event(new DriverLocationUpdated(
+                    $driverID,
+                    $validated['latitude'],
+                    $validated['longitude']
+                ));
+                
+                return response()->json([
+                    'code' => 'Location_Updated',
+                    'message' => "The driver's location has been updated",
+                ], 200);
+            });
+        } catch (LockTimeoutException $e) {
+            return response()->json([
+                'code' => 'Driver_State_Busy',
+                'message' => 'Driver state is currently being updated. Please try again.',
+            ], 409);
+        }
     }
 
     public function createProfile(DriverProfileRequest $request)
@@ -156,7 +218,7 @@ class DriverController extends Controller
         $user = $request->user();
         $user = User::with('driverProfile.driverApplication')->find($user['user_id']);
         $driverProfile = $user->driverProfile;
-        $driverApplication = $driverProfile->driverApplication;
+        $driverApplication = $driverProfile?->driverApplication ?? null;
         return response()->json([
             'data' => $driverProfile ? [
                 'user_id' => $user->user_id,

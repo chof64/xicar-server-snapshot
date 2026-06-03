@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Http\Requests\BookingRequest;
-use App\Services\BookingService;
 use App\Models\Booking;
-use App\Events\BookingNotification;
 use Illuminate\Support\Facades\Redis;
 use App\Jobs\FindDriverJob;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use App\RedisKeys\BookingKeys;
+use App\RedisKeys\DriverKeys;
 
 class CustomerController extends Controller
 {
@@ -16,34 +18,104 @@ class CustomerController extends Controller
     {
         $validated = $request->validated();
         $user = $request->user();
+        $customerID = $user['user_id'];
 
-        $validated['customer_id'] = $user['user_id'];
+        try {
+            return Cache::lock(BookingKeys::getLockKey($customerID), 10)->block(3, function () use ($validated, $customerID) { 
+                $existingBooking = Booking::where('customer_id', $customerID)
+                    ->whereIn('status', ['pending', 'scheduled', 'in_progress'])
+                    ->first();
 
-        $booking = Booking::create($validated);
-        
-        Redis::hset("booking_match:{$booking->id}", [
-            "status" => "searching",
-            "retry_count" => 0,
-            "radius" => 2000,
-            "driver_queue" => json_encode([]),
-            "current_driver" => '',
-        ]);
+                if ($existingBooking) {
+                    return response()->json([
+                        'code' => 'Existing_Active_Booking',
+                        'message' => 'Customer already has an active booking.',
+                        'booking_id' => $existingBooking->id,
+                    ], 409);
+                }
 
-        FindDriverJob::dispatch($booking);
-        // BookingService::dispatchBooking($booking);
+                $validated['customer_id'] = $customerID;
+                $booking = Booking::create($validated);
 
-        return response()->json([
-            'code' => 'Booking_Created',
-            'message' => 'The customer booking has been created successfuly',
-        ], 200);
+                Redis::hset(BookingKeys::getBookingKey($booking->id), [
+                    "status" => "searching",
+                    "retry_count" => 0,
+                    "radius" => 2000,
+                    "driver_queue" => json_encode([]),
+                    "current_driver" => '',
+                ]);
+
+                FindDriverJob::dispatch($booking);
+
+                return response()->json([
+                    'code' => 'Booking_Created',
+                    'message' => 'The customer booking has been created successfuly',
+                    'booking_id' => $booking->id,
+                ], 200);
+            });
+        } catch (LockTimeoutException $e) {
+            return response()->json([
+                'code' => 'Customer_State_Busy',
+                'message' => 'Customer state is currently being updated. Please try again.',
+            ], 409);
+        }
     }
 
-    public function sendMessage()
+    public function cancelBooking(Request $request)
     {
-        broadcast(new BookingNotification(1, 2))->toOthers();
+        $user = $request->user();
+        $customerID = $user['user_id'];
 
-        return response()->json([
-            'message' => "Message sent (Maybe)",
-        ]);
+        try {
+            return Cache::lock(BookingKeys::getLockKey($customerID), 10)->block(3, function () use ($customerID) { 
+                $existingBooking = Booking::where('customer_id', $customerID)
+                    ->whereIn('status', ['pending', 'scheduled'])
+                    ->first();
+
+                if (!$existingBooking) {
+                    return response()->json([
+                        'code' => 'No_Active_Booking',
+                        'message' => "Customer doesn't have active booking to close.",
+                    ], 409);
+                }
+
+                $state = Redis::hgetall(BookingKeys::getBookingKey($existingBooking->id));
+                $currentDriverID = $state['current_driver'] ?? null;
+                if ($currentDriverID) {
+                    try {
+                        Cache::lock(DriverKeys::getLockKey($currentDriverID), 10)->block(3, function () use ($currentDriverID) {
+                            $currentDriver = Redis::hgetall(DriverKeys::getStateKey($currentDriverID));
+                            if (($currentDriver['status'] ?? null) === 'notified') {
+                                Redis::hset(DriverKeys::getStateKey($currentDriverID), [
+                                    "status" => "available",
+                                ]);
+                            }
+                        });
+                    } catch (LockTimeoutException $e) {
+                        return response()->json([
+                            'code' => 'Driver_State_Busy',
+                            'message' => 'Driver state is currently being updated. Please try again.',
+                        ], 409);
+                    }
+                }
+                
+                $existingBooking->update([
+                    'status' => 'canceled',
+                    'cancelled_by' => 'user',
+                ]);
+
+                Redis::del(BookingKeys::getBookingKey($existingBooking->id));
+
+                return response()->json([
+                    'code' => 'Booking_Cancelled',
+                    'message' => 'The customer booking has been cancelled successfully',
+                ], 200);
+            });
+        } catch (LockTimeoutException $e) {
+            return response()->json([
+                'code' => 'Customer_State_Busy',
+                'message' => 'Customer state is currently being updated. Please try again.',
+            ], 409);
+        }
     }
 }

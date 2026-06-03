@@ -17,6 +17,7 @@ Route::middleware('firebase.auth')->group(function () {
 
     Route::middleware('role:customer')->group(function () {
         Route::post('/customer/create-booking', [CustomerController::class, 'createBooking'])->name('customer.createBooking');
+        Route::post('/customer/cancel-booking', [CustomerController::class, 'cancelBooking'])->name('customer.cancelBooking');
     });
 
 });
