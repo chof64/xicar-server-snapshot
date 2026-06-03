@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\DriverAccountController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\AccountController;
 
@@ -10,9 +11,11 @@ Route::middleware('firebase.auth')->group(function () {
         Route::post('/driver/go-online', [DriverController::class, 'goOnline'])->name('driver.goOnline');
         Route::post('/driver/go-offline', [DriverController::class, 'goOffline'])->name('driver.goOffline');
         Route::post('/driver/update-location', [DriverController::class, 'updateLocation'])->name('driver.updateLocation');
-        Route::post('/driver/create-profile', [DriverController::class, 'createProfile'])->name('driver.createProfile');
-        Route::get('/driver/get-profile-card', [DriverController::class, 'getProfileCard'])->name('driver.getProfileCard');
         Route::post('/driver/bookings/{bookingID}/accept', [DriverController::class , 'acceptBooking'])->name('driver.acceptBooking');
+        
+        Route::post('/driver/create-profile', [DriverAccountController::class, 'createProfile'])->name('driver.createProfile');
+        Route::get('/driver/get-profile-card', [DriverAccountController::class, 'getProfileCard'])->name('driver.getProfileCard');
+        Route::get('/driver/get-user-info', [DriverAccountController::class, 'getUserInfo'])->name('driver.getUserInfo');
     });
 
     Route::middleware('role:customer')->group(function () {
