@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redis;
 use App\Http\Requests\LocationRequest;
 use Illuminate\Support\Facades\Broadcast;
-use App\Events\DriverLocationUpdated;
+use App\Events\DriverLocationUpdatedEvent;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use App\RedisKeys\DriverKeys;
@@ -143,7 +143,7 @@ class DriverController extends Controller
                 $pipe->exec();
 
                 if (!empty($driverState['booking'])) {
-                    Broadcast::event(new DriverLocationUpdated(
+                    Broadcast::event(new DriverLocationUpdatedEvent(
                         $driverState['booking'],
                         $validated['latitude'],
                         $validated['longitude']
