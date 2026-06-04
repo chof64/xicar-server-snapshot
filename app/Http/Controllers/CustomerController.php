@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Http\Requests\BookingRequest;
 use App\Models\Booking;
+use App\Models\Payment;
 use Illuminate\Support\Facades\Redis;
 use App\Jobs\FindDriverJob;
 use Illuminate\Support\Facades\Cache;
@@ -34,8 +35,23 @@ class CustomerController extends Controller
                     ], 409);
                 }
 
-                $validated['customer_id'] = $customerID;
-                $booking = Booking::create($validated);
+                $bookingData = [
+                    'customer_id' => $customerID,
+                    'pickup_longitude' => $validated['pickup_longitude'],
+                    'pickup_latitude' => $validated['pickup_latitude'],
+                    'dropoff_longitude' => $validated['dropoff_longitude'],
+                    'dropoff_latitude' => $validated['dropoff_latitude'],
+                    'scheduled_at' => $validated['scheduled_at'] ?? null,
+                    'fare' => $validated['fare'],
+                ];
+
+                $paymentData = [
+                    'amount' => $validated['fare'],
+                    'payment_method' => $validated['payment_method'],
+                ];
+
+                $booking = Booking::create($bookingData);
+                $booking->payment()->create($paymentData);
 
                 Redis::hset(BookingKeys::getBookingKey($booking->id), [
                     "status" => "searching",
@@ -104,11 +120,79 @@ class CustomerController extends Controller
                     'cancelled_by' => 'user',
                 ]);
 
+                $existingBooking->payment->update([
+                    'status' => 'canceled',
+                ]);
+
                 Redis::del(BookingKeys::getBookingKey($existingBooking->id));
 
                 return response()->json([
                     'code' => 'Booking_Cancelled',
                     'message' => 'The customer booking has been cancelled successfully',
+                ], 200);
+            });
+        } catch (LockTimeoutException $e) {
+            return response()->json([
+                'code' => 'Customer_State_Busy',
+                'message' => 'Customer state is currently being updated. Please try again.',
+            ], 409);
+        }
+    }
+
+    public function cancelTrip(Request $request) 
+    {
+        $user = $request->user();
+        $customerID = $user['user_id'];
+
+        try {
+            return Cache::lock(BookingKeys::getLockKey($customerID), 10)->block(3, function () use ($customerID) { 
+                $existingBooking = Booking::where('customer_id', $customerID)
+                    ->whereIn('status', ['in_progress'])
+                    ->first();
+
+                if (!$existingBooking) {
+                    return response()->json([
+                        'code' => 'No_Active_Trip',
+                        'message' => "Customer doesn't have active trip to close.",
+                    ], 409);
+                }
+
+                $state = Redis::hgetall(BookingKeys::getBookingKey($existingBooking->id));
+                $currentDriverID = $state['current_driver'] ?? null;
+                if ($currentDriverID) {
+                    try {
+                        Cache::lock(DriverKeys::getLockKey($currentDriverID), 10)->block(3, function () use ($currentDriverID) {
+                            $currentDriver = Redis::hgetall(DriverKeys::getStateKey($currentDriverID));
+                            if (($currentDriver['status'] ?? null) === 'notified') {
+                                Redis::hset(DriverKeys::getStateKey($currentDriverID), [
+                                    "status" => "available",
+                                ]);
+                            }
+                        });
+                    } catch (LockTimeoutException $e) {
+                        return response()->json([
+                            'code' => 'Driver_State_Busy',
+                            'message' => 'Driver state is currently being updated. Please try again.',
+                        ], 409);
+                    }
+                }
+                
+                $existingBooking->update([
+                    'status' => 'canceled',
+                    'cancelled_by' => 'user',
+                ]);
+
+                $existingBooking->payment->update([
+                    'status' => 'canceled',
+                ]);
+
+                Redis::del(BookingKeys::getBookingKey($existingBooking->id));
+
+                // do penalties
+
+                return response()->json([
+                    'code' => 'Trip_Cancelled',
+                    'message' => 'The customer trip has been cancelled successfully',
                 ], 200);
             });
         } catch (LockTimeoutException $e) {

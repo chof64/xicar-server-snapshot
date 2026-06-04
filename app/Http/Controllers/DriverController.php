@@ -12,6 +12,9 @@ use Illuminate\Contracts\Cache\LockTimeoutException;
 use App\RedisKeys\DriverKeys;
 use App\RedisKeys\BookingKeys;
 use App\Models\Booking;
+use App\Models\User;
+use App\Events\BookingAcceptedEvent;
+use App\Events\BookingUpdateEvent;
 
 class DriverController extends Controller
 {
@@ -27,11 +30,12 @@ class DriverController extends Controller
             return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($validated, $driverID) {
                 $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
 
-                if (!empty($driverState) && $driverState['lastSeen'] < now()->subSeconds(self::ACTIVE_WINDOW_SECONDS)->timestamp) {
+                if (!empty($driverState) && $driverState['last_seen'] < now()->subSeconds(self::ACTIVE_WINDOW_SECONDS)->timestamp) {
                     return response()->json([
                         'code' => 'Already_Online',
                         'message' => 'Driver is already online',
-                    ], 409);
+                        'user_id' => $driverID,
+                    ], 200);
                 }
 
                 $pipe = Redis::pipeline();
@@ -165,7 +169,7 @@ class DriverController extends Controller
         $driverID = $user['user_id'];
 
         try {
-            return Cache::lock(DriverKeys::getLockKey($bookingID), 10)->block(3, function () use ($bookingID, $driverID) {
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($bookingID, $driverID) {
                 $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
                 if (empty($driver) || $driver['status'] != 'notified') {
                     return response()->json([
@@ -182,10 +186,14 @@ class DriverController extends Controller
                     ], 404);
                 }
 
-                Booking::find($bookingID)->update([
+                $booking = Booking::find($bookingID);
+                $booking->update([
                     'status' => 'in_progress',
+                    'driver_id' => $driverID,
                 ]);
-                
+
+                $driverData = User::with('driverProfile')->find($driverID);
+
                 $pipe = Redis::pipeline();
                 $pipe->hset(DriverKeys::getStateKey($driverID), [
                     'status' => 'occupied',
@@ -196,6 +204,100 @@ class DriverController extends Controller
                 ]);
                 $pipe->exec();
 
+                Broadcast::event(new BookingAcceptedEvent(
+                    $booking,
+                    $driverData,
+                    $driver['latitude'],
+                    $driver['longitude']
+                ));
+
+            });
+        } catch (LockTimeoutException $e) { 
+            return response()->json([
+                'code' => 'Driver_State_Busy',
+                'message' => 'Driver state is currently being updated. Please try again.',
+            ], 409);
+        }
+    }
+
+    public function startTrip(Request $request)
+    {
+        $user = $request->user();
+        $driverID = $user['user_id'];
+
+        try {
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) { 
+                $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
+                if (empty($driver) || $driver['status'] != 'occupied') {
+                    return response()->json([
+                        'code' => 'Invalid_Driver',
+                        'message' => 'The current driver is at invalid state',
+                    ], 409);
+                }
+
+                $bookingID = $driver['booking'];
+
+                $state = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
+                if (empty($state) || $state['status'] != 'on_the_way') {
+                    return response()->json([
+                        'code' => 'Invalid_Booking',
+                        'message' => 'The current booking is at invalid state',
+                    ], 409);
+                }
+
+                Redis::hset(BookingKeys::getBookingKey($bookingID), [
+                    'status' => 'trip_started',
+                ]);
+
+                Broadcast::event(new BookingUpdateEvent($bookingID, 'trip_started'));
+            });
+        } catch (LockTimeoutException $e) { 
+            return response()->json([
+                'code' => 'Driver_State_Busy',
+                'message' => 'Driver state is currently being updated. Please try again.',
+            ], 409);
+        }
+    }
+
+    public function endTrip(Request $request)
+    {
+        $user = $request->user();
+        $driverID = $user['user_id'];
+
+        try {
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) { 
+                $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
+                if (empty($driver) || $driver['status'] != 'occupied') {
+                    return response()->json([
+                        'code' => 'Invalid_Driver',
+                        'message' => 'The current driver is at invalid state',
+                    ], 409);
+                }
+
+                $bookingID = $driver['booking'];
+
+                $state = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
+                if (empty($state) || $state['status'] != 'trip_started') {
+                    return response()->json([
+                        'code' => 'Invalid_Booking',
+                        'message' => 'The current booking is at invalid state',
+                    ], 409);
+                }
+
+                $booking = Booking::find($bookingID);
+                $booking->update(['status' => 'completed']);
+                $booking->payment->update(['status'=> 'completed']);
+
+                $pipe = Redis::pipeline();
+                $pipe->hset(BookingKeys::getBookingKey($bookingID), [
+                    'status' => 'trip_ended',
+                ]);
+                $pipe->hset(DriverKeys::getStateKey($driverID), [
+                    'status' => 'available',
+                ]);
+                $pipe->exec();
+
+                Broadcast::event(new BookingUpdateEvent($bookingID, 'trip_ended'));
             });
         } catch (LockTimeoutException $e) { 
             return response()->json([

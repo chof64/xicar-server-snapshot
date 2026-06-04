@@ -10,32 +10,34 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class ClientBookingEvent implements ShouldBroadcast
+class BookingUpdateEvent implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
     /**
      * Create a new event instance.
      */
-    public function __construct(public $booking, public $eventType)
-    {
-        //
-    }
+    public function __construct(
+        public $bookingID,
+        public $status,
+    ) {}
 
     /**
      * Get the channels the event should broadcast on.
      *
      * @return array<int, Channel>
      */
-    public function broadcastOn(): Channel
-    {
-        return new Channel('driver.'.$this->booking->id);
-    }
-
-    public function broadcastWith()
+    public function broadcastOn(): array
     {
         return [
-            'event_type' => $this->eventType,
+            new Channel("booking.{$this->bookingID}"),
+        ];
+    }
+
+    public function broadcastWith(): array
+    {
+        return [
+            'status' => $this->status,
         ];
     }
 }

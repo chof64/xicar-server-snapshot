@@ -20,7 +20,7 @@ class BookingFoundEvent implements ShouldBroadcast
     public function __construct(
         public $booking,
         public $customer,
-        public $driverIDs
+        public $driverIDs,
     ) {}
 
     /**

@@ -17,10 +17,16 @@ class Booking extends Model
         'scheduled_at',
         'fare',
         'status',
+        'driver_id',
         'cancelled_by',
     ];
 
     protected $attributes = [
         'status' => 'pending',
     ];
+
+    public function payment()
+    {
+        return $this->morphOne(Payment::class, 'paymentable');
+    }
 }

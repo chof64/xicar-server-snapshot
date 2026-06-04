@@ -32,22 +32,21 @@ class BookingAcceptedEvent implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new PrivateChannel('channel-name'),
+            new Channel("booking.{$this->booking->id}"),
         ];
     }
 
     public function broadcastWith(): array
     {
-        $driverDetails = $this->driver->driverDetails;
+        $driverProfile = $this->driver->driverProfile;
         return [
-            'booking_id' => $this->booking->id,
             'status' => 'on_the_way',
             'first_name' => $this->driver->first_name,
             'last_name' => $this->driver->last_name,
-            'rating' => $driverDetails->rating,
-            'vehicle_type' => $driverDetails->vehicle_type,
-            'vehicle_color' => $driverDetails->vehicle_color,
-            'license_plate_number' => $driverDetails->license_plate_number,
+            'rating' => $driverProfile->rating,
+            'vehicle_type' => $driverProfile->vehicle_type,
+            'vehicle_color' => $driverProfile->vehicle_color,
+            'license_plate_number' => $driverProfile->license_plate_number,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
         ];

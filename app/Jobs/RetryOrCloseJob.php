@@ -39,9 +39,9 @@ class RetryOrCloseJob implements ShouldQueue
             $state['status'] = 'closed';
             Redis::hset("booking_match:{$this->booking->id}", $state);
             Redis::expire("booking_match:{$this->booking->id}", 600);
-            Booking::where('id', $this->booking->id)->update([
-                'status' => 'no_driver_found',
-            ]);
+            $booking = Booking::find($this->booking->id);
+            $booking->update(['status' => 'no_driver_found']);
+            $booking->payment->update(['status'=> 'canceled']);
             broadcast(new ClientBookingEvent($this->booking, 'closed'));
             return;
         }

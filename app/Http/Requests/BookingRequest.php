@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class BookingRequest extends FormRequest
 {
@@ -29,6 +30,7 @@ class BookingRequest extends FormRequest
             'dropoff_latitude' => ['required', 'numeric', 'between:-90,90'],
             'scheduled_at' => ['nullable', 'date'],
             'fare' => ['required', 'numeric', 'max:999999999999.99'],
+            'payment_method' => ['required', Rule::in(['cash', 'wallet', 'gcash'])],
         ];
     }
 }

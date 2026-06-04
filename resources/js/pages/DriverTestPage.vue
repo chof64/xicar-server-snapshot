@@ -36,6 +36,7 @@
     import Toast from "primevue/toast";
     import axios from 'axios';
     import { useIntervalFn } from '@vueuse/core'
+    import { router } from "@inertiajs/vue3";
     
     const updateInterval = 2000;
 
@@ -94,7 +95,7 @@
     function connectWebsocket(user_id)
     {
         const channel = window.Echo.channel(`driver.${user_id}`)
-            .listen('.BookingFoundNotification', (e) => {
+            .listen('BookingFoundEvent', (e) => {
                 console.log(e);
                 notificationModal.value = true;
                 notificationData.bookingID = e.booking_id;
@@ -107,7 +108,8 @@
 
     function acceptBooking()
     {
-        
+        router.post(route('driver.acceptBooking', notificationData.bookingID));
+        notificationModal.value = false;
     }
 
     watch(notificationModal, (val) => {

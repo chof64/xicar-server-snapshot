@@ -21,6 +21,8 @@
             </FloatLabel>
 
             <Button @click="createBooking" label="Create Booking"/>
+            <Button @click="cancelBooking" label="Cancel Booking"/>
+            <Button @click="cancelTrip" label="Cancel Trip"/>
         </div>
     </div>
 </template>
@@ -28,7 +30,7 @@
 <script setup>
     import { InputText, useToast, FloatLabel, Button } from 'primevue';
     import Toast from "primevue/toast";
-    import { useForm } from "@inertiajs/vue3";
+    import { useForm, router } from "@inertiajs/vue3";
 
     const toast = useToast();
 
@@ -39,6 +41,7 @@
         dropoff_longitude: "",
         scheduled_at: "",
         fare: "10.10",
+        payment_method: "cash",
     });
 
     function createBooking()
@@ -51,6 +54,16 @@
                 toast.add({ severity: 'error', summary: 'Error', detail: msg, life: 3000 });
             }
         });
+    }
+
+    function cancelBooking()
+    {
+        router.post(route('customer.cancelBooking'));
+    }
+
+    function cancelTrip()
+    {
+        router.post(route('customer.cancelTrip'));
     }
 
 </script>
