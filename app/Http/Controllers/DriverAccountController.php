@@ -9,6 +9,10 @@ use App\Models\User;
 use App\Http\Requests\DriverProfileRequest;
 use Illuminate\Support\Facades\DB;
 use App\Http\Requests\UserAccountRequest;
+use Illuminate\Support\Arr;
+use Kreait\Firebase\Exception\Auth\EmailExists;
+use Kreait\Firebase\Exception\AuthException;
+use Kreait\Firebase\Exception\FirebaseException;
 
 
 class DriverAccountController extends Controller

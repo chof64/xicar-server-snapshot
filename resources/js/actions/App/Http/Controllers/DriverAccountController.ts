@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\DriverAccountController::createProfile
- * @see app/Http/Controllers/DriverAccountController.php:16
+ * @see app/Http/Controllers/DriverAccountController.php:20
  * @route '/api/driver/create-profile'
  */
 export const createProfile = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ createProfile.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createProfile
- * @see app/Http/Controllers/DriverAccountController.php:16
+ * @see app/Http/Controllers/DriverAccountController.php:20
  * @route '/api/driver/create-profile'
  */
 createProfile.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ createProfile.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createProfile
- * @see app/Http/Controllers/DriverAccountController.php:16
+ * @see app/Http/Controllers/DriverAccountController.php:20
  * @route '/api/driver/create-profile'
  */
 createProfile.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ createProfile.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
     /**
 * @see \App\Http\Controllers\DriverAccountController::createProfile
- * @see app/Http/Controllers/DriverAccountController.php:16
+ * @see app/Http/Controllers/DriverAccountController.php:20
  * @route '/api/driver/create-profile'
  */
     const createProfileForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ createProfile.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
             /**
 * @see \App\Http\Controllers\DriverAccountController::createProfile
- * @see app/Http/Controllers/DriverAccountController.php:16
+ * @see app/Http/Controllers/DriverAccountController.php:20
  * @route '/api/driver/create-profile'
  */
         createProfileForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -56,7 +56,7 @@ createProfile.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
     createProfile.form = createProfileForm
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
- * @see app/Http/Controllers/DriverAccountController.php:71
+ * @see app/Http/Controllers/DriverAccountController.php:75
  * @route '/api/driver/get-profile-card'
  */
 export const getProfileCard = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -71,7 +71,7 @@ getProfileCard.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
- * @see app/Http/Controllers/DriverAccountController.php:71
+ * @see app/Http/Controllers/DriverAccountController.php:75
  * @route '/api/driver/get-profile-card'
  */
 getProfileCard.url = (options?: RouteQueryOptions) => {
@@ -80,7 +80,7 @@ getProfileCard.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
- * @see app/Http/Controllers/DriverAccountController.php:71
+ * @see app/Http/Controllers/DriverAccountController.php:75
  * @route '/api/driver/get-profile-card'
  */
 getProfileCard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -89,7 +89,7 @@ getProfileCard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
- * @see app/Http/Controllers/DriverAccountController.php:71
+ * @see app/Http/Controllers/DriverAccountController.php:75
  * @route '/api/driver/get-profile-card'
  */
 getProfileCard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -99,7 +99,7 @@ getProfileCard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
     /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
- * @see app/Http/Controllers/DriverAccountController.php:71
+ * @see app/Http/Controllers/DriverAccountController.php:75
  * @route '/api/driver/get-profile-card'
  */
     const getProfileCardForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -109,7 +109,7 @@ getProfileCard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
             /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
- * @see app/Http/Controllers/DriverAccountController.php:71
+ * @see app/Http/Controllers/DriverAccountController.php:75
  * @route '/api/driver/get-profile-card'
  */
         getProfileCardForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -118,7 +118,7 @@ getProfileCard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
         })
             /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
- * @see app/Http/Controllers/DriverAccountController.php:71
+ * @see app/Http/Controllers/DriverAccountController.php:75
  * @route '/api/driver/get-profile-card'
  */
         getProfileCardForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -134,7 +134,7 @@ getProfileCard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
     getProfileCard.form = getProfileCardForm
 /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
- * @see app/Http/Controllers/DriverAccountController.php:91
+ * @see app/Http/Controllers/DriverAccountController.php:95
  * @route '/api/driver/get-user-info'
  */
 export const getUserInfo = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -149,7 +149,7 @@ getUserInfo.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
- * @see app/Http/Controllers/DriverAccountController.php:91
+ * @see app/Http/Controllers/DriverAccountController.php:95
  * @route '/api/driver/get-user-info'
  */
 getUserInfo.url = (options?: RouteQueryOptions) => {
@@ -158,7 +158,7 @@ getUserInfo.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
- * @see app/Http/Controllers/DriverAccountController.php:91
+ * @see app/Http/Controllers/DriverAccountController.php:95
  * @route '/api/driver/get-user-info'
  */
 getUserInfo.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -167,7 +167,7 @@ getUserInfo.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
- * @see app/Http/Controllers/DriverAccountController.php:91
+ * @see app/Http/Controllers/DriverAccountController.php:95
  * @route '/api/driver/get-user-info'
  */
 getUserInfo.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -177,7 +177,7 @@ getUserInfo.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
- * @see app/Http/Controllers/DriverAccountController.php:91
+ * @see app/Http/Controllers/DriverAccountController.php:95
  * @route '/api/driver/get-user-info'
  */
     const getUserInfoForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -187,7 +187,7 @@ getUserInfo.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
- * @see app/Http/Controllers/DriverAccountController.php:91
+ * @see app/Http/Controllers/DriverAccountController.php:95
  * @route '/api/driver/get-user-info'
  */
         getUserInfoForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -196,7 +196,7 @@ getUserInfo.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
- * @see app/Http/Controllers/DriverAccountController.php:91
+ * @see app/Http/Controllers/DriverAccountController.php:95
  * @route '/api/driver/get-user-info'
  */
         getUserInfoForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -212,7 +212,7 @@ getUserInfo.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     getUserInfo.form = getUserInfoForm
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:110
+ * @see app/Http/Controllers/DriverAccountController.php:114
  * @route '/api/create-driver-account'
  */
 export const createDriverAccount = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -227,7 +227,7 @@ createDriverAccount.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:110
+ * @see app/Http/Controllers/DriverAccountController.php:114
  * @route '/api/create-driver-account'
  */
 createDriverAccount.url = (options?: RouteQueryOptions) => {
@@ -236,7 +236,7 @@ createDriverAccount.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:110
+ * @see app/Http/Controllers/DriverAccountController.php:114
  * @route '/api/create-driver-account'
  */
 createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -246,7 +246,7 @@ createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
     /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:110
+ * @see app/Http/Controllers/DriverAccountController.php:114
  * @route '/api/create-driver-account'
  */
     const createDriverAccountForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -256,7 +256,7 @@ createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
             /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:110
+ * @see app/Http/Controllers/DriverAccountController.php:114
  * @route '/api/create-driver-account'
  */
         createDriverAccountForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
