@@ -35,13 +35,13 @@ class CustomerAccountController extends Controller
                 'message' => $e->getMessage(),
             ], 422);
         } catch (FirebaseException $e) {
-            \Log::error($e->getMessage());
+            \Log::error("Firebase Error: {$e->getMessage()}");
             return response()->json([
                 'type' => 'System_Error',
                 'error' => 'System error occurred',
             ], 500);
         } catch (\Exception $e) {
-            \Log::error($e->getMessage());
+            \Log::error("System Error: {$e->getMessage()}");
             return response()->json([
                 'type' => 'System_Error',
                 'error' => 'System error occurred',
