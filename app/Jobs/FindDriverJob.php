@@ -38,7 +38,7 @@ class FindDriverJob implements ShouldQueue
 
         $drivers = Redis::executeRaw([
             'GEOSEARCH',
-            "laravel-database-{$geoKey}",
+            "xicar-database-{$geoKey}",
             'FROMLONLAT',
             $this->booking->pickup_longitude,
             $this->booking->pickup_latitude,
