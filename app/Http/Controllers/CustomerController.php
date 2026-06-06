@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use App\RedisKeys\BookingKeys;
 use App\RedisKeys\DriverKeys;
+use App\RedisKeys\CustomerKeys;
 
 class CustomerController extends Controller
 {
@@ -22,7 +23,7 @@ class CustomerController extends Controller
         $customerID = $user['user_id'];
 
         try {
-            return Cache::lock(BookingKeys::getLockKey($customerID), 10)->block(3, function () use ($validated, $customerID) { 
+            return Cache::lock(CustomerKeys::getLockKey($customerID), 10)->block(3, function () use ($validated, $customerID) { 
                 $existingBooking = Booking::where('customer_id', $customerID)
                     ->whereIn('status', ['pending', 'scheduled', 'in_progress'])
                     ->first();
@@ -56,7 +57,7 @@ class CustomerController extends Controller
                 Redis::hset(BookingKeys::getBookingKey($booking->id), [
                     "status" => "searching",
                     "retry_count" => 0,
-                    "radius" => 2000,
+                    "radius" => 1000,
                     "driver_queue" => json_encode([]),
                     "current_driver" => '',
                 ]);
@@ -65,7 +66,7 @@ class CustomerController extends Controller
 
                 return response()->json([
                     'code' => 'Booking_Created',
-                    'message' => 'The customer booking has been created successfuly',
+                    'message' => 'The customer booking has been created successfully',
                     'booking_id' => $booking->id,
                 ], 200);
             });
@@ -83,7 +84,7 @@ class CustomerController extends Controller
         $customerID = $user['user_id'];
 
         try {
-            return Cache::lock(BookingKeys::getLockKey($customerID), 10)->block(3, function () use ($customerID) { 
+            return Cache::lock(CustomerKeys::getLockKey($customerID), 10)->block(3, function () use ($customerID) { 
                 $existingBooking = Booking::where('customer_id', $customerID)
                     ->whereIn('status', ['pending', 'scheduled'])
                     ->first();
@@ -145,7 +146,7 @@ class CustomerController extends Controller
         $customerID = $user['user_id'];
 
         try {
-            return Cache::lock(BookingKeys::getLockKey($customerID), 10)->block(3, function () use ($customerID) { 
+            return Cache::lock(CustomerKeys::getLockKey($customerID), 10)->block(3, function () use ($customerID) { 
                 $existingBooking = Booking::where('customer_id', $customerID)
                     ->whereIn('status', ['in_progress'])
                     ->first();

@@ -134,7 +134,7 @@ logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     logout.form = logoutForm
 /**
 * @see \App\Http\Controllers\CustomerAccountController::createUserAccount
- * @see app/Http/Controllers/CustomerAccountController.php:14
+ * @see app/Http/Controllers/CustomerAccountController.php:16
  * @route '/api/create-user-account'
  */
 export const createUserAccount = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -149,7 +149,7 @@ createUserAccount.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::createUserAccount
- * @see app/Http/Controllers/CustomerAccountController.php:14
+ * @see app/Http/Controllers/CustomerAccountController.php:16
  * @route '/api/create-user-account'
  */
 createUserAccount.url = (options?: RouteQueryOptions) => {
@@ -158,7 +158,7 @@ createUserAccount.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::createUserAccount
- * @see app/Http/Controllers/CustomerAccountController.php:14
+ * @see app/Http/Controllers/CustomerAccountController.php:16
  * @route '/api/create-user-account'
  */
 createUserAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -168,7 +168,7 @@ createUserAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> 
 
     /**
 * @see \App\Http\Controllers\CustomerAccountController::createUserAccount
- * @see app/Http/Controllers/CustomerAccountController.php:14
+ * @see app/Http/Controllers/CustomerAccountController.php:16
  * @route '/api/create-user-account'
  */
     const createUserAccountForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -178,7 +178,7 @@ createUserAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> 
 
             /**
 * @see \App\Http\Controllers\CustomerAccountController::createUserAccount
- * @see app/Http/Controllers/CustomerAccountController.php:14
+ * @see app/Http/Controllers/CustomerAccountController.php:16
  * @route '/api/create-user-account'
  */
         createUserAccountForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -189,7 +189,7 @@ createUserAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> 
     createUserAccount.form = createUserAccountForm
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:114
+ * @see app/Http/Controllers/DriverAccountController.php:115
  * @route '/api/create-driver-account'
  */
 export const createDriverAccount = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -204,7 +204,7 @@ createDriverAccount.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:114
+ * @see app/Http/Controllers/DriverAccountController.php:115
  * @route '/api/create-driver-account'
  */
 createDriverAccount.url = (options?: RouteQueryOptions) => {
@@ -213,7 +213,7 @@ createDriverAccount.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:114
+ * @see app/Http/Controllers/DriverAccountController.php:115
  * @route '/api/create-driver-account'
  */
 createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -223,7 +223,7 @@ createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
     /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:114
+ * @see app/Http/Controllers/DriverAccountController.php:115
  * @route '/api/create-driver-account'
  */
     const createDriverAccountForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -233,7 +233,7 @@ createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
             /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:114
+ * @see app/Http/Controllers/DriverAccountController.php:115
  * @route '/api/create-driver-account'
  */
         createDriverAccountForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

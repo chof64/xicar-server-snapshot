@@ -13,7 +13,7 @@ use App\RedisKeys\BookingKeys;
 class DriverResponseTimeoutJob implements ShouldQueue
 {
     use Queueable;
-
+    public $tries = 5;
     /**
      * Create a new job instance.
      */
@@ -43,7 +43,7 @@ class DriverResponseTimeoutJob implements ShouldQueue
                 OfferToNextDriverJob::dispatch($this->booking);
             });
         } catch (LockTimeoutException $e) {
-            throw $e; 
+            $this->release(3);
         }
     }
 }

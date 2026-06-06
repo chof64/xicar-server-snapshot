@@ -18,7 +18,6 @@ class Attachment extends Model
 
     public static function saveAttachment($model ,$file, $filepath, $filename)
     {
-        // throw \Exception($filepath);
         $completeFilePath = "{$filepath}/{$filename}.".$file->extension();
         Storage::disk('local')->putFileAs(
             'attachments',

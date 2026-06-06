@@ -1,15 +1,15 @@
 import LoginController from './LoginController'
-import DriverController from './DriverController'
 import DriverAccountController from './DriverAccountController'
-import CustomerController from './CustomerController'
+import DriverController from './DriverController'
 import CustomerAccountController from './CustomerAccountController'
+import CustomerController from './CustomerController'
 import MiddlewareTestController from './MiddlewareTestController'
 const Controllers = {
     LoginController: Object.assign(LoginController, LoginController),
-DriverController: Object.assign(DriverController, DriverController),
 DriverAccountController: Object.assign(DriverAccountController, DriverAccountController),
-CustomerController: Object.assign(CustomerController, CustomerController),
+DriverController: Object.assign(DriverController, DriverController),
 CustomerAccountController: Object.assign(CustomerAccountController, CustomerAccountController),
+CustomerController: Object.assign(CustomerController, CustomerController),
 MiddlewareTestController: Object.assign(MiddlewareTestController, MiddlewareTestController),
 }
 

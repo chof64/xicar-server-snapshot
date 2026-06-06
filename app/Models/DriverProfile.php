@@ -65,6 +65,6 @@ class DriverProfile extends Model
 
     public function ratings()
     {
-        return $this->hasMany(Rating::class, 'rateable');
+        return $this->morphMany(Rating::class, 'rateable');
     }
 }

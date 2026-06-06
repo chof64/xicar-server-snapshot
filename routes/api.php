@@ -8,6 +8,8 @@ use App\Http\Controllers\CustomerAccountController;
 
 Route::middleware('firebase.auth')->group(function () {
     Route::middleware('role:driver')->group(function () {
+        Route::get('/driver/verify-login', [DriverAccountController::class, 'verifyLogin'])->name('driver.verifyLogin');
+
         Route::post('/driver/go-online', [DriverController::class, 'goOnline'])->name('driver.goOnline');
         Route::post('/driver/go-offline', [DriverController::class, 'goOffline'])->name('driver.goOffline');
         Route::post('/driver/update-location', [DriverController::class, 'updateLocation'])->name('driver.updateLocation');
@@ -22,6 +24,8 @@ Route::middleware('firebase.auth')->group(function () {
     });
 
     Route::middleware('role:customer')->group(function () {
+        Route::get('/customer/verify-login', [CustomerAccountController::class, 'verifyLogin'])->name('customer.verifyLogin');
+        
         Route::post('/customer/create-booking', [CustomerController::class, 'createBooking'])->name('customer.createBooking');
         Route::post('/customer/cancel-booking', [CustomerController::class, 'cancelBooking'])->name('customer.cancelBooking');
         Route::post('/customer/cancel-trip', [CustomerController::class, 'cancelTrip'])->name('customer.cancelTrip');
@@ -31,4 +35,3 @@ Route::middleware('firebase.auth')->group(function () {
 
 Route::post('/create-user-account', [CustomerAccountController::class, 'createUserAccount'])->name('createUserAccount');
 Route::post('/create-driver-account', [DriverAccountController::class, 'createDriverAccount'])->name('createDriverAccount');
-Route::get('/customer/sendMessage', [CustomerController::class, 'sendMessage'])->name('customer.sendMessage');

@@ -13,6 +13,7 @@ use Illuminate\Support\Arr;
 use Kreait\Firebase\Exception\Auth\EmailExists;
 use Kreait\Firebase\Exception\AuthException;
 use Kreait\Firebase\Exception\FirebaseException;
+use App\Services\CampaignService;
 
 
 class DriverAccountController extends Controller
@@ -157,11 +158,26 @@ class DriverAccountController extends Controller
         $userData['user_id'] = $user->uid;
         $userData['role'] = 'driver';
     
-        User::create($userData);
+        $driver = User::create($userData);
+        $rewards = CampaignService::redeemSignupReward($driver);
 
         return response()->json([
             'type' => 'Account_Created',
             'message' => 'User account created successfully',
+            'rewards' => $rewards,
         ], 201);
+    }
+
+    public function verifyLogin(Request $request)
+    {
+        $user = $request->user();
+        $user = User::find($user['user_id']);
+        $rewards = CampaignService::redeemLoginReward($user);
+
+        return response()->json([
+            'type' => 'Login_Success',
+            'message' => 'Account logged in successfully',
+            'rewards' => $rewards,
+        ], 200);
     }
 }

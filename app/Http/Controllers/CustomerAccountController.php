@@ -2,12 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Http\Request;
 use App\Http\Requests\UserAccountRequest;
 use Kreait\Firebase\Exception\Auth\EmailExists;
 use Kreait\Firebase\Exception\AuthException;
 use Kreait\Firebase\Exception\FirebaseException;
 use App\Models\User;
 use Illuminate\Support\Arr;
+use App\Services\CampaignService;
 
 class CustomerAccountController extends Controller
 {
@@ -57,11 +59,26 @@ class CustomerAccountController extends Controller
         $userData['user_id'] = $user->uid;
         $userData['role'] = 'customer';
     
-        User::create($userData);
+        $customer = User::create($userData);
+        $rewards = CampaignService::redeemSignupReward($customer);
 
         return response()->json([
             'type' => 'Account_Created',
-            'message' => 'User account created successfully',
+            'message' => 'Customer account created successfully',
+            'rewards' => $rewards,
         ], 201);
+    }
+
+    public function verifyLogin(Request $request)
+    {
+        $user = $request->user();
+        $user = User::find($user['user_id']);
+        $rewards = CampaignService::redeemLoginReward($user);
+
+        return response()->json([
+            'type' => 'Login_Success',
+            'message' => 'Account logged in successfully',
+            'rewards' => $rewards,
+        ], 200);
     }
 }

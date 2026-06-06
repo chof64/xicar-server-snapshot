@@ -30,7 +30,7 @@ class DriverController extends Controller
             return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($validated, $driverID) {
                 $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
 
-                if (!empty($driverState) && $driverState['last_seen'] < now()->subSeconds(self::ACTIVE_WINDOW_SECONDS)->timestamp) {
+                if (!empty($driverState) && $driverState['last_seen'] >= now()->subSeconds(self::ACTIVE_WINDOW_SECONDS)->timestamp) {
                     return response()->json([
                         'code' => 'Already_Online',
                         'message' => 'Driver is already online',
@@ -211,6 +211,10 @@ class DriverController extends Controller
                     $driver['longitude']
                 ));
 
+                return response()->json([
+                    'code' => 'Booking_Accepted',
+                    'message' => 'The booking has been accepted successfully.',
+                ], 200);
             });
         } catch (LockTimeoutException $e) { 
             return response()->json([
@@ -250,6 +254,11 @@ class DriverController extends Controller
                 ]);
 
                 Broadcast::event(new BookingUpdateEvent($bookingID, 'trip_started'));
+
+                return response()->json([
+                    'code' => 'Trip_Started',
+                    'message' => 'The trip has been started.',
+                ], 200);
             });
         } catch (LockTimeoutException $e) { 
             return response()->json([
@@ -292,12 +301,19 @@ class DriverController extends Controller
                 $pipe->hset(BookingKeys::getBookingKey($bookingID), [
                     'status' => 'trip_ended',
                 ]);
+                $pipe->expire(BookingKeys::getBookingKey($bookingID), 600);
                 $pipe->hset(DriverKeys::getStateKey($driverID), [
                     'status' => 'available',
+                    'booking' => '',
                 ]);
                 $pipe->exec();
 
                 Broadcast::event(new BookingUpdateEvent($bookingID, 'trip_ended'));
+
+                return response()->json([
+                    'code' => 'Trip_Ended',
+                    'message' => 'The trip has been ended.',
+                ], 200);
             });
         } catch (LockTimeoutException $e) { 
             return response()->json([

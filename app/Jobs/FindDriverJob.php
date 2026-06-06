@@ -7,6 +7,8 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Support\Facades\Redis;
+use App\RedisKeys\BookingKeys;
+use App\RedisKeys\DriverKeys;
 
 class FindDriverJob implements ShouldQueue
 {
@@ -26,22 +28,24 @@ class FindDriverJob implements ShouldQueue
      */
     public function handle(): void
     {
-        $state = Redis::hgetall("booking_match:{$this->booking->id}");
+        $state = Redis::hgetall(BookingKeys::getBookingKey($this->booking->id));
         if (empty($state)) {
             return;
         }
 
         if ($state['status'] !== 'searching') return;
+        $geoKey = DriverKeys::getGeoKey();
 
         $drivers = Redis::executeRaw([
             'GEOSEARCH',
-            'laravel-database-driver:indexed:geo',
+            "laravel-database-{$geoKey}",
             'FROMLONLAT',
             $this->booking->pickup_longitude,
             $this->booking->pickup_latitude,
             'BYRADIUS',
             $state['radius'],
             'm',
+            'ASC',
         ]);
 
         if (empty($drivers)) {
@@ -49,7 +53,7 @@ class FindDriverJob implements ShouldQueue
             return;
         }
 
-        Redis::hset("booking_match:{$this->booking->id}", [
+        Redis::hset(BookingKeys::getBookingKey($this->booking->id), [
             "driver_queue" => json_encode($drivers),
         ]);
 

@@ -20,7 +20,7 @@ class BookingFoundEvent implements ShouldBroadcast
     public function __construct(
         public $booking,
         public $customer,
-        public $driverIDs,
+        public $driverID,
     ) {}
 
     /**
@@ -30,9 +30,9 @@ class BookingFoundEvent implements ShouldBroadcast
      */
     public function broadcastOn(): array
     {
-        return collect($this->driverIDs)
-            ->map(fn($id) => new Channel("driver.$id"))
-            ->all();
+        return [
+            new Channel("driver.{$this->driverID}")
+        ];
     }
 
     public function broadcastWith()

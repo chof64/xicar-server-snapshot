@@ -24,8 +24,20 @@ class User extends Model
         'role' => 'customer',
     ];
 
+    protected static function booted(): void
+    {
+        static::created(function (User $user) {
+            $user->credit()->create();
+        });
+    }
+
     public function driverProfile()
     {
         return $this->hasOne(DriverProfile::class, 'user_id');
+    }
+
+    public function credit()
+    {
+        return $this->hasOne(Credit::class, 'user_id');
     }
 }
