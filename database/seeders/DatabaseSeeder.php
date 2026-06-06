@@ -18,7 +18,7 @@ class DatabaseSeeder extends Seeder
             'name' => 'Beta Test Reward',
             'amount' => 1500.00,
             'trigger_type' => 'signup',
-            'target_role' =>'all',
+            'target_role' => 'driver',
             'starts_at' => now(),
             'ends_at' => now()->addDays(14),
         ]);
