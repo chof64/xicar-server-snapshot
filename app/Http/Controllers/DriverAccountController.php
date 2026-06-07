@@ -180,4 +180,100 @@ class DriverAccountController extends Controller
             'rewards' => $rewards,
         ], 200);
     }
+
+    public function getProfilePicture(Request $request)
+    {
+        $user = $request->user();
+        $user = User::with('driverProfile.profilePictureAttachment')->find($user['user_id']);
+        
+        if (!$user->driverProfile) {
+            return response()->json([
+                'type' => 'Missing_Driver_Profile',
+                'message' => "Requested driver doesn't have driver profile",
+            ], 404);
+        }
+
+        $filepath = storage_path($user->driverProfile?->profilePictureAttachment?->file_path);
+        return response()->download($filepath);
+    }
+
+    public function getDriverLicense(Request $request)
+    {
+        $user = $request->user();
+        $user = User::with('driverProfile.driverLicenseAttachment')->find($user['user_id']);
+        
+        if (!$user->driverProfile) {
+            return response()->json([
+                'type' => 'Missing_Driver_Profile',
+                'message' => "Requested driver doesn't have driver profile",
+            ], 404);
+        }
+
+        $filepath = storage_path($user->driverProfile?->driverLicenseAttachment?->file_path);
+        return response()->download($filepath);
+    }
+
+    public function getLicensePlate(Request $request)
+    {
+        $user = $request->user();
+        $user = User::with('driverProfile.licensePlateAttachment')->find($user['user_id']);
+        
+        if (!$user->driverProfile) {
+            return response()->json([
+                'type' => 'Missing_Driver_Profile',
+                'message' => "Requested driver doesn't have driver profile",
+            ], 404);
+        }
+
+        $filepath = storage_path($user->driverProfile?->licensePlateAttachment?->file_path);
+        return response()->download($filepath);
+    }
+
+    public function getVehiclePhoto(Request $request)
+    {
+        $user = $request->user();
+        $user = User::with('driverProfile.vehiclePhotoAttachment')->find($user['user_id']);
+        
+        if (!$user->driverProfile) {
+            return response()->json([
+                'type' => 'Missing_Driver_Profile',
+                'message' => "Requested driver doesn't have driver profile",
+            ], 404);
+        }
+
+        $filepath = storage_path($user->driverProfile?->vehiclePhotoAttachment?->file_path);
+        return response()->download($filepath);
+    }
+
+    public function getLtfrbFranchise(Request $request)
+    {
+        $user = $request->user();
+        $user = User::with('driverProfile.ltfrbFranchiseAttachment')->find($user['user_id']);
+        
+        if (!$user->driverProfile) {
+            return response()->json([
+                'type' => 'Missing_Driver_Profile',
+                'message' => "Requested driver doesn't have driver profile",
+            ], 404);
+        }
+
+        $filepath = storage_path($user->driverProfile?->ltfrbFranchiseAttachment?->file_path);
+        return response()->download($filepath);
+    }
+
+    public function getOrcr(Request $request)
+    {
+        $user = $request->user();
+        $user = User::with('driverProfile.orcrAttachment')->find($user['user_id']);
+        
+        if (!$user->driverProfile) {
+            return response()->json([
+                'type' => 'Missing_Driver_Profile',
+                'message' => "Requested driver doesn't have driver profile",
+            ], 404);
+        }
+
+        $filepath = storage_path($user->driverProfile?->orcrAttachment?->file_path);
+        return response()->download($filepath);
+    }
 }

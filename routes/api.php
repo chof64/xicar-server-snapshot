@@ -9,14 +9,22 @@ use App\Http\Controllers\CustomerAccountController;
 Route::middleware('firebase.auth')->group(function () {
     Route::middleware('role:driver')->group(function () {
         Route::get('/driver/verify-login', [DriverAccountController::class, 'verifyLogin'])->name('driver.verifyLogin');
-
-        Route::post('/driver/go-online', [DriverController::class, 'goOnline'])->name('driver.goOnline');
-        Route::post('/driver/go-offline', [DriverController::class, 'goOffline'])->name('driver.goOffline');
-        Route::post('/driver/update-location', [DriverController::class, 'updateLocation'])->name('driver.updateLocation');
         
         Route::post('/driver/create-profile', [DriverAccountController::class, 'createProfile'])->name('driver.createProfile');
         Route::get('/driver/get-profile-card', [DriverAccountController::class, 'getProfileCard'])->name('driver.getProfileCard');
         Route::get('/driver/get-user-info', [DriverAccountController::class, 'getUserInfo'])->name('driver.getUserInfo');
+
+        Route::get('/driver/get-profile-picture', [DriverAccountController::class,'getProfilePicture'])->name('driver.getProfilePicture');
+        Route::get('/driver/get-driver-license', [DriverAccountController::class,'getDriverLicense'])->name('driver.getDriverLicense');
+        Route::get('/driver/get-license-plate', [DriverAccountController::class,'getLicensePlate'])->name('driver.getLicensePlate');
+        Route::get('/driver/get-vehicle-photo', [DriverAccountController::class,'getVehiclePhoto'])->name('driver.getVehiclePhoto');
+        Route::get('/driver/get-ltfrb-franchise', [DriverAccountController::class,'getLtfrbFranchise'])->name('driver.getLtfrbFranchise');
+        Route::get('/driver/get-orcr', [DriverAccountController::class,'getorcr'])->name('driver.getOrcr');
+
+
+        Route::post('/driver/go-online', [DriverController::class, 'goOnline'])->name('driver.goOnline');
+        Route::post('/driver/go-offline', [DriverController::class, 'goOffline'])->name('driver.goOffline');
+        Route::post('/driver/update-location', [DriverController::class, 'updateLocation'])->name('driver.updateLocation');
 
         Route::post('/driver/bookings/{bookingID}/accept', [DriverController::class , 'acceptBooking'])->name('driver.acceptBooking');
         Route::post('/driver/bookings/start-trip', [DriverController::class, 'startTrip'])->name('driver.startTrip');
