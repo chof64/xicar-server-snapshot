@@ -14,6 +14,8 @@ use Kreait\Firebase\Exception\Auth\EmailExists;
 use Kreait\Firebase\Exception\AuthException;
 use Kreait\Firebase\Exception\FirebaseException;
 use App\Services\CampaignService;
+use Illuminate\Support\Facades\Storage;
+
 
 
 class DriverAccountController extends Controller
@@ -193,8 +195,8 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        $filepath = storage_path($user->driverProfile?->profilePictureAttachment?->file_path);
-        return response()->download($filepath);
+        $filepath = $user->driverProfile?->profilePictureAttachment?->file_path;
+        return Storage::download('private/' . $filepath);
     }
 
     public function getDriverLicense(Request $request)
@@ -209,8 +211,8 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        $filepath = storage_path($user->driverProfile?->driverLicenseAttachment?->file_path);
-        return response()->download($filepath);
+        $filepath = $user->driverProfile?->driverLicenseAttachment?->file_path;
+        return Storage::download('private/' . $filepath);
     }
 
     public function getLicensePlate(Request $request)
@@ -225,8 +227,8 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        $filepath = storage_path($user->driverProfile?->licensePlateAttachment?->file_path);
-        return response()->download($filepath);
+        $filepath = $user->driverProfile?->licensePlateAttachment?->file_path;
+        return Storage::download('private/' . $filepath);
     }
 
     public function getVehiclePhoto(Request $request)
@@ -241,8 +243,8 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        $filepath = storage_path($user->driverProfile?->vehiclePhotoAttachment?->file_path);
-        return response()->download($filepath);
+        $filepath = $user->driverProfile?->vehiclePhotoAttachment?->file_path;
+        return Storage::download('private/' . $filepath);
     }
 
     public function getLtfrbFranchise(Request $request)
@@ -257,8 +259,8 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        $filepath = storage_path($user->driverProfile?->ltfrbFranchiseAttachment?->file_path);
-        return response()->download($filepath);
+        $filepath = $user->driverProfile?->ltfrbFranchiseAttachment?->file_path;
+        return Storage::download('private/' . $filepath);
     }
 
     public function getOrcr(Request $request)
@@ -273,7 +275,7 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        $filepath = storage_path($user->driverProfile?->orcrAttachment?->file_path);
-        return response()->download($filepath);
+        $filepath = $user->driverProfile?->orcrAttachment?->file_path;
+        return Storage::download('private/' . $filepath);
     }
 }
