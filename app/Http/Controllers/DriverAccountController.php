@@ -228,7 +228,7 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        $filepath = storage_path($attachment->file_path);
+        $filepath = storage_path('app/private/attachments/' . $attachment->file_path);
         if (!file_exists($filepath)) {
             return response()->json([
                 'type'    => 'File_Not_Found',
@@ -259,7 +259,7 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        $filepath = storage_path($attachment->file_path);
+        $filepath = storage_path('app/private/attachments/' . $attachment->file_path);
         if (!file_exists($filepath)) {
             return response()->json([
                 'type'    => 'File_Not_Found',
@@ -290,7 +290,7 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        $filepath = storage_path($attachment->file_path);
+        $filepath = storage_path('app/private/attachments/' . $attachment->file_path);
         if (!file_exists($filepath)) {
             return response()->json([
                 'type'    => 'File_Not_Found',
@@ -321,7 +321,7 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        $filepath = storage_path($attachment->file_path);
+        $filepath = storage_path('app/private/attachments/' . $attachment->file_path);
         if (!file_exists($filepath)) {
             return response()->json([
                 'type'    => 'File_Not_Found',
@@ -352,7 +352,7 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        $filepath = storage_path($attachment->file_path);
+        $filepath = storage_path('app/private/attachments/' . $attachment->file_path);
         if (!file_exists($filepath)) {
             return response()->json([
                 'type'    => 'File_Not_Found',
@@ -383,7 +383,7 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        $filepath = storage_path($attachment->file_path);
+        $filepath = storage_path('app/private/attachments/' . $attachment->file_path);
         if (!file_exists($filepath)) {
             return response()->json([
                 'type'    => 'File_Not_Found',
