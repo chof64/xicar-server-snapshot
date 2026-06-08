@@ -14,13 +14,17 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        CreditCampaign::create([
-            'name' => 'Beta Test Reward',
-            'amount' => 1500.00,
-            'trigger_type' => 'signup',
-            'target_role' => 'driver',
-            'starts_at' => now(),
-            'ends_at' => now()->addDays(14),
-        ]);
+        CreditCampaign::firstOrCreate(
+            [
+                'name' => 'Beta Test Reward',
+                'target_role' => 'driver',
+            ],
+            [
+                'amount' => 1500.00,
+                'trigger_type' => 'signup',
+                'starts_at' => now(),
+                'ends_at' => now()->addDays(14),
+            ]
+        );
     }
 }

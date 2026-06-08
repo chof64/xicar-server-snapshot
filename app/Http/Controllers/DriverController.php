@@ -13,29 +13,39 @@ use App\RedisKeys\DriverKeys;
 use App\RedisKeys\BookingKeys;
 use App\Models\Booking;
 use App\Models\User;
+use App\Models\Credit;
 use App\Events\BookingAcceptedEvent;
 use App\Events\BookingUpdateEvent;
+use App\Jobs\OfferToNextDriverJob;
+use App\Settings\GeneralSettings;
+use Illuminate\Support\Facades\DB;
 
 class DriverController extends Controller
 {
-    private const ACTIVE_WINDOW_SECONDS = 30;
-
-    public function goOnline(LocationRequest $request)
+    public function goOnline(LocationRequest $request, GeneralSettings $settings)
     {
         $validated = $request->validated();
         $user = $request->user();
         $driverID = $user['user_id'];
 
         try {
-            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($validated, $driverID) {
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($validated, $driverID, $settings) {
                 $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
 
-                if (!empty($driverState) && $driverState['last_seen'] >= now()->subSeconds(self::ACTIVE_WINDOW_SECONDS)->timestamp) {
+                if (!empty($driverState) && $driverState['last_seen'] >= now()->subSeconds($settings->LastSeenActiveWindowSeconds)->timestamp) {
                     return response()->json([
                         'code' => 'Already_Online',
-                        'message' => 'Driver is already online',
+                        'message' => 'Driver is already online.',
                         'user_id' => $driverID,
                     ], 200);
+                }
+
+                $credit = Credit::where('user_id', $driverID)->first();
+                if ($credit->balance < $settings->MinimumDriverBalance) {
+                    return response()->json([
+                        'code' => 'Insufficient_Balance',
+                        'message' => 'Your balance is too low to go online. Please top up your account.',
+                    ], 403);
                 }
 
                 $pipe = Redis::pipeline();
@@ -224,6 +234,61 @@ class DriverController extends Controller
         }
     }
 
+    public function declineBooking(string $bookingID, Request $request)
+    {
+        $user = $request->user();
+        $driverID = $user['user_id'];
+
+        try {
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID, $bookingID) {
+                $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
+                if (empty($driver) || $driver['status'] != 'notified') {
+                    return response()->json([
+                        'code' => 'Invalid_Driver',
+                        'message' => 'The current driver is at invalid state',
+                    ], 409);
+                }
+
+                $bookingID = $driver['booking'];
+                $state = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
+                if (empty($state)) {
+                    return response()->json([
+                        'code' => 'Invalid_Booking',
+                        'message' => 'The current booking is at invalid state',
+                    ], 409);
+                }
+
+                $declinedDrivers = json_decode($state['declined_drivers']);
+                $declinedDrivers[] = $driverID;
+
+                $pipe = Redis::pipeline();
+                $pipe->hset(BookingKeys::getBookingKey($bookingID), [
+                    'status' => 'searching',
+                    'declined_drivers' => json_encode($declinedDrivers),
+                    'current_driver' => '',
+                ]);
+                $pipe->hset(DriverKeys::getStateKey($driverID), [
+                    'status' => 'available',
+                    'booking' => '',
+                ]);
+                $pipe->exec();
+
+                $booking = Booking::find($bookingID);
+                OfferToNextDriverJob::dispatch($booking);
+
+                return response()->json([
+                    'code' => 'Booking_Declined',
+                    'message' => 'The booking has been declined successfully.',
+                ], 200);
+            });
+        } catch (LockTimeoutException $e) { 
+            return response()->json([
+                'code' => 'Driver_State_Busy',
+                'message' => 'Driver state is currently being updated. Please try again.',
+            ], 409);
+        }
+    }
+
     public function startTrip(Request $request)
     {
         $user = $request->user();
@@ -268,13 +333,13 @@ class DriverController extends Controller
         }
     }
 
-    public function endTrip(Request $request)
+    public function endTrip(Request $request, GeneralSettings $settings)
     {
         $user = $request->user();
         $driverID = $user['user_id'];
 
         try {
-            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) { 
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID, $settings) { 
                 $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
                 if (empty($driver) || $driver['status'] != 'occupied') {
                     return response()->json([
@@ -294,8 +359,15 @@ class DriverController extends Controller
                 }
 
                 $booking = Booking::find($bookingID);
-                $booking->update(['status' => 'completed']);
-                $booking->payment->update(['status'=> 'completed']);
+                $commissionFee = $booking->fare * $settings->BookingCommissionRate;
+
+                $driverModel = User::find($driverID);
+
+                DB::transaction(function () use ($driverModel, $booking, $commissionFee) {
+                    $booking->update(['status' => 'completed']);
+                    $booking->payment->update(['status'=> 'completed']);
+                    $driverModel->credit->deduct($commissionFee, 'commission', $booking);
+                });
 
                 $pipe = Redis::pipeline();
                 $pipe->hset(BookingKeys::getBookingKey($bookingID), [

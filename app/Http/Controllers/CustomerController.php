@@ -59,6 +59,7 @@ class CustomerController extends Controller
                     "retry_count" => 0,
                     "radius" => 1000,
                     "driver_queue" => json_encode([]),
+                    "declined_drivers" => json_encode([]),
                     "current_driver" => '',
                 ]);
 

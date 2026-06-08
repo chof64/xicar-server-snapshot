@@ -61,6 +61,11 @@ class OfferToNextDriverJob implements ShouldQueue
                         return 'booking_cancelled';
                     }
 
+                    $declinedDrivers = json_decode($currentBookingState['declined_drivers']);
+                    if (in_array($driverID, $declinedDrivers)) {
+                        return 'driver_soft_banned';
+                    }
+
                     if ($this->isDriverActive($driver, $settings)) {
                         $state['driver_queue'] = json_encode($driverQueue);
                         $state['current_driver'] = $driverID;
@@ -70,6 +75,7 @@ class OfferToNextDriverJob implements ShouldQueue
                         $pipe->hset(BookingKeys::getBookingKey($booking->id), $state);
                         $pipe->hset(DriverKeys::getStateKey($driverID), [
                             "status" => "notified",
+                            'booking' => $booking->id,
                         ]);
                         $pipe->exec();
                         return 'success';

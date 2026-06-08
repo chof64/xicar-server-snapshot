@@ -196,18 +196,7 @@ class DriverAccountController extends Controller
             'rewards' => $rewards,
         ], 200);
     }
-
-    // ── Document image endpoints ─────────────────────────────────────────────
-    //
-    // All six follow the exact same pattern:
-    //   1. Authenticate the user via $request->user()
-    //   2. Eager-load the specific attachment relationship
-    //   3. Return 404 JSON if the profile / attachment / file is missing
-    //   4. Stream the file with response()->file() so Content-Disposition is
-    //      "inline" — Dio ResponseType.bytes reads it the same way but it
-    //      avoids the browser triggering a download when tested via curl/Postman.
-    //      Switch back to response()->download() if you prefer forced download.
-
+    
     public function getProfilePicture(Request $request)
     {
         $user = $request->user();
