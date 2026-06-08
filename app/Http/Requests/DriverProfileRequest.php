@@ -24,7 +24,7 @@ class DriverProfileRequest extends FormRequest
     {
         return [
             'driver_license_number' => ['required', 'string', 'max:20'],
-            'ltfrb_case_number' => ['required', 'string', 'max:20'],
+            'ltfrb_case_number' => ['required', 'string', 'max:50'],
             'home_address' => ['required', 'string', 'max:100'],
             'city' => ['required', 'string', 'max:20'],
             'province' => ['required', 'string', 'max:20'],
