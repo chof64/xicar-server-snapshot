@@ -3,9 +3,17 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Model
 {
+    use HasRoles {
+        hasPermissionTo as traitHasPermissionTo;
+        hasRole as traitHasRole;
+        roles as traitRoles;
+        permissions as traitPermissions;
+    }
+
     protected $primaryKey = 'user_id';
     public $incrementing = false;
     protected $keyType = 'string';
@@ -27,7 +35,9 @@ class User extends Model
     protected static function booted(): void
     {
         static::created(function (User $user) {
-            $user->credit()->create();
+            if ($user->role !== 'admin') {
+                $user->credit()->create();
+            }
         });
     }
 
@@ -39,5 +49,26 @@ class User extends Model
     public function credit()
     {
         return $this->hasOne(Credit::class, 'user_id');
+    }
+
+    public function hasPermissionTo($permission, $guardName = null): bool
+    {
+        if ($this->role !== 'admin') {
+            return false;
+        }
+        return $this->traitHasPermissionTo($permission, $guardName);
+    }
+
+    public function hasRole($roles, $guard = null): bool
+    {
+        if ($this->role !== 'admin') {
+            return false;
+        }
+        return $this->traitHasRole($roles, $guard);
+    }
+
+    public function roles()
+    {
+        return $this->traitRoles();
     }
 }

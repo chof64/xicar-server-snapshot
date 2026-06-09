@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../wayfinder'
 /**
-* @see \App\Http\Controllers\LoginController::login
- * @see app/Http/Controllers/LoginController.php:11
+* @see \Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::login
+ * @see vendor/laravel/fortify/src/Http/Controllers/AuthenticatedSessionController.php:47
  * @route '/login'
  */
 export const login = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -15,9 +15,87 @@ login.definition = {
 } satisfies RouteDefinition<["get","head"]>
 
 /**
+* @see \Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::login
+ * @see vendor/laravel/fortify/src/Http/Controllers/AuthenticatedSessionController.php:47
+ * @route '/login'
+ */
+login.url = (options?: RouteQueryOptions) => {
+    return login.definition.url + queryParams(options)
+}
+
+/**
+* @see \Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::login
+ * @see vendor/laravel/fortify/src/Http/Controllers/AuthenticatedSessionController.php:47
+ * @route '/login'
+ */
+login.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: login.url(options),
+    method: 'get',
+})
+/**
+* @see \Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::login
+ * @see vendor/laravel/fortify/src/Http/Controllers/AuthenticatedSessionController.php:47
+ * @route '/login'
+ */
+login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: login.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::login
+ * @see vendor/laravel/fortify/src/Http/Controllers/AuthenticatedSessionController.php:47
+ * @route '/login'
+ */
+    const loginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: login.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::login
+ * @see vendor/laravel/fortify/src/Http/Controllers/AuthenticatedSessionController.php:47
+ * @route '/login'
+ */
+        loginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: login.url(options),
+            method: 'get',
+        })
+            /**
+* @see \Laravel\Fortify\Http\Controllers\AuthenticatedSessionController::login
+ * @see vendor/laravel/fortify/src/Http/Controllers/AuthenticatedSessionController.php:47
+ * @route '/login'
+ */
+        loginForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: login.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    login.form = loginForm
+/**
 * @see \App\Http\Controllers\LoginController::login
  * @see app/Http/Controllers/LoginController.php:11
- * @route '/login'
+ * @route '/'
+ */
+export const login = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: login.url(options),
+    method: 'get',
+})
+
+login.definition = {
+    methods: ["get","head"],
+    url: '/',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\LoginController::login
+ * @see app/Http/Controllers/LoginController.php:11
+ * @route '/'
  */
 login.url = (options?: RouteQueryOptions) => {
     return login.definition.url + queryParams(options)
@@ -26,7 +104,7 @@ login.url = (options?: RouteQueryOptions) => {
 /**
 * @see \App\Http\Controllers\LoginController::login
  * @see app/Http/Controllers/LoginController.php:11
- * @route '/login'
+ * @route '/'
  */
 login.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: login.url(options),
@@ -35,7 +113,7 @@ login.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 /**
 * @see \App\Http\Controllers\LoginController::login
  * @see app/Http/Controllers/LoginController.php:11
- * @route '/login'
+ * @route '/'
  */
 login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: login.url(options),
@@ -45,7 +123,7 @@ login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     /**
 * @see \App\Http\Controllers\LoginController::login
  * @see app/Http/Controllers/LoginController.php:11
- * @route '/login'
+ * @route '/'
  */
     const loginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: login.url(options),
@@ -55,7 +133,7 @@ login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
             /**
 * @see \App\Http\Controllers\LoginController::login
  * @see app/Http/Controllers/LoginController.php:11
- * @route '/login'
+ * @route '/'
  */
         loginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: login.url(options),
@@ -64,7 +142,7 @@ login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
             /**
 * @see \App\Http\Controllers\LoginController::login
  * @see app/Http/Controllers/LoginController.php:11
- * @route '/login'
+ * @route '/'
  */
         loginForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: login.url({
@@ -189,7 +267,7 @@ createUserAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> 
     createUserAccount.form = createUserAccountForm
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:136
+ * @see app/Http/Controllers/DriverAccountController.php:135
  * @route '/api/create-driver-account'
  */
 export const createDriverAccount = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -204,7 +282,7 @@ createDriverAccount.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:136
+ * @see app/Http/Controllers/DriverAccountController.php:135
  * @route '/api/create-driver-account'
  */
 createDriverAccount.url = (options?: RouteQueryOptions) => {
@@ -213,7 +291,7 @@ createDriverAccount.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:136
+ * @see app/Http/Controllers/DriverAccountController.php:135
  * @route '/api/create-driver-account'
  */
 createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -223,7 +301,7 @@ createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
     /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:136
+ * @see app/Http/Controllers/DriverAccountController.php:135
  * @route '/api/create-driver-account'
  */
     const createDriverAccountForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -233,7 +311,7 @@ createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
             /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:136
+ * @see app/Http/Controllers/DriverAccountController.php:135
  * @route '/api/create-driver-account'
  */
         createDriverAccountForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -243,9 +321,9 @@ createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'
     
     createDriverAccount.form = createDriverAccountForm
 /**
-* @see \App\Http\Controllers\LoginController::dashboard
- * @see app/Http/Controllers/LoginController.php:16
- * @route '/dashboard'
+* @see \App\Http\Controllers\MiddlewareTestController::dashboard
+ * @see app/Http/Controllers/MiddlewareTestController.php:35
+ * @route '/test/dashboard'
  */
 export const dashboard = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: dashboard.url(options),
@@ -254,31 +332,31 @@ export const dashboard = (options?: RouteQueryOptions): RouteDefinition<'get'> =
 
 dashboard.definition = {
     methods: ["get","head"],
-    url: '/dashboard',
+    url: '/test/dashboard',
 } satisfies RouteDefinition<["get","head"]>
 
 /**
-* @see \App\Http\Controllers\LoginController::dashboard
- * @see app/Http/Controllers/LoginController.php:16
- * @route '/dashboard'
+* @see \App\Http\Controllers\MiddlewareTestController::dashboard
+ * @see app/Http/Controllers/MiddlewareTestController.php:35
+ * @route '/test/dashboard'
  */
 dashboard.url = (options?: RouteQueryOptions) => {
     return dashboard.definition.url + queryParams(options)
 }
 
 /**
-* @see \App\Http\Controllers\LoginController::dashboard
- * @see app/Http/Controllers/LoginController.php:16
- * @route '/dashboard'
+* @see \App\Http\Controllers\MiddlewareTestController::dashboard
+ * @see app/Http/Controllers/MiddlewareTestController.php:35
+ * @route '/test/dashboard'
  */
 dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: dashboard.url(options),
     method: 'get',
 })
 /**
-* @see \App\Http\Controllers\LoginController::dashboard
- * @see app/Http/Controllers/LoginController.php:16
- * @route '/dashboard'
+* @see \App\Http\Controllers\MiddlewareTestController::dashboard
+ * @see app/Http/Controllers/MiddlewareTestController.php:35
+ * @route '/test/dashboard'
  */
 dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: dashboard.url(options),
@@ -286,9 +364,9 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 })
 
     /**
-* @see \App\Http\Controllers\LoginController::dashboard
- * @see app/Http/Controllers/LoginController.php:16
- * @route '/dashboard'
+* @see \App\Http\Controllers\MiddlewareTestController::dashboard
+ * @see app/Http/Controllers/MiddlewareTestController.php:35
+ * @route '/test/dashboard'
  */
     const dashboardForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
         action: dashboard.url(options),
@@ -296,18 +374,18 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     })
 
             /**
-* @see \App\Http\Controllers\LoginController::dashboard
- * @see app/Http/Controllers/LoginController.php:16
- * @route '/dashboard'
+* @see \App\Http\Controllers\MiddlewareTestController::dashboard
+ * @see app/Http/Controllers/MiddlewareTestController.php:35
+ * @route '/test/dashboard'
  */
         dashboardForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: dashboard.url(options),
             method: 'get',
         })
             /**
-* @see \App\Http\Controllers\LoginController::dashboard
- * @see app/Http/Controllers/LoginController.php:16
- * @route '/dashboard'
+* @see \App\Http\Controllers\MiddlewareTestController::dashboard
+ * @see app/Http/Controllers/MiddlewareTestController.php:35
+ * @route '/test/dashboard'
  */
         dashboardForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
             action: dashboard.url({

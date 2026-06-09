@@ -7,7 +7,12 @@ import ToastService from "primevue/toastservice";
 import PrimeVue from 'primevue/config';
 import Aura from '@primeuix/themes/aura';
 import { ZiggyVue } from "../../vendor/tightenco/ziggy";
+import 'primeicons/primeicons.css';
 import './echo.js';
+
+import '@fontsource/inter/400.css';
+import '@fontsource/inter/500.css';
+import '@fontsource/inter/600.css';
 
 import { configureEcho } from '@laravel/echo-vue';
 
@@ -29,7 +34,10 @@ createInertiaApp({
             .use(plugin)
             .use(PrimeVue, {
                 theme: {
-                    preset: Aura
+                    preset: Aura,
+                    options: {
+                        darkModeSelector: '.dark',
+                    }
                 }
             })
             .use(ZiggyVue)

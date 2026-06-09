@@ -125,11 +125,10 @@ class DriverAccountController extends Controller
 
             // License & franchise numbers — previously missing
             'driver_license_number' => $user->driverProfile?->driver_license_number ?? null,
-            'ltfrb_case_number'     => $user->driverProfile?->ltfrb_case_number     ?? null,
+            'ltfrb_case_number' => $user->driverProfile?->ltfrb_case_number     ?? null,
 
             // Vehicle registration dates — previously missing
-            'vehicle_registration_date'   => $user->driverProfile?->vehicle_registration_date   ?? null,
-            'vehicle_registration_expiry' => $user->driverProfile?->vehicle_registration_expiry ?? null,
+            'vehicle_registration_date' => $user->driverProfile?->vehicle_registration_date ?? null,
         ]);
     }
 

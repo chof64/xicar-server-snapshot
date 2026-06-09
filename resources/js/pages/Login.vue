@@ -1,45 +1,35 @@
 <template>
-    <div class="w-screen h-screen flex justify-center items-center">
-    <Toast position="bottom-right" />
-        <div class="flex flex-col justify-center gap-4 border-2 p-4 bg-slate-200 rounded-2xl">
-            <a>Xicar</a>
-            <InputText v-model="credentials.email" placeholder="Email" type="text" />
-            <InputText v-model="credentials.password" placeholder="Password" type="password" />
-            <Button @click="onLogin" label="Login" />
-            <Button @click="onLogout" label="Logout" />
+    <div class="h-screen w-screen flex flex-row">
+        <div class="flex flex-col w-2/3 h-full p-10 bg-background">
+            <div class="flex flex-row gap-6 items-center">
+                <Image :src="appIcon" width="40" />
+                <div>
+                    <a class="font-bold text-xl text-sky-500">XI</a>
+                    <a class="font-bold text-xl text-emerald-500">CAR</a>
+                    <a class="font-bold text-xl text-rose-400"> ADMIN</a>
+                </div>
+            </div>
+
+            <div class="flex flex-col flex-1 justify-center items-center text-center gap-4 p-20">
+                <a class="font-semibold text-2xl text-foreground">Welcome Back!</a>
+                <a class="text-foreground">Enter your email and password to access your dashboard</a>
+                <div class="w-full flex flex-col gap-3 mt-2">
+                    <InputField icon="pi pi-envelope" label="Email" />
+                    <InputField icon="pi pi-lock" label="Password" />
+                </div>
+                <Button class="mt-2" label="Login" fluid />
+            </div>
+        </div>
+
+        <div class="w-full h-full bg-muted">
+            
         </div>
     </div>
 </template>
 
 <script setup>
-    import { InputText, Button, useToast } from 'primevue';
-    import { reactive } from 'vue';
-    import { router } from "@inertiajs/vue3";
-    import { login, logout } from "@/services/authService.js";
-    import Toast from "primevue/toast";
+    import { Image, Button } from 'primevue';
+    import appIcon from '@/images/icons/app_icon.png';
+    import InputField from '@/components/InputField.vue';
 
-    const toast = useToast();
-
-    const credentials = reactive({
-        email: '',
-        password: '',
-    });
-
-    function onLogin() {
-        login(credentials, {
-            onSuccess: (result) => {
-                toast.add({ severity: 'success', summary: 'Account logged in successfully', life: 3000 });
-                router.visit(route('dashboard'));
-                console.log(result);
-            },
-            onError: (result) => {
-                toast.add({ severity: 'error', summary: `Login Error with Message: ${result}`, life: 3000 });
-            }
-        });
-    }
-
-    function onLogout() {
-        toast.add({ severity: 'success', summary: 'Account logged out successfully', life: 3000 });
-        logout();
-    }
 </script>

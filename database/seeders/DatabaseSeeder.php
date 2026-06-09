@@ -26,5 +26,9 @@ class DatabaseSeeder extends Seeder
                 'ends_at' => now()->addDays(14),
             ]
         );
+
+        $this->call([
+            AdminRoleSeeder::class,
+        ]);
     }
 }
