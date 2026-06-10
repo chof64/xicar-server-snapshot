@@ -14,4 +14,9 @@ class DriverApplication extends Model
     protected $attributes = [
         'status' => 'pending',
     ];
+
+    public function driverProfile()
+    {
+        return $this->belongsTo(DriverProfile::class, 'driver_profile_id', 'id');
+    }
 }

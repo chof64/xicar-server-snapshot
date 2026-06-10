@@ -12,4 +12,9 @@ class LoginController extends Controller
     {
         return Inertia::render('Login');
     }
+
+    public function dashboard()
+    {
+        return Inertia::render('Dashboard');
+    }
 }

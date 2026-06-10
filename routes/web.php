@@ -4,10 +4,13 @@ use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MiddlewareTestController;
+use App\Http\Controllers\DriverRegistrationsController;
 use Illuminate\Http\Request;
 
 Route::get('/test/login', [MiddlewareTestController::class, 'login'])->name('test.login');
 Route::get('/', [LoginController::class, 'login'])->name('login');
+Route::get('/admin/dashboard', [LoginController::class, 'dashboard'])->name('admin.dashboard');
+Route::get('/admin/driver/registration', [DriverRegistrationsController::class, 'index'])->name('admin.driver.registration.index');
 
 Route::middleware('firebase.auth')->group(function () {
     Route::get('/test/auth-test', [MiddlewareTestController::class, 'authIndex'])->name('test.auth.index');

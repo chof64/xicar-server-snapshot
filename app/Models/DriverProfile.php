@@ -23,6 +23,11 @@ class DriverProfile extends Model
         'vehicle_registration_date',
     ];
 
+    public function user()
+    {
+        return $this->belongsTo(User::class, 'user_id', 'user_id');
+    }
+
     public function attachments()
     {
         return $this->morphMany(Attachment::class, 'attachmentable');

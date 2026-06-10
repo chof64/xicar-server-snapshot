@@ -36,6 +36,7 @@ jobs:
           echo "Running Laravel optimizations..."
           php artisan migrate --force --seed
           php artisan optimize
+          php artisan settings:clear-cache
 
           echo "Reloading services"
           php artisan reload
