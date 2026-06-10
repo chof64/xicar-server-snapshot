@@ -14,6 +14,7 @@ class DriverApplicationResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        \Log::info($this->id);
         return [
             'id' => $this->id,
             'name' => "{$this->driverProfile->user->first_name} {$this->driverProfile->user->last_name}",
