@@ -8,7 +8,7 @@
                 </InputGroup>
             </div>
 
-            <DataTable :values="data" lazy paginator :rows="10" :totalRecords="totalRecords" @lazy-load="onLazyLoad">
+            <DataTable :value="data" lazy paginator :rows="10" :totalRecords="totalRecords" @lazy-load="onLazyLoad">
                 <Column field="name" header="Name" />
                 <Column field="contact_number" header="Contact Number" />
                 <Column field="submitted_at" header="Submitted At" />

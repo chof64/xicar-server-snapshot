@@ -36,8 +36,6 @@ class DriverRegistrationsController extends Controller
 
         $model = $model->paginate($perPage);
 
-        dd($model);
-
         return Inertia::render('Driver/Index', [
             'driverApplication' => DriverApplicationResource::collection($model),
         ]);
