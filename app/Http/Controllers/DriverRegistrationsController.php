@@ -13,7 +13,7 @@ class DriverRegistrationsController extends Controller
     {
         $perPage = min($request->input('limit', 10), 30);
 
-        $model = DriverApplication::with('driverProfile.user');
+        $model = DriverApplication::with('driverProfile.user')->whereHas('driverProfile.user');
 
         if (isset($request['basicSearch'])) {
             $search = $request['basicSearch'];

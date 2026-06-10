@@ -94,15 +94,6 @@ class DriverAccountController extends Controller
         ], 200);
     }
 
-    /**
-     * Returns all user + driver profile fields needed by MyDocumentsPage.
-     *
-     * Fields added vs original:
-     *   - driver_license_number
-     *   - ltfrb_case_number
-     *   - vehicle_registration_date
-     *   - vehicle_registration_expiry
-     */
     public function getUserInfo(Request $request)
     {
         $user  = $request->user();
