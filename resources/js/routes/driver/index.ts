@@ -1070,6 +1070,61 @@ declineBooking.post = (args: { bookingID: string | number } | [bookingID: string
     
     declineBooking.form = declineBookingForm
 /**
+* @see \App\Http\Controllers\DriverController::arrived
+ * @see app/Http/Controllers/DriverController.php:398
+ * @route '/api/driver/arrived'
+ */
+export const arrived = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: arrived.url(options),
+    method: 'post',
+})
+
+arrived.definition = {
+    methods: ["post"],
+    url: '/api/driver/arrived',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\DriverController::arrived
+ * @see app/Http/Controllers/DriverController.php:398
+ * @route '/api/driver/arrived'
+ */
+arrived.url = (options?: RouteQueryOptions) => {
+    return arrived.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverController::arrived
+ * @see app/Http/Controllers/DriverController.php:398
+ * @route '/api/driver/arrived'
+ */
+arrived.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: arrived.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\DriverController::arrived
+ * @see app/Http/Controllers/DriverController.php:398
+ * @route '/api/driver/arrived'
+ */
+    const arrivedForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: arrived.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\DriverController::arrived
+ * @see app/Http/Controllers/DriverController.php:398
+ * @route '/api/driver/arrived'
+ */
+        arrivedForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: arrived.url(options),
+            method: 'post',
+        })
+    
+    arrived.form = arrivedForm
+/**
 * @see \App\Http\Controllers\DriverController::startTrip
  * @see app/Http/Controllers/DriverController.php:292
  * @route '/api/driver/bookings/start-trip'
@@ -1195,6 +1250,7 @@ goOffline: Object.assign(goOffline, goOffline),
 updateLocation: Object.assign(updateLocation, updateLocation),
 acceptBooking: Object.assign(acceptBooking, acceptBooking),
 declineBooking: Object.assign(declineBooking, declineBooking),
+arrived: Object.assign(arrived, arrived),
 startTrip: Object.assign(startTrip, startTrip),
 endTrip: Object.assign(endTrip, endTrip),
 }

@@ -394,4 +394,44 @@ class DriverController extends Controller
             ], 409);
         }
     }
+
+    public function driverArrived(Request $request)
+    {
+        $user = $request->user();
+        $driverID = $user['user_id'];
+
+        try {
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) { 
+                $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
+                if (empty($driver) || $driver['status'] != 'occupied') {
+                    return response()->json([
+                        'code' => 'Invalid_Driver',
+                        'message' => 'The current driver is at invalid state',
+                    ], 409);
+                }
+
+                $bookingID = $driver['booking'];
+
+                $state = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
+                if (empty($state) || $state['status'] != 'on_the_way') {
+                    return response()->json([
+                        'code' => 'Invalid_Booking',
+                        'message' => 'The current booking is at invalid state',
+                    ], 409);
+                }
+
+                Broadcast::event(new BookingUpdateEvent($bookingID, 'driver_arrived'));
+
+                return response()->json([
+                    'code' => 'Customer_Notified',
+                    'message' => 'The customer was notified successfully.',
+                ], 200);
+            });
+        } catch (LockTimeoutException $e) { 
+            return response()->json([
+                'code' => 'Driver_State_Busy',
+                'message' => 'Driver state is currently being updated. Please try again.',
+            ], 409);
+        }
+    }
 }
