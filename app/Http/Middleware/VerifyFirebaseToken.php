@@ -37,7 +37,10 @@ class VerifyFirebaseToken
                 $user = User::find($verified['user_id']);
 
                 if (!$user) {
-                    $user = FirebaseService::createdExistingUser($verified['user_id']);
+                    // $user = FirebaseService::createdExistingUser($verified['user_id']);
+                    $user = User::create([
+                        'user_id' => $verified['user_id'],
+                    ]);
                 }
 
                 return [

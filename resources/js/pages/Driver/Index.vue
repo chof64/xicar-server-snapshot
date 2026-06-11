@@ -5,10 +5,11 @@
                 <InputGroup>
                     <Select v-model="params.status" :options="statusOptions" optionLabel="label" optionValue="value" class="flex-none! w-40!" @change="onSearch" />
                     <InputText v-model="params.basicSearch" placeholder="Search by name, license number, or plate number" fluid @update:modelValue="debouncedSearch" />
+                    <Paginator :rows="10" :totalRecords="totalRecords" @page="onPageChange" />
                 </InputGroup>
             </div>
 
-            <DataTable :value="data" lazy paginator :rows="10" :totalRecords="totalRecords" @lazy-load="onLazyLoad">
+            <DataTable :value="data">
                 <Column field="name" header="Name" />
                 <Column field="contact_number" header="Contact Number" />
                 <Column field="submitted_at" header="Submitted At" />
@@ -20,7 +21,7 @@
 </template>
 <script setup>
     import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
-    import { InputText, InputGroup, Select, DataTable, Column } from 'primevue';
+    import { InputText, InputGroup, Select, DataTable, Column, Paginator } from 'primevue';
     import { ref, computed } from 'vue';
     import { router } from '@inertiajs/vue3';
     import debounce from 'lodash/debounce';
@@ -50,7 +51,7 @@
         basicSearch: '',
     });
 
-    const onLazyLoad = (event) => {
+    const onPageChange = (event) => {
         params.value.page = (event.first / event.rows) + 1;
         params.value.limit = event.rows;
         fetchData();
