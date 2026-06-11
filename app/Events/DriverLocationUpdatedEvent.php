@@ -34,4 +34,12 @@ class DriverLocationUpdatedEvent implements ShouldBroadcast
             new Channel("driver.{$this->bookingID}"),
         ];
     }
+
+    public function broadcastWith(): array
+    {
+        return [
+            'latitude' => $this->latitude,
+            'longitude' => $this->longitude,
+        ];
+    }
 }
