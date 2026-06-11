@@ -42,6 +42,7 @@ class BookingFoundEvent implements ShouldBroadcast
             'first_name' => $this->customer->first_name,
             'middle_name' => $this->customer->middle_name,
             'last_name'=> $this->customer->last_name,
+            'phone_number' => $this->customer->phone_number,
             'pickup_latitude' => $this->booking->pickup_latitude,
             'pickup_longitude' => $this->booking->pickup_longitude,
             'dropoff_latitude' => $this->booking->dropoff_latitude,
