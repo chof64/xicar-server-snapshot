@@ -165,7 +165,7 @@ class CustomerController extends Controller
                     try {
                         Cache::lock(DriverKeys::getLockKey($currentDriverID), 10)->block(3, function () use ($currentDriverID) {
                             $currentDriver = Redis::hgetall(DriverKeys::getStateKey($currentDriverID));
-                            if (($currentDriver['status'] ?? null) === 'notified') {
+                            if (($currentDriver['status'] ?? null) === 'occupied') {
                                 Redis::hset(DriverKeys::getStateKey($currentDriverID), [
                                     "status" => "available",
                                 ]);
