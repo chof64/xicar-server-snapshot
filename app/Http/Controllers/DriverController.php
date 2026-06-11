@@ -152,7 +152,7 @@ class DriverController extends Controller
                 );
                 $pipe->exec();
 
-                if (!empty($driverState['booking'])) {
+                if (!empty($driverState['booking'] && $driverState['status'] === 'occupied')) {
                     Broadcast::event(new DriverLocationUpdatedEvent(
                         $driverState['booking'],
                         $validated['latitude'],
