@@ -30,7 +30,7 @@ class BookingUpdateEvent implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel("booking.{$this->bookingID}"),
+            new Channel("booking.{$this->bookingID}")
         ];
     }
 
