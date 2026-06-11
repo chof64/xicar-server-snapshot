@@ -74,7 +74,10 @@ class FirebaseService
             ]);
         }
 
-        throw new Exception("FirebaseService: User {$userID} not found");
+        \Log::warning("FirebaseService: User {$userID} not found. Creating default user");
+        return User::create([
+            'user_id' => $userID,
+        ]);
     }
 
     private static function splitName($fullName) {
