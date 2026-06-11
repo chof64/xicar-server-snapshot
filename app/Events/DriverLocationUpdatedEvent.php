@@ -31,7 +31,7 @@ class DriverLocationUpdatedEvent implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel("driver.{$this->bookingID}"),
+            new Channel("booking.{$this->bookingID}"),
         ];
     }
 
