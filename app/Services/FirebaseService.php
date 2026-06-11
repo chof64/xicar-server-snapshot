@@ -40,50 +40,50 @@ class FirebaseService
         // });
     }
 
-    // public static function createdExistingUser($userID): User
-    // {
-    //     $ridersDocument = Firebase::firestore()->database()->collection('riders')->document($userID);
-    //     $riderSnapshot = $ridersDocument->snapshot();
+    public static function createdExistingUser($userID): User
+    {
+        $ridersDocument = Firebase::firestore()->database()->collection('riders')->document($userID);
+        $riderSnapshot = $ridersDocument->snapshot();
 
-    //     if ($riderSnapshot->exists()) {
-    //         $riderData = $riderSnapshot->data();
+        if ($riderSnapshot->exists()) {
+            $riderData = $riderSnapshot->data();
 
-    //         return User::create([
-    //             'user_id' => $userID,
-    //             'first_name' => $riderData['firstName'],
-    //             'last_name' => $riderData['lastName'],
-    //             'phone_number' => $riderData['phone'],
-    //             'role' => 'driver',
-    //         ]);
-    //     }
+            return User::create([
+                'user_id' => $userID,
+                'first_name' => $riderData['firstName'],
+                'last_name' => $riderData['lastName'],
+                'phone_number' => $riderData['phone'],
+                'role' => 'driver',
+            ]);
+        }
 
 
-    //     $usersDocument = Firebase::firestore()->database()->collection('users')->document($userID);
-    //     $userSnapshot = $usersDocument->snapshot();
+        $usersDocument = Firebase::firestore()->database()->collection('users')->document($userID);
+        $userSnapshot = $usersDocument->snapshot();
 
-    //     if ($userSnapshot->exists()) {
-    //         $userData = $userSnapshot->data();
-    //         [$firstName, $lastName] = static::splitName($userData['fullName']);
+        if ($userSnapshot->exists()) {
+            $userData = $userSnapshot->data();
+            [$firstName, $lastName] = static::splitName($userData['fullName']);
 
-    //         return User::create([
-    //             'user_id' => $userID,
-    //             'first_name' => $firstName,
-    //             'last_name' => $lastName,
-    //             'phone_number' => $userData['phoneNumber'],
-    //             'role' => 'customer',
-    //         ]);
-    //     }
+            return User::create([
+                'user_id' => $userID,
+                'first_name' => $firstName,
+                'last_name' => $lastName,
+                'phone_number' => $userData['phoneNumber'],
+                'role' => 'customer',
+            ]);
+        }
 
-    //     throw new Exception("FirebaseService: User {$userID} not found");
-    // }
+        throw new Exception("FirebaseService: User {$userID} not found");
+    }
 
-    // private static function splitName($fullName) {
-    //     $parts = explode(' ', trim($fullName));
-    //     if (count($parts) === 1) {
-    //         return [$parts[0], ''];
-    //     }
-    //     $lastName = array_pop($parts);
-    //     $firstName = implode(' ', $parts);
-    //     return [$firstName, $lastName];
-    // }
+    private static function splitName($fullName) {
+        $parts = explode(' ', trim($fullName));
+        if (count($parts) === 1) {
+            return [$parts[0], ''];
+        }
+        $lastName = array_pop($parts);
+        $firstName = implode(' ', $parts);
+        return [$firstName, $lastName];
+    }
 }
