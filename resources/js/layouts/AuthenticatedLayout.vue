@@ -36,7 +36,7 @@
             <div class="w-full h-20 border-b border-white/20 shadow-md">
 
             </div>
-            <div class="w-full flex-1 p-6">
+            <div class="scroll-box w-full flex-1 p-6 min-h-0 overflow-y-auto"">
                 <slot />
             </div>
         </div>

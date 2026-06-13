@@ -2,29 +2,50 @@
     <AuthenticatedLayout>
         <div class="flex flex-col gap-4">
             <div class="flex flex-row items-center gap-4">
-                <InputGroup>
+                <InputGroup class="flex-1 min-w-0">
                     <Select v-model="params.status" :options="statusOptions" optionLabel="label" optionValue="value" class="flex-none! w-40!" @change="onSearch" />
-                    <InputText v-model="params.basicSearch" placeholder="Search by name, license number, or plate number" fluid @update:modelValue="debouncedSearch" />
-                    <Paginator :rows="10" :totalRecords="totalRecords" @page="onPageChange" />
+                    <InputText v-model="params.basicSearch" placeholder="Search by name, license number, or plate number" @update:modelValue="debouncedSearch" /> 
                 </InputGroup>
+                <Paginator :rows="10" :totalRecords="totalRecords" @page="onPageChange" class="whitespace-nowrap" />
             </div>
 
             <DataTable :value="data">
                 <Column field="name" header="Name" />
                 <Column field="contact_number" header="Contact Number" />
-                <Column field="submitted_at" header="Submitted At" />
-                <Column field="status" header="Status" />
-                <Column header="Actions" />
+                <Column field="submitted_at" header="Submitted At">
+                    <template #body="slotProps">
+                        {{ formatDateTime(slotProps.data.submitted_at) }}
+                    </template>
+                </Column>
+                <Column field="status" header="Status">
+                    <template #body="slotProps">
+                        <Badge :severity="severityMap[slotProps.data.status]">{{ statusMap[slotProps.data.status] }}</Badge>
+                    </template>
+                </Column>
+                <Column header="Actions" headerClass="text-center" bodyClass="text-center" class="w-24 text-end!">
+                    <template #body="slotProps">
+                        <div class="flex flex-row gap-2">
+                            <Button size="small" severity="secondary" icon="pi pi-eye" />
+                            <Button size="small" severity="success" icon="pi pi-check" />
+                            <Button size="small" severity="danger" icon="pi pi-times" />
+                        </div>
+                    </template>
+                </Column>
             </DataTable>
         </div>
     </AuthenticatedLayout>
 </template>
 <script setup>
     import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
-    import { InputText, InputGroup, Select, DataTable, Column, Paginator } from 'primevue';
+    import { InputText, InputGroup, Select, DataTable, Column, Paginator, Badge, Button } from 'primevue';
     import { ref, computed } from 'vue';
     import { router } from '@inertiajs/vue3';
     import debounce from 'lodash/debounce';
+    import { useDateFormatter } from '@/composables/useDateFormatter.js';
+    import { useStatusFormatter } from '@/composables/useStatusFormatter.js';
+
+    const { formatDateTime } = useDateFormatter();
+    const { statusMap, severityMap } = useStatusFormatter();
 
     const props = defineProps({
         driverApplication: {
@@ -72,4 +93,5 @@
             replace: true,
         });
     };
+    
 </script>
