@@ -16,6 +16,7 @@ use App\RedisKeys\CustomerKeys;
 use Illuminate\Support\Facades\Broadcast;
 use App\Events\DriverMessageEvent;
 use App\Http\Requests\SendMessageRequest;
+use App\Http\Resources\CustomerBookingResource;
 
 class CustomerController extends Controller
 {
@@ -227,11 +228,12 @@ class CustomerController extends Controller
         $customerID = $user['user_id'];
 
         $bookings = Booking::where('customer_id', $customerID)
+            ->whereNotNull('driver_id')
             ->orderBy('created_at', 'desc')
-            ->orderBy('id')
-            ->paginate(20);
+            ->orderBy('id', 'desc')
+            ->cursorPaginate(20);
 
-        return response()->json($bookings);
+        return CustomerBookingResource::collection($bookings);
     }
 
     public function sendMessage(SendMessageRequest $request)

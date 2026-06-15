@@ -21,6 +21,7 @@ use App\Settings\GeneralSettings;
 use Illuminate\Support\Facades\DB;
 use App\Http\Requests\SendMessageRequest;
 use App\Events\ClientMessageEvent;
+use App\Http\Resources\DriverBookingResource;
 
 class DriverController extends Controller
 {
@@ -444,10 +445,10 @@ class DriverController extends Controller
 
         $bookings = Booking::where('driver_id', $driverID)
             ->orderBy('created_at', 'desc')
-            ->orderBy('id')
-            ->paginate(20);
+            ->orderBy('id', 'desc')
+            ->cursorPaginate(20);
 
-        return response()->json($bookings);
+        return DriverBookingResource::collection($bookings);
     }
 
     public function sendMessage(SendMessageRequest $request)

@@ -1,0 +1,32 @@
+<?php
+
+namespace App\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class CustomerBookingResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @return array<string, mixed>
+     */
+    public function toArray(Request $request): array
+    {
+        return [
+            'driver_name' => $this->driver ? "{$this->driver->first_name} {$this->driver->last_name}" : 'none',
+            'status' => $this->status,
+            'pickup_latitude' => $this->pickup_latitude,
+            'pickup_longitude' => $this->pickup_longitude,
+            'pickup_place_id' => $this->pickup_place_id,
+            'dropoff_latitude' => $this->dropoff_latitude,
+            'dropoff_longitude' => $this->dropoff_longitude,
+            'dropoff_place_id' => $this->dropoff_place_id,
+            'fare' => $this->fare,
+            'cancelled_by' => $this->cancelled_by,
+            'cancellation_reason' => $this->cancellation_reason,
+            'booked_at' => $this->created_at,
+        ];
+    }
+}

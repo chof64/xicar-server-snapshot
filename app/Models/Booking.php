@@ -29,4 +29,14 @@ class Booking extends Model
     {
         return $this->morphOne(Payment::class, 'paymentable');
     }
+
+    public function driver()
+    {
+        return $this->belongsTo(User::class, 'driver_id', 'user_id');
+    }
+
+    public function customer()
+    {
+        return $this->belongsTo(User::class, 'customer_id', 'user_id');
+    }
 }
