@@ -11,6 +11,7 @@ Route::get('/test/login', [MiddlewareTestController::class, 'login'])->name('tes
 Route::get('/', [LoginController::class, 'login'])->name('login');
 Route::get('/admin/dashboard', [LoginController::class, 'dashboard'])->name('admin.dashboard');
 Route::get('/admin/driver/registration', [DriverRegistrationsController::class, 'index'])->name('admin.driver.registration.index');
+Route::get('/admin/driver/registration/show', [DriverRegistrationsController::class, 'show'])->name('admin.driver.registration.show');
 
 Route::middleware('firebase.auth')->group(function () {
     Route::get('/test/auth-test', [MiddlewareTestController::class, 'authIndex'])->name('test.auth.index');

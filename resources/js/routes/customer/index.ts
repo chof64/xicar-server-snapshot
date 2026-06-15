@@ -79,7 +79,7 @@ verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     verifyLogin.form = verifyLoginForm
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:19
+ * @see app/Http/Controllers/CustomerController.php:22
  * @route '/api/customer/create-booking'
  */
 export const createBooking = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ createBooking.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:19
+ * @see app/Http/Controllers/CustomerController.php:22
  * @route '/api/customer/create-booking'
  */
 createBooking.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ createBooking.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:19
+ * @see app/Http/Controllers/CustomerController.php:22
  * @route '/api/customer/create-booking'
  */
 createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
     /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:19
+ * @see app/Http/Controllers/CustomerController.php:22
  * @route '/api/customer/create-booking'
  */
     const createBookingForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
             /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:19
+ * @see app/Http/Controllers/CustomerController.php:22
  * @route '/api/customer/create-booking'
  */
         createBookingForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
     createBooking.form = createBookingForm
 /**
 * @see \App\Http\Controllers\CustomerController::cancelBooking
- * @see app/Http/Controllers/CustomerController.php:82
+ * @see app/Http/Controllers/CustomerController.php:94
  * @route '/api/customer/cancel-booking'
  */
 export const cancelBooking = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -149,7 +149,7 @@ cancelBooking.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerController::cancelBooking
- * @see app/Http/Controllers/CustomerController.php:82
+ * @see app/Http/Controllers/CustomerController.php:94
  * @route '/api/customer/cancel-booking'
  */
 cancelBooking.url = (options?: RouteQueryOptions) => {
@@ -158,7 +158,7 @@ cancelBooking.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerController::cancelBooking
- * @see app/Http/Controllers/CustomerController.php:82
+ * @see app/Http/Controllers/CustomerController.php:94
  * @route '/api/customer/cancel-booking'
  */
 cancelBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -168,7 +168,7 @@ cancelBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
     /**
 * @see \App\Http\Controllers\CustomerController::cancelBooking
- * @see app/Http/Controllers/CustomerController.php:82
+ * @see app/Http/Controllers/CustomerController.php:94
  * @route '/api/customer/cancel-booking'
  */
     const cancelBookingForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -178,7 +178,7 @@ cancelBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
             /**
 * @see \App\Http\Controllers\CustomerController::cancelBooking
- * @see app/Http/Controllers/CustomerController.php:82
+ * @see app/Http/Controllers/CustomerController.php:94
  * @route '/api/customer/cancel-booking'
  */
         cancelBookingForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -189,7 +189,7 @@ cancelBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
     cancelBooking.form = cancelBookingForm
 /**
 * @see \App\Http\Controllers\CustomerController::cancelTrip
- * @see app/Http/Controllers/CustomerController.php:144
+ * @see app/Http/Controllers/CustomerController.php:158
  * @route '/api/customer/cancel-trip'
  */
 export const cancelTrip = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -204,7 +204,7 @@ cancelTrip.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerController::cancelTrip
- * @see app/Http/Controllers/CustomerController.php:144
+ * @see app/Http/Controllers/CustomerController.php:158
  * @route '/api/customer/cancel-trip'
  */
 cancelTrip.url = (options?: RouteQueryOptions) => {
@@ -213,7 +213,7 @@ cancelTrip.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerController::cancelTrip
- * @see app/Http/Controllers/CustomerController.php:144
+ * @see app/Http/Controllers/CustomerController.php:158
  * @route '/api/customer/cancel-trip'
  */
 cancelTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -223,7 +223,7 @@ cancelTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\CustomerController::cancelTrip
- * @see app/Http/Controllers/CustomerController.php:144
+ * @see app/Http/Controllers/CustomerController.php:158
  * @route '/api/customer/cancel-trip'
  */
     const cancelTripForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -233,7 +233,7 @@ cancelTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\CustomerController::cancelTrip
- * @see app/Http/Controllers/CustomerController.php:144
+ * @see app/Http/Controllers/CustomerController.php:158
  * @route '/api/customer/cancel-trip'
  */
         cancelTripForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -242,11 +242,146 @@ cancelTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
         })
     
     cancelTrip.form = cancelTripForm
+/**
+* @see \App\Http\Controllers\CustomerController::getHistory
+ * @see app/Http/Controllers/CustomerController.php:224
+ * @route '/api/customer/bookings/get-history'
+ */
+export const getHistory = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: getHistory.url(options),
+    method: 'get',
+})
+
+getHistory.definition = {
+    methods: ["get","head"],
+    url: '/api/customer/bookings/get-history',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\CustomerController::getHistory
+ * @see app/Http/Controllers/CustomerController.php:224
+ * @route '/api/customer/bookings/get-history'
+ */
+getHistory.url = (options?: RouteQueryOptions) => {
+    return getHistory.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\CustomerController::getHistory
+ * @see app/Http/Controllers/CustomerController.php:224
+ * @route '/api/customer/bookings/get-history'
+ */
+getHistory.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: getHistory.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\CustomerController::getHistory
+ * @see app/Http/Controllers/CustomerController.php:224
+ * @route '/api/customer/bookings/get-history'
+ */
+getHistory.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: getHistory.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\CustomerController::getHistory
+ * @see app/Http/Controllers/CustomerController.php:224
+ * @route '/api/customer/bookings/get-history'
+ */
+    const getHistoryForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: getHistory.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\CustomerController::getHistory
+ * @see app/Http/Controllers/CustomerController.php:224
+ * @route '/api/customer/bookings/get-history'
+ */
+        getHistoryForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: getHistory.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\CustomerController::getHistory
+ * @see app/Http/Controllers/CustomerController.php:224
+ * @route '/api/customer/bookings/get-history'
+ */
+        getHistoryForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: getHistory.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    getHistory.form = getHistoryForm
+/**
+* @see \App\Http\Controllers\CustomerController::sendMessage
+ * @see app/Http/Controllers/CustomerController.php:237
+ * @route '/api/customer/bookings/send-message'
+ */
+export const sendMessage = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: sendMessage.url(options),
+    method: 'post',
+})
+
+sendMessage.definition = {
+    methods: ["post"],
+    url: '/api/customer/bookings/send-message',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\CustomerController::sendMessage
+ * @see app/Http/Controllers/CustomerController.php:237
+ * @route '/api/customer/bookings/send-message'
+ */
+sendMessage.url = (options?: RouteQueryOptions) => {
+    return sendMessage.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\CustomerController::sendMessage
+ * @see app/Http/Controllers/CustomerController.php:237
+ * @route '/api/customer/bookings/send-message'
+ */
+sendMessage.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: sendMessage.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\CustomerController::sendMessage
+ * @see app/Http/Controllers/CustomerController.php:237
+ * @route '/api/customer/bookings/send-message'
+ */
+    const sendMessageForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: sendMessage.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CustomerController::sendMessage
+ * @see app/Http/Controllers/CustomerController.php:237
+ * @route '/api/customer/bookings/send-message'
+ */
+        sendMessageForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: sendMessage.url(options),
+            method: 'post',
+        })
+    
+    sendMessage.form = sendMessageForm
 const customer = {
     verifyLogin: Object.assign(verifyLogin, verifyLogin),
 createBooking: Object.assign(createBooking, createBooking),
 cancelBooking: Object.assign(cancelBooking, cancelBooking),
 cancelTrip: Object.assign(cancelTrip, cancelTrip),
+getHistory: Object.assign(getHistory, getHistory),
+sendMessage: Object.assign(sendMessage, sendMessage),
 }
 
 export default customer

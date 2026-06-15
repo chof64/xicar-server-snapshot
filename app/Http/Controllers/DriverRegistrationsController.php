@@ -40,4 +40,9 @@ class DriverRegistrationsController extends Controller
             'driverApplication' => DriverApplicationResource::collection($model),
         ]);
     }
+
+    public function show(Request $request)
+    {
+        return Inertia::render('Driver/Show');
+    }
 }

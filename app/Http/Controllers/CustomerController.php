@@ -13,6 +13,9 @@ use Illuminate\Contracts\Cache\LockTimeoutException;
 use App\RedisKeys\BookingKeys;
 use App\RedisKeys\DriverKeys;
 use App\RedisKeys\CustomerKeys;
+use Illuminate\Support\Facades\Broadcast;
+use App\Events\DriverMessageEvent;
+use App\Http\Requests\SendMessageRequest;
 
 class CustomerController extends Controller
 {
@@ -54,7 +57,9 @@ class CustomerController extends Controller
                 $booking = Booking::create($bookingData);
                 $booking->payment()->create($paymentData);
 
-                Redis::hset(BookingKeys::getBookingKey($booking->id), [
+                $pipeline = Redis::pipeline();
+
+                $pipeline->hset(BookingKeys::getBookingKey($booking->id), [
                     "status" => "searching",
                     "retry_count" => 0,
                     "radius" => 1000,
@@ -62,6 +67,13 @@ class CustomerController extends Controller
                     "declined_drivers" => json_encode([]),
                     "current_driver" => '',
                 ]);
+
+                $pipeline->hset(CustomerKeys::getStateKey($customerID), [
+                    'booking' => $booking->id,
+                ]);
+
+                $pipeline->exec();
+
 
                 FindDriverJob::dispatch($booking);
 
@@ -86,18 +98,16 @@ class CustomerController extends Controller
 
         try {
             return Cache::lock(CustomerKeys::getLockKey($customerID), 10)->block(3, function () use ($customerID) { 
-                $existingBooking = Booking::where('customer_id', $customerID)
-                    ->whereIn('status', ['pending', 'scheduled'])
-                    ->first();
+                $customerState = Redis::hgetall(CustomerKeys::getStateKey($customerID));
 
-                if (!$existingBooking) {
+                if (empty($customerState) || empty($customerState['booking'])) {
                     return response()->json([
                         'code' => 'No_Active_Booking',
                         'message' => "Customer doesn't have active booking to close.",
                     ], 409);
                 }
 
-                $state = Redis::hgetall(BookingKeys::getBookingKey($existingBooking->id));
+                $state = Redis::hgetall(BookingKeys::getBookingKey($customerState['booking']));
                 $currentDriverID = $state['current_driver'] ?? null;
                 if ($currentDriverID) {
                     try {
@@ -105,7 +115,8 @@ class CustomerController extends Controller
                             $currentDriver = Redis::hgetall(DriverKeys::getStateKey($currentDriverID));
                             if (($currentDriver['status'] ?? null) === 'notified') {
                                 Redis::hset(DriverKeys::getStateKey($currentDriverID), [
-                                    "status" => "available",
+                                    'status' => 'available',
+                                    'booking' => '',
                                 ]);
                             }
                         });
@@ -116,17 +127,20 @@ class CustomerController extends Controller
                         ], 409);
                     }
                 }
-                
+
+                $existingBooking = Booking::find($customerState['booking']);
                 $existingBooking->update([
                     'status' => 'canceled',
                     'cancelled_by' => 'user',
                 ]);
-
                 $existingBooking->payment->update([
                     'status' => 'canceled',
                 ]);
 
-                Redis::del(BookingKeys::getBookingKey($existingBooking->id));
+                $pipeline = Redis::pipeline();
+                $pipeline->del(BookingKeys::getBookingKey($customerState['booking']));
+                $pipeline->del(CustomerKeys::getStateKey($customerID));
+                $pipeline->exec();
 
                 return response()->json([
                     'code' => 'Booking_Cancelled',
@@ -148,18 +162,16 @@ class CustomerController extends Controller
 
         try {
             return Cache::lock(CustomerKeys::getLockKey($customerID), 10)->block(3, function () use ($customerID) { 
-                $existingBooking = Booking::where('customer_id', $customerID)
-                    ->whereIn('status', ['in_progress'])
-                    ->first();
+                $customerState = Redis::hgetall(CustomerKeys::getStateKey($customerID));
 
-                if (!$existingBooking) {
+                if (empty($customerState) || empty($customerState['booking'])) {
                     return response()->json([
-                        'code' => 'No_Active_Trip',
-                        'message' => "Customer doesn't have active trip to close.",
+                        'code' => 'No_Active_Booking',
+                        'message' => "Customer doesn't have active booking to close.",
                     ], 409);
                 }
 
-                $state = Redis::hgetall(BookingKeys::getBookingKey($existingBooking->id));
+                $state = Redis::hgetall(BookingKeys::getBookingKey($customerState['booking']));
                 $currentDriverID = $state['current_driver'] ?? null;
                 if ($currentDriverID) {
                     try {
@@ -167,7 +179,8 @@ class CustomerController extends Controller
                             $currentDriver = Redis::hgetall(DriverKeys::getStateKey($currentDriverID));
                             if (($currentDriver['status'] ?? null) === 'occupied') {
                                 Redis::hset(DriverKeys::getStateKey($currentDriverID), [
-                                    "status" => "available",
+                                    'status' => 'available',
+                                    'booking' => '',
                                 ]);
                             }
                         });
@@ -179,16 +192,19 @@ class CustomerController extends Controller
                     }
                 }
                 
+                $existingBooking = Booking::find($customerState['booking']);
                 $existingBooking->update([
                     'status' => 'canceled',
                     'cancelled_by' => 'user',
                 ]);
-
                 $existingBooking->payment->update([
                     'status' => 'canceled',
                 ]);
 
-                Redis::del(BookingKeys::getBookingKey($existingBooking->id));
+                $pipeline = Redis::pipeline();
+                $pipeline->del(BookingKeys::getBookingKey($customerState['booking']));
+                $pipeline->del(CustomerKeys::getStateKey($customerID));
+                $pipeline->exec();
 
                 // do penalties
 
@@ -203,5 +219,44 @@ class CustomerController extends Controller
                 'message' => 'Customer state is currently being updated. Please try again.',
             ], 409);
         }
+    }
+
+    public function getBookingHistory(Request $request) 
+    {
+        $user = $request->user();
+        $customerID = $user['user_id'];
+
+        $bookings = Booking::where('customer_id', $customerID)
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id')
+            ->paginate(20);
+
+        return response()->json($bookings);
+    }
+
+    public function sendMessage(SendMessageRequest $request)
+    {
+        $validated = $request->validated();
+        $user = $request->user();
+        $customerID = $user['user_id'];
+
+        $customerState = Redis::hgetall(CustomerKeys::getStateKey($customerID));
+
+        if (empty($customerState) || empty($customerState['booking'])) {
+            return response()->json([
+                'code' => 'No_Active_Booking',
+                'message' => "Cannot send message. Customer doesn't have active booking.",
+            ], 409);
+        }
+
+        Broadcast::event(new DriverMessageEvent(
+            $customerState['booking'],
+            $validated['message'],
+        ));
+        
+        return response()->json([
+            'code' => 'Message_Sent',
+            'message' => "The message was sent successfully.",
+        ], 200);
     }
 }

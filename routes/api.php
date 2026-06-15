@@ -30,6 +30,8 @@ Route::middleware('firebase.auth')->group(function () {
         Route::post('/driver/arrived', [DriverController::class, 'driverArrived'])->name('driver.arrived');
         Route::post('/driver/bookings/start-trip', [DriverController::class, 'startTrip'])->name('driver.startTrip');
         Route::post('/driver/bookings/end-trip', [DriverController::class, 'endTrip'])->name('driver.endTrip');
+        Route::get('/driver/bookings/get-history', [DriverController::class, 'getBookingHistory'])->name('driver.getBookingHistory');
+        Route::post('/driver/bookings/send-message', [DriverController::class, 'sendMessage'])->name('driver.sendMessage');
     });
 
     Route::middleware('role:customer')->group(function () {
@@ -38,6 +40,8 @@ Route::middleware('firebase.auth')->group(function () {
         Route::post('/customer/create-booking', [CustomerController::class, 'createBooking'])->name('customer.createBooking');
         Route::post('/customer/cancel-booking', [CustomerController::class, 'cancelBooking'])->name('customer.cancelBooking');
         Route::post('/customer/cancel-trip', [CustomerController::class, 'cancelTrip'])->name('customer.cancelTrip');
+        Route::get('/customer/bookings/get-history', [CustomerController::class, 'getBookingHistory'])->name('customer.getHistory');
+        Route::post('/customer/bookings/send-message', [CustomerController::class, 'sendMessage'])->name('customer.sendMessage');
     });
 
 });

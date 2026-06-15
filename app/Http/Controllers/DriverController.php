@@ -19,6 +19,8 @@ use App\Events\BookingUpdateEvent;
 use App\Jobs\OfferToNextDriverJob;
 use App\Settings\GeneralSettings;
 use Illuminate\Support\Facades\DB;
+use App\Http\Requests\SendMessageRequest;
+use App\Events\ClientMessageEvent;
 
 class DriverController extends Controller
 {
@@ -433,5 +435,44 @@ class DriverController extends Controller
                 'message' => 'Driver state is currently being updated. Please try again.',
             ], 409);
         }
+    }
+
+    public function getBookingHistory(Request $request) 
+    {
+        $user = $request->user();
+        $driverID = $user['user_id'];
+
+        $bookings = Booking::where('driver_id', $driverID)
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id')
+            ->paginate(20);
+
+        return response()->json($bookings);
+    }
+
+    public function sendMessage(SendMessageRequest $request)
+    {
+        $validated = $request->validated();
+        $user = $request->user();
+        $driverID = $user['user_id'];
+
+        $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
+        
+        if (empty($driverState) || empty($driverState['booking'])) {
+            return response()->json([
+                'code' => 'Invalid_Driver_Status',
+                'message' => "Cannot send message. Driver is either offline or doesn't have active booking",
+            ], 409);
+        }
+
+        Broadcast::event(new ClientMessageEvent(
+            $driverState['booking'],
+            $validated['message'],
+        ));
+        
+        return response()->json([
+            'code' => 'Message_Sent',
+            'message' => "The message was sent successfully.",
+        ], 200);
     }
 }

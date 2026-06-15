@@ -10,7 +10,7 @@ use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class DriverForcedOfflineEvent implements ShouldBroadcast
+class DriverMessageEvent implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -18,12 +18,9 @@ class DriverForcedOfflineEvent implements ShouldBroadcast
      * Create a new event instance.
      */
     public function __construct(
-        public string $driverID,
-        public string $reason,
-    )
-    {
-        //
-    }
+        public int $bookingID,
+        public string $message,
+    ) {}
 
     /**
      * Get the channels the event should broadcast on.
@@ -33,14 +30,7 @@ class DriverForcedOfflineEvent implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel("driver.{$this->driverID}"),
-        ];
-    }
-
-    public function broadcastWith(): array
-    {
-        return [
-            'reason' => $this->reason,
+            new Channel("booking.{$this->bookingID}")
         ];
     }
 }
