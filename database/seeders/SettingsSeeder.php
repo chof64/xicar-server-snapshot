@@ -11,13 +11,6 @@ class SettingsSeeder extends Seeder
      */
     public function run(): void
     {
-        //$this->addIfMissing('general.BookingSearchTimeoutSeconds', 10);
-        // $this->addIfMissing('general.LastSeenActiveWindowSeconds', 30);
-        // $this->addIfMissing('general.BookingSearchRadii', [1000, 2000, 3000]);
-        // $this->addIfMissing('general.BookingSearchMaxRetry', 10);
-        // $this->addIfMissing('general.BookingCommissionRate', 0.15);
-        // $this->addIfMissing('general.MinimumDriverBalance', 50.00);
-
         \DB::table('settings')->insertOrIgnore([
             $this->createSettings('general', 'BookingSearchTimeoutSeconds', 10),
             $this->createSettings('general', 'LastSeenActiveWindowSeconds', 30),
@@ -25,6 +18,9 @@ class SettingsSeeder extends Seeder
             $this->createSettings('general', 'BookingSearchMaxRetry', 10),
             $this->createSettings('general', 'BookingCommissionRate', 0.15),
             $this->createSettings('general', 'MinimumDriverBalance', 50.00),
+            $this->createSettings('general', 'MaintenanceMode', false),
+            $this->createSettings('general', 'MinimumDriverAppVersion', '1.0.0'),
+            $this->createSettings('general', 'MinimumUserAppVersion', '1.0.0'),
         ]);
     }
 

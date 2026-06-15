@@ -4,6 +4,7 @@ use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\VerifyFirebaseToken;
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\MaintenanceMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -33,6 +34,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'firebase.auth' => VerifyFirebaseToken::class,
             'role' => RoleMiddleware::class,
+            'maintenance' => MaintenanceMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

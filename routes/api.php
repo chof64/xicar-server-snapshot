@@ -6,7 +6,7 @@ use App\Http\Controllers\DriverAccountController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerAccountController;
 
-Route::middleware('firebase.auth')->group(function () {
+Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
     Route::middleware('role:driver')->group(function () {
         Route::get('/driver/verify-login', [DriverAccountController::class, 'verifyLogin'])->name('driver.verifyLogin');
         
@@ -47,5 +47,8 @@ Route::middleware('firebase.auth')->group(function () {
 
 });
 
-Route::post('/create-user-account', [CustomerAccountController::class, 'createUserAccount'])->name('createUserAccount');
-Route::post('/create-driver-account', [DriverAccountController::class, 'createDriverAccount'])->name('createDriverAccount');
+
+Route::middleware('maintenance')->group(function () {
+    Route::post('/create-user-account', [CustomerAccountController::class, 'createUserAccount'])->name('createUserAccount');
+    Route::post('/create-driver-account', [DriverAccountController::class, 'createDriverAccount'])->name('createDriverAccount');
+});
