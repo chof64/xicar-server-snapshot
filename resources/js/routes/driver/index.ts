@@ -1180,6 +1180,61 @@ startTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     
     startTrip.form = startTripForm
 /**
+* @see \App\Http\Controllers\DriverController::arrivedDestination
+ * @see app/Http/Controllers/DriverController.php:480
+ * @route '/api/driver/bookings/arrived-destination'
+ */
+export const arrivedDestination = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: arrivedDestination.url(options),
+    method: 'post',
+})
+
+arrivedDestination.definition = {
+    methods: ["post"],
+    url: '/api/driver/bookings/arrived-destination',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\DriverController::arrivedDestination
+ * @see app/Http/Controllers/DriverController.php:480
+ * @route '/api/driver/bookings/arrived-destination'
+ */
+arrivedDestination.url = (options?: RouteQueryOptions) => {
+    return arrivedDestination.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverController::arrivedDestination
+ * @see app/Http/Controllers/DriverController.php:480
+ * @route '/api/driver/bookings/arrived-destination'
+ */
+arrivedDestination.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: arrivedDestination.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\DriverController::arrivedDestination
+ * @see app/Http/Controllers/DriverController.php:480
+ * @route '/api/driver/bookings/arrived-destination'
+ */
+    const arrivedDestinationForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: arrivedDestination.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\DriverController::arrivedDestination
+ * @see app/Http/Controllers/DriverController.php:480
+ * @route '/api/driver/bookings/arrived-destination'
+ */
+        arrivedDestinationForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: arrivedDestination.url(options),
+            method: 'post',
+        })
+    
+    arrivedDestination.form = arrivedDestinationForm
+/**
 * @see \App\Http\Controllers\DriverController::endTrip
  * @see app/Http/Controllers/DriverController.php:339
  * @route '/api/driver/bookings/end-trip'
@@ -1385,6 +1440,7 @@ acceptBooking: Object.assign(acceptBooking, acceptBooking),
 declineBooking: Object.assign(declineBooking, declineBooking),
 arrived: Object.assign(arrived, arrived),
 startTrip: Object.assign(startTrip, startTrip),
+arrivedDestination: Object.assign(arrivedDestination, arrivedDestination),
 endTrip: Object.assign(endTrip, endTrip),
 getBookingHistory: Object.assign(getBookingHistory, getBookingHistory),
 sendMessage: Object.assign(sendMessage, sendMessage),

@@ -29,6 +29,7 @@ Route::middleware('firebase.auth')->group(function () {
         Route::post('/driver/bookings/{bookingID}/decline', [DriverController::class, 'declineBooking'])->name('driver.declineBooking');
         Route::post('/driver/arrived', [DriverController::class, 'driverArrived'])->name('driver.arrived');
         Route::post('/driver/bookings/start-trip', [DriverController::class, 'startTrip'])->name('driver.startTrip');
+        Route::post('/driver/bookings/arrived-destination', [DriverController::class, 'arrivedDestination'])->name('driver.arrivedDestination');
         Route::post('/driver/bookings/end-trip', [DriverController::class, 'endTrip'])->name('driver.endTrip');
         Route::get('/driver/bookings/get-history', [DriverController::class, 'getBookingHistory'])->name('driver.getBookingHistory');
         Route::post('/driver/bookings/send-message', [DriverController::class, 'sendMessage'])->name('driver.sendMessage');

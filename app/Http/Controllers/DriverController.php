@@ -476,4 +476,30 @@ class DriverController extends Controller
             'message' => "The message was sent successfully.",
         ], 200);
     }
+
+    public function arrivedDestination(Request $request)
+    {
+        $validated = $request->validated();
+        $user = $request->user();
+        $driverID = $user['user_id'];
+
+        $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
+        
+        if (empty($driverState) || empty($driverState['booking'])) {
+            return response()->json([
+                'code' => 'Invalid_Driver_Status',
+                'message' => "Cannot send notification. Driver is either offline or doesn't have active booking",
+            ], 409);
+        }
+
+        Broadcast::event(new BookingUpdateEvent(
+            $driverState['booking'],
+            'arrivedNotification',
+        ));
+        
+        return response()->json([
+            'code' => 'Customer_Notified',
+            'message' => "The customer was notified successfully.",
+        ], 200);
+    }
 }
