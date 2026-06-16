@@ -19,9 +19,16 @@ class DriverBookingResource extends JsonResource
     {
         $status = $this->status;
         if ($status === 'in_progress') {
-            $redisStatus = Redis::hget(BookingKeys::getBookingKey($this->id), 'status');
-            if ($redisStatus) {
-                $status = $redisStatus;
+            $redisState = Redis::hgetall(BookingKeys::getBookingKey($this->id));
+            if (!empty($redisState)) {
+                $redisStatus = $redisState['status'] ?? null;
+                if ($redisStatus === 'trip_started') {
+                    $status = 'trip_started';
+                } elseif (($redisState['arrived'] ?? null) === 'true') {
+                    $status = 'driver_arrived';
+                } else {
+                    $status = $redisStatus ?? 'on_the_way';
+                }
             }
         }
 

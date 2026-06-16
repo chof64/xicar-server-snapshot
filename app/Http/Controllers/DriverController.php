@@ -503,7 +503,7 @@ class DriverController extends Controller
         }
 
         Redis::hset(BookingKeys::getBookingKey($driverState['booking']), [
-            'status' => 'driver_arrived',
+            'arrived' => 'true',
         ]);
 
         Broadcast::event(new BookingUpdateEvent(
