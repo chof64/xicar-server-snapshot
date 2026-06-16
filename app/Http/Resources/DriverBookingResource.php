@@ -37,6 +37,7 @@ class DriverBookingResource extends JsonResource
             'customer_id' => $this->customer_id,
             'customer_name' => "{$this->customer->first_name} {$this->customer->last_name}",
             'customer_phone' => $this->customer->phone_number,
+            'customer_email' => $this->customer->email,
             'status' => $status,
             'pickup_latitude' => $this->pickup_latitude,
             'pickup_longitude' => $this->pickup_longitude,
@@ -48,6 +49,7 @@ class DriverBookingResource extends JsonResource
             'cancelled_by' => $this->cancelled_by,
             'cancellation_reason' => $this->cancellation_reason,
             'booked_at' => $this->created_at,
+            'completed_at' => $this->updated_at,
         ];
     }
 }
