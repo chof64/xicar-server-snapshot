@@ -494,7 +494,7 @@ class DriverController extends Controller
 
         Broadcast::event(new BookingUpdateEvent(
             $driverState['booking'],
-            'arrivedNotification',
+            'arrived_notification',
         ));
         
         return response()->json([
