@@ -479,7 +479,6 @@ class DriverController extends Controller
 
     public function arrivedDestination(Request $request)
     {
-        $validated = $request->validated();
         $user = $request->user();
         $driverID = $user['user_id'];
 
