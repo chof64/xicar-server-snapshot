@@ -35,7 +35,7 @@ class MiddlewareTestController extends Controller
     public function dashboard(Request $request)
     {
         $user = $request->user();
-
+        // test
         return match ($user['role']) {
             'admin' => redirect()->route('test.admin.index'),
             'driver' => redirect()->route('test.driver.index'),
