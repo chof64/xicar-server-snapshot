@@ -25,7 +25,7 @@ return new class extends Migration
         DB::statement("
             ALTER TABLE bookings
             ADD CONSTRAINT bookings_status_check
-            CHECK (status IN ('pending', 'scheduled', 'im_progress', 'completed', 'cancelled', 'no_driver_found'));
+            CHECK (status IN ('pending', 'scheduled', 'in_progress', 'completed', 'cancelled', 'no_driver_found'));
         ");
     }
 
@@ -48,7 +48,7 @@ return new class extends Migration
         DB::statement("
             ALTER TABLE bookings
             ADD CONSTRAINT bookings_status_check
-            CHECK (status IN ('pending', 'scheduled', 'im_progress', 'completed', 'canceled', 'no_driver_found'));
+            CHECK (status IN ('pending', 'scheduled', 'in_progress', 'completed', 'canceled', 'no_driver_found'));
         ");
     }
 };
