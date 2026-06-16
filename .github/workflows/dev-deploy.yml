@@ -13,7 +13,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Deploy directly on the VPS
         run: |
-          cd /var/www/app
+          cd /var/www/test-server
 
           echo "Fetching for changes..."
           git fetch origin development
