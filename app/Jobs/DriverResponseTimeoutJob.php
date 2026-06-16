@@ -36,7 +36,10 @@ class DriverResponseTimeoutJob implements ShouldQueue
 
                 $state['status'] = 'searching';
                 $pipe = Redis::pipeline();
-                $pipe->hset(DriverKeys::getStateKey($this->driverID), ["status" => "available"]);
+                $pipe->hset(DriverKeys::getStateKey($this->driverID), [
+                    "status" => "available",
+                    'booking' => '',
+                    ]);
                 $pipe->hset(BookingKeys::getBookingKey($this->booking->id), $state);
                 $pipe->exec();
 
