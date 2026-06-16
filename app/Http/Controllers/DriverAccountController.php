@@ -98,7 +98,7 @@ class DriverAccountController extends Controller
     {
         $user  = $request->user();
         $email = $user['email'];
-        $user  = User::with('driverProfile')->find($user['user_id']);
+        $user  = User::with(['driverProfile', 'credit'])->find($user['user_id']);
 
         return response()->json([
             // Personal
@@ -120,6 +120,8 @@ class DriverAccountController extends Controller
 
             // Vehicle registration dates — previously missing
             'vehicle_registration_date' => $user->driverProfile?->vehicle_registration_date ?? null,
+
+            'credit_balance' => $user->credit?->balance ?? null,
         ]);
     }
 
