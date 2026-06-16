@@ -131,11 +131,11 @@ class CustomerController extends Controller
 
                 $existingBooking = Booking::find($customerState['booking']);
                 $existingBooking->update([
-                    'status' => 'canceled',
+                    'status' => 'cancelled',
                     'cancelled_by' => 'user',
                 ]);
                 $existingBooking->payment->update([
-                    'status' => 'canceled',
+                    'status' => 'cancelled',
                 ]);
 
                 $pipeline = Redis::pipeline();
@@ -195,11 +195,11 @@ class CustomerController extends Controller
                 
                 $existingBooking = Booking::find($customerState['booking']);
                 $existingBooking->update([
-                    'status' => 'canceled',
+                    'status' => 'cancelled',
                     'cancelled_by' => 'user',
                 ]);
                 $existingBooking->payment->update([
-                    'status' => 'canceled',
+                    'status' => 'cancelled',
                 ]);
 
                 $pipeline = Redis::pipeline();

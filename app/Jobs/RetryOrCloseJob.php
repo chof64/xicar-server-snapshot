@@ -43,7 +43,7 @@ class RetryOrCloseJob implements ShouldQueue
             Redis::expire(BookingKeys::getBookingKey($this->booking->id), 600);
             $booking = Booking::find($this->booking->id);
             $booking->update(['status' => 'no_driver_found']);
-            $booking->payment->update(['status'=> 'canceled']);
+            $booking->payment->update(['status'=> 'cancelled']);
             broadcast(new BookingUpdateEvent($this->booking->id, 'closed'));
             return;
         }
