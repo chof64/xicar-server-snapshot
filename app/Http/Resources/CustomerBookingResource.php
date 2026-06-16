@@ -16,6 +16,9 @@ class CustomerBookingResource extends JsonResource
     {
         return [
             'driver_name' => $this->driver ? "{$this->driver->first_name} {$this->driver->last_name}" : 'none',
+            'phone_number' => $this->driver?->phone_number ?? '',
+            'vehicle_type' => $this->driver?->driverProfile?->vehicle_type ?? 'none',
+            'rating' => $this->driver?->driverProfile?->rating ?? '',
             'status' => $this->status,
             'pickup_latitude' => $this->pickup_latitude,
             'pickup_longitude' => $this->pickup_longitude,
