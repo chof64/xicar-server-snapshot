@@ -40,7 +40,6 @@ class BookingAcceptedEvent implements ShouldBroadcast
     {
         $driverProfile = $this->driver->driverProfile;
         return [
-            'status' => 'on_the_way',
             'first_name' => $this->driver->first_name,
             'last_name' => $this->driver->last_name,
             'rating' => $driverProfile->rating,
