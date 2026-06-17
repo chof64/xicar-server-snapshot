@@ -51,20 +51,13 @@ class DriverController extends Controller
                     ], 403);
                 }
 
-                $activeBooking = Booking::where('driver_id', $driverID)
-                    ->where('status', 'in_progress')
-                    ->first();
-
-                $status = $activeBooking ? 'occupied' : 'available';
-                $bookingID = $activeBooking ? $activeBooking->id : '';
-
                 $pipe = Redis::pipeline();
                 $pipe->hset(DriverKeys::getStateKey($driverID), [
-                    "status" => $status,
+                    "status" => "available",
                     "latitude" => $validated['latitude'],
                     "longitude" => $validated['longitude'],
                     "last_seen" => now()->timestamp,
-                    "booking" => $bookingID,
+                    "booking" => "",
                 ]);
                 $pipe->expire(DriverKeys::getStateKey($driverID), 600);
                 $pipe->geoadd(
@@ -303,11 +296,10 @@ class DriverController extends Controller
     {
         $user = $request->user();
         $driverID = $user['user_id'];
-        $reqBookingID = $request->input('booking_id');
 
         try {
-            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID, $reqBookingID) { 
-                $driver = $this->healDriverState($driverID, $reqBookingID);
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) { 
+                $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
                 if (empty($driver) || $driver['status'] != 'occupied') {
                     return response()->json([
                         'code' => 'Invalid_Driver',
@@ -348,11 +340,10 @@ class DriverController extends Controller
     {
         $user = $request->user();
         $driverID = $user['user_id'];
-        $reqBookingID = $request->input('booking_id');
 
         try {
-            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID, $settings, $reqBookingID) { 
-                $driver = $this->healDriverState($driverID, $reqBookingID);
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID, $settings) { 
+                $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
                 if (empty($driver) || $driver['status'] != 'occupied') {
                     return response()->json([
                         'code' => 'Invalid_Driver',
@@ -414,7 +405,7 @@ class DriverController extends Controller
 
         try {
             return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) { 
-                $driver = $this->healDriverState($driverID);
+                $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
                 if (empty($driver) || $driver['status'] != 'occupied') {
                     return response()->json([
                         'code' => 'Invalid_Driver',
@@ -465,9 +456,8 @@ class DriverController extends Controller
         $validated = $request->validated();
         $user = $request->user();
         $driverID = $user['user_id'];
-        $reqBookingID = $request->input('booking_id');
 
-        $driverState = $this->healDriverState($driverID, $reqBookingID);
+        $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
         
         if (empty($driverState) || empty($driverState['booking'])) {
             return response()->json([
@@ -489,11 +479,11 @@ class DriverController extends Controller
 
     public function arrivedDestination(Request $request)
     {
+        // $validated = $request->validated();
         $user = $request->user();
         $driverID = $user['user_id'];
-        $reqBookingID = $request->input('booking_id');
 
-        $driverState = $this->healDriverState($driverID, $reqBookingID);
+        $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
         
         if (empty($driverState) || empty($driverState['booking'])) {
             return response()->json([
@@ -501,10 +491,6 @@ class DriverController extends Controller
                 'message' => "Cannot send notification. Driver is either offline or doesn't have active booking",
             ], 409);
         }
-
-        Redis::hset(BookingKeys::getBookingKey($driverState['booking']), [
-            'arrived' => 'true',
-        ]);
 
         Broadcast::event(new BookingUpdateEvent(
             $driverState['booking'],
@@ -515,53 +501,5 @@ class DriverController extends Controller
             'code' => 'Customer_Notified',
             'message' => "The customer was notified successfully.",
         ], 200);
-    }
-
-    private function healDriverState(string $driverID, ?string $bookingID = null): ?array
-    {
-        $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
-        
-        // If bookingID is not passed, find any in-progress booking for this driver in DB
-        if (empty($bookingID)) {
-            $dbBooking = Booking::where('driver_id', $driverID)
-                ->where('status', 'in_progress')
-                ->first();
-            $bookingID = $dbBooking?->id;
-        } else {
-            $dbBooking = Booking::where('id', $bookingID)
-                ->where('driver_id', $driverID)
-                ->where('status', 'in_progress')
-                ->first();
-        }
-
-        if ($dbBooking) {
-            $bookingID = (string)$bookingID;
-            // If state is empty or incorrect, heal it
-            if (empty($driverState) || ($driverState['status'] ?? '') !== 'occupied' || ($driverState['booking'] ?? '') != $bookingID) {
-                $lat = $driverState['latitude'] ?? 0;
-                $lng = $driverState['longitude'] ?? 0;
-                
-                Redis::hset(DriverKeys::getStateKey($driverID), [
-                    'status' => 'occupied',
-                    'booking' => $bookingID,
-                    'last_seen' => now()->timestamp,
-                    'latitude' => $lat,
-                    'longitude' => $lng,
-                ]);
-                Redis::expire(DriverKeys::getStateKey($driverID), 600);
-                
-                // Also ensure the booking match key exists in Redis
-                $bookingState = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
-                if (empty($bookingState)) {
-                    Redis::hset(BookingKeys::getBookingKey($bookingID), [
-                        'status' => 'on_the_way',
-                    ]);
-                }
-                
-                $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
-            }
-        }
-        
-        return $driverState;
     }
 }

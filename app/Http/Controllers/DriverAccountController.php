@@ -374,4 +374,39 @@ class DriverAccountController extends Controller
 
         return response()->file($filepath);
     }
+
+    public function forgotPassword(Request $request)
+    {
+        $request->validate([
+            'email' => 'required|email'
+        ]);
+
+        $email = $request->input('email');
+        $auth  = app('firebase.auth');
+
+        try {
+            $link = $auth->getPasswordResetLink($email);
+
+            $customLink = str_replace(
+                'xicarv2.firebaseapp.com/__/auth/action', 
+                'forgetpassword.xicar.net', 
+                $link
+            );
+
+            // TODO: Send custom email via Laravel Mail
+            // Mail::to($email)->send(new \App\Mail\ResetPasswordMail($customLink));
+
+            return response()->json([
+                'status'  => 'success',
+                'message' => 'Reset link generated successfully.',
+                'link'    => $customLink,
+            ], 200);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'status'  => 'error',
+                'message' => 'Failed to generate reset link: ' . $e->getMessage(),
+            ], 400);
+        }
+    }
 }
