@@ -20,7 +20,7 @@ use App\Jobs\OfferToNextDriverJob;
 use App\Settings\GeneralSettings;
 use Illuminate\Support\Facades\DB;
 use App\Http\Requests\SendMessageRequest;
-use App\Events\ClientMessageEvent;
+use App\Events\CustomerMessageEvent;
 use App\Http\Resources\DriverBookingResource;
 
 class DriverController extends Controller
@@ -466,7 +466,7 @@ class DriverController extends Controller
             ], 409);
         }
 
-        Broadcast::event(new ClientMessageEvent(
+        Broadcast::event(new CustomerMessageEvent(
             $driverState['booking'],
             $validated['message'],
         ));
