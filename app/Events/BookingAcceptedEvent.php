@@ -22,6 +22,7 @@ class BookingAcceptedEvent implements ShouldBroadcast
         public $driver,
         public $latitude,
         public $longitude,
+        public $profilePictureLink,
     ) {}
 
     /**
@@ -48,6 +49,7 @@ class BookingAcceptedEvent implements ShouldBroadcast
             'license_plate_number' => $driverProfile->license_plate_number,
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
+            'profile_picture_link' => $this->profilePictureLink,
         ];
     }
 }

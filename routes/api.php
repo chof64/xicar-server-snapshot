@@ -51,6 +51,8 @@ Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
 
 
 Route::middleware('maintenance')->group(function () {
+    Route::get('/driver/{driverID}/get-public-profile-picture', [DriverAccountController::class, 'getPublicProfilePicture'])->name('driver.profile-picture.signed');
+
     Route::post('/create-user-account', [CustomerAccountController::class, 'createUserAccount'])->name('createUserAccount');
     Route::post('/create-driver-account', [DriverAccountController::class, 'createDriverAccount'])->name('createDriverAccount');
 });

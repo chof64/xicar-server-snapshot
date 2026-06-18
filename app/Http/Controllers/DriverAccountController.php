@@ -15,6 +15,7 @@ use Kreait\Firebase\Exception\AuthException;
 use Kreait\Firebase\Exception\FirebaseException;
 use App\Services\CampaignService;
 use App\Settings\GeneralSettings;
+use Illuminate\Support\Facades\Storage;
 
 
 class DriverAccountController extends Controller
@@ -230,6 +231,21 @@ class DriverAccountController extends Controller
         }
 
         return response()->file($filepath);
+    }
+
+    public function getPublicProfilePicture(Request $request, string $driverID)
+    {
+        if (!$request->hasValidSignature()) {
+            abort(403);
+        }
+        $user = User::with('driverProfile.profilePictureAttachment')->find($driverID);
+        $path = $user?->driverProfile?->profilePictureAttachment?->path;
+        
+        if (!$path) {
+            return response()->json(['code' => 'No_Profile_Picture'], 404);
+        }
+
+        return Storage::response($path);
     }
 
     public function getDriverLicense(Request $request)

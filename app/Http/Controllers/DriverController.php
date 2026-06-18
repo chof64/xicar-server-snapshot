@@ -24,6 +24,7 @@ use App\Events\CustomerMessageEvent;
 use App\Http\Resources\DriverBookingResource;
 use App\Models\Rating;
 use App\RedisKeys\CustomerKeys;
+use Illuminate\Support\Facades\URL;
 
 class DriverController extends Controller
 {
@@ -219,11 +220,18 @@ class DriverController extends Controller
                 ]);
                 $pipe->exec();
 
+                $signedUrl = URL::temporarySignedRoute(
+                    'driver.profile-picture.signed',
+                    now()->addHours(2),
+                    ['driverID' => $driverID]
+                );
+
                 Broadcast::event(new BookingAcceptedEvent(
                     $booking,
                     $driverData,
                     $driver['latitude'],
-                    $driver['longitude']
+                    $driver['longitude'],
+                    $signedUrl,
                 ));
 
                 return response()->json([
