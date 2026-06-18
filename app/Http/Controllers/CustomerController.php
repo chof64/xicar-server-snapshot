@@ -5,7 +5,6 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Http\Requests\BookingRequest;
 use App\Models\Booking;
-use App\Models\Payment;
 use Illuminate\Support\Facades\Redis;
 use App\Jobs\FindDriverJob;
 use Illuminate\Support\Facades\Cache;
@@ -17,6 +16,9 @@ use Illuminate\Support\Facades\Broadcast;
 use App\Events\DriverMessageEvent;
 use App\Http\Requests\SendMessageRequest;
 use App\Http\Resources\CustomerBookingResource;
+use App\Http\Requests\ReportRequest;
+use App\Http\Requests\RatingRequest;
+use App\Models\Rating;
 
 class CustomerController extends Controller
 {
@@ -237,6 +239,44 @@ class CustomerController extends Controller
         return CustomerBookingResource::collection($bookings);
     }
 
+    public function submitBookingReport(ReportRequest $request)
+    {
+        $user = $request->user();
+        $customerID = $user['user_id'];
+        $validated = $request->validated();
+
+        $customerState = Redis::hgetall(CustomerKeys::getStateKey($customerID));
+
+        if (empty($customerState) || empty($customerState['booking'])) {
+            return response()->json([
+                'code' => 'No_Active_Booking',
+                'message' => "Cannot submit booking report. Customer doesn't have active booking.",
+            ], 409);
+        }
+
+        $bookingID = $customerState['booking'];
+        try {
+            Booking::find($bookingID)->reports()->create([
+                'reporter_id' => $customerID,
+                'report_type' => $validated['report_type'],
+                'description' => $validated['description'],
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) { 
+            if ($e->getCode() === '23000') {
+                return response()->json([
+                    'code'    => 'Report_Already_Exists',
+                    'message' => 'You have already submitted a report of this type for this booking.',
+                ], 409);
+            }
+            throw $e;
+        }
+
+        return response()->json([
+            'code' => 'Booking_Report_Submitted',
+            'message' => "The booking report was submitted successfully.",
+        ], 200);
+    }
+
     public function sendMessage(SendMessageRequest $request)
     {
         $validated = $request->validated();
@@ -260,6 +300,48 @@ class CustomerController extends Controller
         return response()->json([
             'code' => 'Message_Sent',
             'message' => "The message was sent successfully.",
+        ], 200);
+    }
+
+    public function submitBookingRating(RatingRequest $request, string $bookingID)
+    {
+        $validated = $request->validated();
+        $user = $request->user();
+        $customerID = $user['user_id'];
+
+        $bookingState = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
+        if (empty($bookingState) || ($bookingState['status'] ?? null) !== 'trip_ended') {
+            return response()->json([
+                'code'    => 'Rating_Window_Expired',
+                'message' => 'The rating window has expired.',
+            ], 409);
+        }
+
+        $booking = Booking::where('id', $bookingID)
+            ->where('customer_id', $customerID)
+            ->where('status', 'completed')
+            ->firstOrFail();
+
+        $rating = $booking->ratings()->where('user_id', $customerID)->first();
+        if (!$rating) {
+            return response()->json(['code' => 'Rating_Not_Found'], 404);
+        }
+
+        $rating->update([
+            'rating'     => $validated['rating'],
+            'review'     => $validated['review'] ?? null,
+            'is_default' => false,
+        ]);
+
+        $newAvg = Rating::whereHasMorph('rateable', [Booking::class],
+            fn($q) => $q->where('driver_id', $booking->driver_id)
+        )->avg('rating');
+
+        $booking->driver->driverProfile->update(['rating' => round($newAvg, 2)]);
+
+        return response()->json([
+            'code' => 'Booking_Rating_Submitted',
+            'message' => "The booking rating was submitted successfully.",
         ], 200);
     }
 }

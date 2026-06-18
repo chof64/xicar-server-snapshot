@@ -11,6 +11,12 @@ class Rating extends Model
         'user_id',
         'rating',
         'review',
+        'is_default',
+    ];
+
+    protected $attributes = [
+        'is_default' => true,
+        'review' => '',
     ];
 
     public function rateable()
