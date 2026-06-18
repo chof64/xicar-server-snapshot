@@ -231,7 +231,7 @@ class CustomerController extends Controller
 
         $bookings = Booking::where('customer_id', $customerID)
             ->whereNotNull('driver_id')
-            ->with('driver.driverProfile')
+            ->with(['driver.driverProfile', 'ratings'])
             ->orderBy('created_at', 'desc')
             ->orderBy('id', 'desc')
             ->cursorPaginate(20);
