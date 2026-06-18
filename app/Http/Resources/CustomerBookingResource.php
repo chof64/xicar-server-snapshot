@@ -35,6 +35,7 @@ class CustomerBookingResource extends JsonResource
             'cancelled_by' => $this->cancelled_by,
             'cancellation_reason' => $this->cancellation_reason,
             'booked_at' => $this->created_at,
+            'completed_at' => $this->completed_at,
         ];
     }
 }
