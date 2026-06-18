@@ -19,6 +19,7 @@ class Booking extends Model
         'status',
         'driver_id',
         'cancelled_by',
+        'completed_at',
     ];
 
     protected $attributes = [

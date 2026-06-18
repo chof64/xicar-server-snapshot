@@ -369,7 +369,10 @@ class DriverController extends Controller
                 $driverModel = User::find($driverID);
 
                 DB::transaction(function () use ($driverModel, $driverID, $booking, $commissionFee) {
-                    $booking->update(['status' => 'completed']);
+                    $booking->update([
+                        'status' => 'completed',
+                        'completed_at' => now(),
+                    ]);
                     $booking->payment->update(['status'=> 'completed']);
                     $driverModel->credit->deduct($commissionFee, 'commission', $booking);
                     $booking->ratings()->create([
