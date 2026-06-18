@@ -43,6 +43,8 @@ Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
         Route::post('/customer/cancel-trip', [CustomerController::class, 'cancelTrip'])->name('customer.cancelTrip');
         Route::get('/customer/bookings/get-history', [CustomerController::class, 'getBookingHistory'])->name('customer.getHistory');
         Route::post('/customer/bookings/send-message', [CustomerController::class, 'sendMessage'])->name('customer.sendMessage');
+        Route::post('/customer/bookings/submit-report', [CustomerController::class, 'submitBookingReport'])->name('customer.submitBookingReport');
+        Route::post('/customer/bookings/{bookingID}/submit-rating', [CustomerController::class, 'submitBookingRating'])->name('customer.submitBookingRating');
     });
 
 });

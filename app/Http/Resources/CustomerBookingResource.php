@@ -15,6 +15,7 @@ class CustomerBookingResource extends JsonResource
     public function toArray(Request $request): array
     {
         return [
+            'booking_id' => $this->id,
             'driver_name' => $this->driver ? "{$this->driver->first_name} {$this->driver->last_name}" : 'none',
             'phone_number' => $this->driver?->phone_number ?? '',
             'vehicle_type' => $this->driver?->driverProfile?->vehicle_type ?? 'none',

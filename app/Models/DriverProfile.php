@@ -21,6 +21,7 @@ class DriverProfile extends Model
         'vehicle_color',
         'body_number',
         'vehicle_registration_date',
+        'rating',
     ];
 
     public function user()
@@ -66,10 +67,5 @@ class DriverProfile extends Model
     public function driverApplication()
     {
         return $this->hasOne(DriverApplication::class, 'driver_profile_id');
-    }
-
-    public function ratings()
-    {
-        return $this->morphMany(Rating::class, 'rateable');
     }
 }

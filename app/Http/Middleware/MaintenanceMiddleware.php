@@ -28,7 +28,7 @@ class MaintenanceMiddleware
         }
 
         return response()->json([
-            'code'    => 'Maintenance',
+            'code' => 'Maintenance',
             'message' => 'The server is currently under maintenance. Please try again later.',
         ], 503);
     }

@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\DB;
 use App\Http\Requests\SendMessageRequest;
 use App\Events\CustomerMessageEvent;
 use App\Http\Resources\DriverBookingResource;
+use App\Models\Rating;
+use App\RedisKeys\CustomerKeys;
 
 class DriverController extends Controller
 {
@@ -366,10 +368,19 @@ class DriverController extends Controller
 
                 $driverModel = User::find($driverID);
 
-                DB::transaction(function () use ($driverModel, $booking, $commissionFee) {
+                DB::transaction(function () use ($driverModel, $driverID, $booking, $commissionFee) {
                     $booking->update(['status' => 'completed']);
                     $booking->payment->update(['status'=> 'completed']);
                     $driverModel->credit->deduct($commissionFee, 'commission', $booking);
+                    $booking->ratings()->create([
+                        'user_id' => $booking->customer_id,
+                        'rating' => 5.0,
+                        'is_default' => true,
+                    ]);
+                    $newAvg = Rating::whereHasMorph('rateable', [Booking::class], 
+                        fn($q) => $q->where('driver_id', $driverID)
+                    )->avg('rating');
+                    $driverModel->driverProfile->update(['rating' => round($newAvg, 2)]);
                 });
 
                 $pipe = Redis::pipeline();
@@ -381,6 +392,7 @@ class DriverController extends Controller
                     'status' => 'available',
                     'booking' => '',
                 ]);
+                $pipe->expire(CustomerKeys::getStateKey($booking->customer_id), 600);
                 $pipe->exec();
 
                 Broadcast::event(new BookingUpdateEvent($bookingID, 'trip_ended'));

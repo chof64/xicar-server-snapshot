@@ -30,6 +30,16 @@ class Booking extends Model
         return $this->morphOne(Payment::class, 'paymentable');
     }
 
+    public function reports()
+    {
+        return $this->morphMany(Report::class, 'reportable');
+    }
+
+    public function ratings()
+    {
+        return $this->morphMany(Rating::class, 'rateable');
+    }
+
     public function driver()
     {
         return $this->belongsTo(User::class, 'driver_id', 'user_id');
