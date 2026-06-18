@@ -53,5 +53,4 @@ Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
 Route::middleware('maintenance')->group(function () {
     Route::post('/create-user-account', [CustomerAccountController::class, 'createUserAccount'])->name('createUserAccount');
     Route::post('/create-driver-account', [DriverAccountController::class, 'createDriverAccount'])->name('createDriverAccount');
-    Route::post('/forgot-password', [DriverAccountController::class, 'forgotPassword'])->name('auth.forgotPassword');
 });

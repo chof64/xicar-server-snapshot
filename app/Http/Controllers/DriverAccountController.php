@@ -14,6 +14,7 @@ use Kreait\Firebase\Exception\Auth\EmailExists;
 use Kreait\Firebase\Exception\AuthException;
 use Kreait\Firebase\Exception\FirebaseException;
 use App\Services\CampaignService;
+use App\Settings\GeneralSettings;
 
 
 class DriverAccountController extends Controller
@@ -176,11 +177,22 @@ class DriverAccountController extends Controller
         ], 201);
     }
 
-    public function verifyLogin(Request $request)
+    public function verifyLogin(Request $request, GeneralSettings $settings)
     {
-        $user    = $request->user();
-        $user    = User::find($user['user_id']);
+        $appVersion = $request->input('X-App-Version', '0.0.0');
+        $user = $request->user();
+        $user = User::find($user['user_id']);
         $rewards = CampaignService::redeemLoginReward($user);
+
+        $updateRequired = version_compare($appVersion, $settings->MinimumDriverAppVersion, '<');
+
+        if ($updateRequired) {
+            return response()->json([
+                'code'    => 'Update_Required',
+                'message' => 'Your app is outdated. Please update to continue.',
+                'new_version' => $settings->MinimumDriverAppVersion,
+            ], 426);
+        }
 
         return response()->json([
             'type'    => 'Login_Success',
@@ -373,40 +385,5 @@ class DriverAccountController extends Controller
         }
 
         return response()->file($filepath);
-    }
-
-    public function forgotPassword(Request $request)
-    {
-        $request->validate([
-            'email' => 'required|email'
-        ]);
-
-        $email = $request->input('email');
-        $auth  = app('firebase.auth');
-
-        try {
-            $link = $auth->getPasswordResetLink($email);
-
-            $customLink = str_replace(
-                'xicarv2.firebaseapp.com/__/auth/action', 
-                'forgetpassword.xicar.net', 
-                $link
-            );
-
-            // TODO: Send custom email via Laravel Mail
-            // Mail::to($email)->send(new \App\Mail\ResetPasswordMail($customLink));
-
-            return response()->json([
-                'status'  => 'success',
-                'message' => 'Reset link generated successfully.',
-                'link'    => $customLink,
-            ], 200);
-
-        } catch (\Exception $e) {
-            return response()->json([
-                'status'  => 'error',
-                'message' => 'Failed to generate reset link: ' . $e->getMessage(),
-            ], 400);
-        }
     }
 }
