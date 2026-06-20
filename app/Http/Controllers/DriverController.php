@@ -143,13 +143,18 @@ class DriverController extends Controller
                     ], 409);
                 }
 
+                $shouldExpire = $driverState['status'] !== 'occupied';
+
                 $pipe = Redis::pipeline();
                 $pipe->hset(DriverKeys::getStateKey($driverID), [
                     "latitude" => $validated['latitude'],
                     "longitude" => $validated['longitude'],
                     "last_seen" => now()->timestamp,
                 ]);
-                $pipe->expire(DriverKeys::getStateKey($driverID), 600);
+
+                if ($shouldExpire) $pipe->expire(DriverKeys::getStateKey($driverID), 600);
+                else $pipe->persist(DriverKeys::getStateKey($driverID));
+
                 $pipe->geoadd(
                     DriverKeys::getGeoKey(),
                     $validated['longitude'],
