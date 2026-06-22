@@ -38,7 +38,7 @@ class DriverController extends Controller
             return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($validated, $driverID, $settings) {
                 $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
 
-                if (!empty($driverState) && $driverState['last_seen'] >= now()->subSeconds($settings->LastSeenActiveWindowSeconds)->timestamp) {
+                if (!empty($driverState) && $driverState['last_seen']) {
                     return response()->json([
                         'code' => 'Already_Online',
                         'message' => 'Driver is already online.',
