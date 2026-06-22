@@ -1,4 +1,4 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
  * @see app/Http/Controllers/CustomerAccountController.php:72
@@ -79,7 +79,7 @@ verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     verifyLogin.form = verifyLoginForm
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:23
+ * @see app/Http/Controllers/CustomerController.php:25
  * @route '/api/customer/create-booking'
  */
 export const createBooking = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ createBooking.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:23
+ * @see app/Http/Controllers/CustomerController.php:25
  * @route '/api/customer/create-booking'
  */
 createBooking.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ createBooking.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:23
+ * @see app/Http/Controllers/CustomerController.php:25
  * @route '/api/customer/create-booking'
  */
 createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
     /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:23
+ * @see app/Http/Controllers/CustomerController.php:25
  * @route '/api/customer/create-booking'
  */
     const createBookingForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
             /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:23
+ * @see app/Http/Controllers/CustomerController.php:25
  * @route '/api/customer/create-booking'
  */
         createBookingForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -134,7 +134,7 @@ createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
     createBooking.form = createBookingForm
 /**
 * @see \App\Http\Controllers\CustomerController::cancelBooking
- * @see app/Http/Controllers/CustomerController.php:95
+ * @see app/Http/Controllers/CustomerController.php:97
  * @route '/api/customer/cancel-booking'
  */
 export const cancelBooking = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -149,7 +149,7 @@ cancelBooking.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerController::cancelBooking
- * @see app/Http/Controllers/CustomerController.php:95
+ * @see app/Http/Controllers/CustomerController.php:97
  * @route '/api/customer/cancel-booking'
  */
 cancelBooking.url = (options?: RouteQueryOptions) => {
@@ -158,7 +158,7 @@ cancelBooking.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerController::cancelBooking
- * @see app/Http/Controllers/CustomerController.php:95
+ * @see app/Http/Controllers/CustomerController.php:97
  * @route '/api/customer/cancel-booking'
  */
 cancelBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -168,7 +168,7 @@ cancelBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
     /**
 * @see \App\Http\Controllers\CustomerController::cancelBooking
- * @see app/Http/Controllers/CustomerController.php:95
+ * @see app/Http/Controllers/CustomerController.php:97
  * @route '/api/customer/cancel-booking'
  */
     const cancelBookingForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -178,7 +178,7 @@ cancelBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
             /**
 * @see \App\Http\Controllers\CustomerController::cancelBooking
- * @see app/Http/Controllers/CustomerController.php:95
+ * @see app/Http/Controllers/CustomerController.php:97
  * @route '/api/customer/cancel-booking'
  */
         cancelBookingForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -189,7 +189,7 @@ cancelBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
     cancelBooking.form = cancelBookingForm
 /**
 * @see \App\Http\Controllers\CustomerController::cancelTrip
- * @see app/Http/Controllers/CustomerController.php:159
+ * @see app/Http/Controllers/CustomerController.php:161
  * @route '/api/customer/cancel-trip'
  */
 export const cancelTrip = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -204,7 +204,7 @@ cancelTrip.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerController::cancelTrip
- * @see app/Http/Controllers/CustomerController.php:159
+ * @see app/Http/Controllers/CustomerController.php:161
  * @route '/api/customer/cancel-trip'
  */
 cancelTrip.url = (options?: RouteQueryOptions) => {
@@ -213,7 +213,7 @@ cancelTrip.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerController::cancelTrip
- * @see app/Http/Controllers/CustomerController.php:159
+ * @see app/Http/Controllers/CustomerController.php:161
  * @route '/api/customer/cancel-trip'
  */
 cancelTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -223,7 +223,7 @@ cancelTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\CustomerController::cancelTrip
- * @see app/Http/Controllers/CustomerController.php:159
+ * @see app/Http/Controllers/CustomerController.php:161
  * @route '/api/customer/cancel-trip'
  */
     const cancelTripForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -233,7 +233,7 @@ cancelTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\CustomerController::cancelTrip
- * @see app/Http/Controllers/CustomerController.php:159
+ * @see app/Http/Controllers/CustomerController.php:161
  * @route '/api/customer/cancel-trip'
  */
         cancelTripForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -244,7 +244,7 @@ cancelTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     cancelTrip.form = cancelTripForm
 /**
 * @see \App\Http\Controllers\CustomerController::getHistory
- * @see app/Http/Controllers/CustomerController.php:225
+ * @see app/Http/Controllers/CustomerController.php:227
  * @route '/api/customer/bookings/get-history'
  */
 export const getHistory = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -259,7 +259,7 @@ getHistory.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerController::getHistory
- * @see app/Http/Controllers/CustomerController.php:225
+ * @see app/Http/Controllers/CustomerController.php:227
  * @route '/api/customer/bookings/get-history'
  */
 getHistory.url = (options?: RouteQueryOptions) => {
@@ -268,7 +268,7 @@ getHistory.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerController::getHistory
- * @see app/Http/Controllers/CustomerController.php:225
+ * @see app/Http/Controllers/CustomerController.php:227
  * @route '/api/customer/bookings/get-history'
  */
 getHistory.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -277,7 +277,7 @@ getHistory.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\CustomerController::getHistory
- * @see app/Http/Controllers/CustomerController.php:225
+ * @see app/Http/Controllers/CustomerController.php:227
  * @route '/api/customer/bookings/get-history'
  */
 getHistory.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -287,7 +287,7 @@ getHistory.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\CustomerController::getHistory
- * @see app/Http/Controllers/CustomerController.php:225
+ * @see app/Http/Controllers/CustomerController.php:227
  * @route '/api/customer/bookings/get-history'
  */
     const getHistoryForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -297,7 +297,7 @@ getHistory.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\CustomerController::getHistory
- * @see app/Http/Controllers/CustomerController.php:225
+ * @see app/Http/Controllers/CustomerController.php:227
  * @route '/api/customer/bookings/get-history'
  */
         getHistoryForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -306,7 +306,7 @@ getHistory.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\CustomerController::getHistory
- * @see app/Http/Controllers/CustomerController.php:225
+ * @see app/Http/Controllers/CustomerController.php:227
  * @route '/api/customer/bookings/get-history'
  */
         getHistoryForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -322,7 +322,7 @@ getHistory.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     getHistory.form = getHistoryForm
 /**
 * @see \App\Http\Controllers\CustomerController::sendMessage
- * @see app/Http/Controllers/CustomerController.php:239
+ * @see app/Http/Controllers/CustomerController.php:280
  * @route '/api/customer/bookings/send-message'
  */
 export const sendMessage = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -337,7 +337,7 @@ sendMessage.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerController::sendMessage
- * @see app/Http/Controllers/CustomerController.php:239
+ * @see app/Http/Controllers/CustomerController.php:280
  * @route '/api/customer/bookings/send-message'
  */
 sendMessage.url = (options?: RouteQueryOptions) => {
@@ -346,7 +346,7 @@ sendMessage.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerController::sendMessage
- * @see app/Http/Controllers/CustomerController.php:239
+ * @see app/Http/Controllers/CustomerController.php:280
  * @route '/api/customer/bookings/send-message'
  */
 sendMessage.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -356,7 +356,7 @@ sendMessage.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
     /**
 * @see \App\Http\Controllers\CustomerController::sendMessage
- * @see app/Http/Controllers/CustomerController.php:239
+ * @see app/Http/Controllers/CustomerController.php:280
  * @route '/api/customer/bookings/send-message'
  */
     const sendMessageForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -366,7 +366,7 @@ sendMessage.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
             /**
 * @see \App\Http\Controllers\CustomerController::sendMessage
- * @see app/Http/Controllers/CustomerController.php:239
+ * @see app/Http/Controllers/CustomerController.php:280
  * @route '/api/customer/bookings/send-message'
  */
         sendMessageForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -375,6 +375,135 @@ sendMessage.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
         })
     
     sendMessage.form = sendMessageForm
+/**
+* @see \App\Http\Controllers\CustomerController::submitBookingReport
+ * @see app/Http/Controllers/CustomerController.php:242
+ * @route '/api/customer/bookings/submit-report'
+ */
+export const submitBookingReport = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: submitBookingReport.url(options),
+    method: 'post',
+})
+
+submitBookingReport.definition = {
+    methods: ["post"],
+    url: '/api/customer/bookings/submit-report',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\CustomerController::submitBookingReport
+ * @see app/Http/Controllers/CustomerController.php:242
+ * @route '/api/customer/bookings/submit-report'
+ */
+submitBookingReport.url = (options?: RouteQueryOptions) => {
+    return submitBookingReport.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\CustomerController::submitBookingReport
+ * @see app/Http/Controllers/CustomerController.php:242
+ * @route '/api/customer/bookings/submit-report'
+ */
+submitBookingReport.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: submitBookingReport.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\CustomerController::submitBookingReport
+ * @see app/Http/Controllers/CustomerController.php:242
+ * @route '/api/customer/bookings/submit-report'
+ */
+    const submitBookingReportForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: submitBookingReport.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CustomerController::submitBookingReport
+ * @see app/Http/Controllers/CustomerController.php:242
+ * @route '/api/customer/bookings/submit-report'
+ */
+        submitBookingReportForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: submitBookingReport.url(options),
+            method: 'post',
+        })
+    
+    submitBookingReport.form = submitBookingReportForm
+/**
+* @see \App\Http\Controllers\CustomerController::submitBookingRating
+ * @see app/Http/Controllers/CustomerController.php:306
+ * @route '/api/customer/bookings/{bookingID}/submit-rating'
+ */
+export const submitBookingRating = (args: { bookingID: string | number } | [bookingID: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: submitBookingRating.url(args, options),
+    method: 'post',
+})
+
+submitBookingRating.definition = {
+    methods: ["post"],
+    url: '/api/customer/bookings/{bookingID}/submit-rating',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\CustomerController::submitBookingRating
+ * @see app/Http/Controllers/CustomerController.php:306
+ * @route '/api/customer/bookings/{bookingID}/submit-rating'
+ */
+submitBookingRating.url = (args: { bookingID: string | number } | [bookingID: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { bookingID: args }
+    }
+
+    
+    if (Array.isArray(args)) {
+        args = {
+                    bookingID: args[0],
+                }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+                        bookingID: args.bookingID,
+                }
+
+    return submitBookingRating.definition.url
+            .replace('{bookingID}', parsedArgs.bookingID.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\CustomerController::submitBookingRating
+ * @see app/Http/Controllers/CustomerController.php:306
+ * @route '/api/customer/bookings/{bookingID}/submit-rating'
+ */
+submitBookingRating.post = (args: { bookingID: string | number } | [bookingID: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: submitBookingRating.url(args, options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\CustomerController::submitBookingRating
+ * @see app/Http/Controllers/CustomerController.php:306
+ * @route '/api/customer/bookings/{bookingID}/submit-rating'
+ */
+    const submitBookingRatingForm = (args: { bookingID: string | number } | [bookingID: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: submitBookingRating.url(args, options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\CustomerController::submitBookingRating
+ * @see app/Http/Controllers/CustomerController.php:306
+ * @route '/api/customer/bookings/{bookingID}/submit-rating'
+ */
+        submitBookingRatingForm.post = (args: { bookingID: string | number } | [bookingID: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: submitBookingRating.url(args, options),
+            method: 'post',
+        })
+    
+    submitBookingRating.form = submitBookingRatingForm
 const customer = {
     verifyLogin: Object.assign(verifyLogin, verifyLogin),
 createBooking: Object.assign(createBooking, createBooking),
@@ -382,6 +511,8 @@ cancelBooking: Object.assign(cancelBooking, cancelBooking),
 cancelTrip: Object.assign(cancelTrip, cancelTrip),
 getHistory: Object.assign(getHistory, getHistory),
 sendMessage: Object.assign(sendMessage, sendMessage),
+submitBookingReport: Object.assign(submitBookingReport, submitBookingReport),
+submitBookingRating: Object.assign(submitBookingRating, submitBookingRating),
 }
 
 export default customer

@@ -71,6 +71,7 @@ class CustomerController extends Controller
                     "current_driver" => '',
                 ]);
 
+                $pipeline->persist(CustomerKeys::getStateKey($customerID));
                 $pipeline->hset(CustomerKeys::getStateKey($customerID), [
                     'booking' => $booking->id,
                 ]);

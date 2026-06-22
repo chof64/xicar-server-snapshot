@@ -267,7 +267,7 @@ createUserAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> 
     createUserAccount.form = createUserAccountForm
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:126
+ * @see app/Http/Controllers/DriverAccountController.php:130
  * @route '/api/create-driver-account'
  */
 export const createDriverAccount = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -282,7 +282,7 @@ createDriverAccount.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:126
+ * @see app/Http/Controllers/DriverAccountController.php:130
  * @route '/api/create-driver-account'
  */
 createDriverAccount.url = (options?: RouteQueryOptions) => {
@@ -291,7 +291,7 @@ createDriverAccount.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:126
+ * @see app/Http/Controllers/DriverAccountController.php:130
  * @route '/api/create-driver-account'
  */
 createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -301,7 +301,7 @@ createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
     /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:126
+ * @see app/Http/Controllers/DriverAccountController.php:130
  * @route '/api/create-driver-account'
  */
     const createDriverAccountForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -311,7 +311,7 @@ createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
             /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
- * @see app/Http/Controllers/DriverAccountController.php:126
+ * @see app/Http/Controllers/DriverAccountController.php:130
  * @route '/api/create-driver-account'
  */
         createDriverAccountForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
