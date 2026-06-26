@@ -4,6 +4,7 @@ import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import '../css/app.css';
 import ToastService from "primevue/toastservice";
+import ConfirmationService from 'primevue/confirmationservice';
 import PrimeVue from 'primevue/config';
 import Aura from '@primeuix/themes/aura';
 import { ZiggyVue } from "../../vendor/tightenco/ziggy";
@@ -42,6 +43,7 @@ createInertiaApp({
             })
             .use(ZiggyVue)
             .use(ToastService)
+            .use(ConfirmationService)
             .mount(el);
     },
 });

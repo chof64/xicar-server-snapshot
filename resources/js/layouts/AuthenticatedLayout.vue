@@ -1,4 +1,7 @@
 <template>
+    <ConfirmDialog />
+    <Toast />
+
     <div class="flex flex-row">
         <div class="relative w-70 h-screen bg-slate-800 dark:bg-slate-900 shadow-md">
             <div class="absolute inset-0 overflow-hidden z-0 pointer-events-none">
@@ -49,6 +52,7 @@
     import appIcon from '@/images/icons/app_icon.png';
     import DotGridOverlay from '@/designs/DotGridOverlay.vue';
     import SidebarButton from '@/components/SidebarButton.vue';
+    import { ConfirmDialog, Toast } from 'primevue';
 
     const menus = ref([
         {
