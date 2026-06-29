@@ -70,7 +70,7 @@ class DriverAccountController extends Controller
         });
 
         return response()->json([
-            'code'    => 'Profile_Updated',
+            'code' => 'Profile_Updated',
             'message' => "The driver's profile has been updated",
         ], 200);
     }
@@ -79,46 +79,46 @@ class DriverAccountController extends Controller
     {
         $user = $request->user();
         $user = User::with('driverProfile.driverApplication')->find($user['user_id']);
-        $driverProfile    = $user->driverProfile;
+        $driverProfile = $user->driverProfile;
         $driverApplication = $driverProfile?->driverApplication ?? null;
 
         return response()->json([
             'data' => $driverProfile ? [
                 'user_id' => $user->user_id,
-                'name'    => "{$user->first_name} {$user->last_name}",
-                'rating'  => $driverProfile->rating,
-                'plate'   => $driverProfile->license_plate_number,
-                'body'    => $driverProfile->body_number,
-                'color'   => $driverProfile->vehicle_color,
-                'type'    => $driverProfile->vehicle_type,
-                'status'  => $driverApplication->status,
+                'name' => "{$user->first_name} {$user->last_name}",
+                'rating' => $driverProfile->rating,
+                'plate' => $driverProfile->license_plate_number,
+                'body' => $driverProfile->body_number,
+                'color' => $driverProfile->vehicle_color,
+                'type' => $driverProfile->vehicle_type,
+                'status' => $driverApplication->status,
             ] : null,
         ], 200);
     }
 
     public function getUserInfo(Request $request)
     {
-        $user  = $request->user();
+        $user = $request->user();
         $email = $user['email'];
-        $user  = User::with(['driverProfile', 'credit'])->find($user['user_id']);
+        $user = User::with(['driverProfile', 'credit'])->find($user['user_id']);
 
         return response()->json([
             // Personal
-            'first_name'   => $user->first_name,
-            'middle_name'  => $user->middle_name,
-            'last_name'    => $user->last_name,
-            'email'        => $email,
+            'first_name' => $user->first_name,
+            'middle_name' => $user->middle_name,
+            'last_name' => $user->last_name,
+            'email' => $email,
             'phone_number' => $user->phone_number,
 
             // Address (lives on driverProfile)
-            'home_address' => $user->driverProfile?->home_address             ?? null,
-            'city'         => $user->driverProfile?->city                     ?? null,
-            'province'     => $user->driverProfile?->province                 ?? null,
-            'zip_code'     => $user->driverProfile?->zip_code                 ?? null,
+            'home_address' => $user->driverProfile?->home_address ?? null,
+            'city' => $user->driverProfile?->city ?? null,
+            'province' => $user->driverProfile?->province ?? null,
+            'zip_code' => $user->driverProfile?->zip_code ?? null,
 
             // License & franchise numbers — previously missing
             'driver_license_number' => $user->driverProfile?->driver_license_number ?? null,
-            'ltfrb_case_number' => $user->driverProfile?->ltfrb_case_number     ?? null,
+            'ltfrb_case_number' => $user->driverProfile?->ltfrb_case_number ?? null,
 
             // Vehicle registration dates — previously missing
             'vehicle_registration_date' => $user->driverProfile?->vehicle_registration_date ?? null,
@@ -135,44 +135,44 @@ class DriverAccountController extends Controller
 
         try {
             $user = $auth->createUser([
-                'email'         => $validated['email'],
+                'email' => $validated['email'],
                 'emailVerified' => false,
-                'password'      => $validated['password'],
-                'disabled'      => false,
+                'password' => $validated['password'],
+                'disabled' => false,
             ]);
         } catch (EmailExists $e) {
             return response()->json([
-                'error'   => 'Email_Exists',
+                'error' => 'Email_Exists',
                 'message' => 'Email already exists',
             ], 422);
         } catch (AuthException $e) {
             return response()->json([
-                'error'   => 'Auth_Error',
+                'error' => 'Auth_Error',
                 'message' => $e->getMessage(),
             ], 422);
         } catch (FirebaseException $e) {
             \Log::error($e->getMessage());
             return response()->json([
-                'type'  => 'System_Error',
+                'type' => 'System_Error',
                 'error' => 'System error occurred',
             ], 500);
         } catch (\Exception $e) {
             \Log::error($e->getMessage());
             return response()->json([
-                'type'  => 'System_Error',
+                'type' => 'System_Error',
                 'error' => 'System error occurred',
             ], 500);
         }
 
-        $userData              = Arr::only($validated, ['first_name', 'middle_name', 'last_name', 'phone_number']);
-        $userData['user_id']   = $user->uid;
-        $userData['role']      = 'driver';
+        $userData = Arr::only($validated, ['first_name', 'middle_name', 'last_name', 'phone_number']);
+        $userData['user_id'] = $user->uid;
+        $userData['role'] = 'driver';
 
-        $driver  = User::create($userData);
+        $driver = User::create($userData);
         $rewards = CampaignService::redeemSignupReward($driver);
 
         return response()->json([
-            'type'    => 'Account_Created',
+            'type' => 'Account_Created',
             'message' => 'User account created successfully',
             'rewards' => $rewards,
         ], 201);
@@ -189,19 +189,19 @@ class DriverAccountController extends Controller
 
         if ($updateRequired) {
             return response()->json([
-                'code'    => 'Update_Required',
+                'code' => 'Update_Required',
                 'message' => 'Your app is outdated. Please update to continue.',
                 'new_version' => $settings->MinimumDriverAppVersion,
             ], 426);
         }
 
         return response()->json([
-            'type'    => 'Login_Success',
+            'type' => 'Login_Success',
             'message' => 'Account logged in successfully',
             'rewards' => $rewards,
         ], 200);
     }
-    
+
     public function getProfilePicture(Request $request)
     {
         $user = $request->user();
@@ -209,7 +209,7 @@ class DriverAccountController extends Controller
 
         if (!$user->driverProfile) {
             return response()->json([
-                'type'    => 'Missing_Driver_Profile',
+                'type' => 'Missing_Driver_Profile',
                 'message' => "Requested driver doesn't have a driver profile",
             ], 404);
         }
@@ -217,7 +217,7 @@ class DriverAccountController extends Controller
         $attachment = $user->driverProfile->profilePictureAttachment;
         if (!$attachment || !$attachment->file_path) {
             return response()->json([
-                'type'    => 'Missing_Profile_Picture',
+                'type' => 'Missing_Profile_Picture',
                 'message' => "Requested driver doesn't have a profile picture attachment",
             ], 404);
         }
@@ -225,7 +225,7 @@ class DriverAccountController extends Controller
         $filepath = storage_path('app/private/attachments/' . $attachment->file_path);
         if (!file_exists($filepath)) {
             return response()->json([
-                'type'    => 'File_Not_Found',
+                'type' => 'File_Not_Found',
                 'message' => "The profile picture file was not found on the server",
             ], 404);
         }
@@ -240,7 +240,7 @@ class DriverAccountController extends Controller
         }
         $user = User::with('driverProfile.profilePictureAttachment')->find($driverID);
         $path = $user?->driverProfile?->profilePictureAttachment?->path;
-        
+
         if (!$path) {
             return response()->json(['code' => 'No_Profile_Picture'], 404);
         }
@@ -255,7 +255,7 @@ class DriverAccountController extends Controller
 
         if (!$user->driverProfile) {
             return response()->json([
-                'type'    => 'Missing_Driver_Profile',
+                'type' => 'Missing_Driver_Profile',
                 'message' => "Requested driver doesn't have a driver profile",
             ], 404);
         }
@@ -263,7 +263,7 @@ class DriverAccountController extends Controller
         $attachment = $user->driverProfile->driverLicenseAttachment;
         if (!$attachment || !$attachment->file_path) {
             return response()->json([
-                'type'    => 'Missing_Driver_License',
+                'type' => 'Missing_Driver_License',
                 'message' => "Requested driver doesn't have a driver's license attachment",
             ], 404);
         }
@@ -271,7 +271,7 @@ class DriverAccountController extends Controller
         $filepath = storage_path('app/private/attachments/' . $attachment->file_path);
         if (!file_exists($filepath)) {
             return response()->json([
-                'type'    => 'File_Not_Found',
+                'type' => 'File_Not_Found',
                 'message' => "The driver's license file was not found on the server",
             ], 404);
         }
@@ -286,7 +286,7 @@ class DriverAccountController extends Controller
 
         if (!$user->driverProfile) {
             return response()->json([
-                'type'    => 'Missing_Driver_Profile',
+                'type' => 'Missing_Driver_Profile',
                 'message' => "Requested driver doesn't have a driver profile",
             ], 404);
         }
@@ -294,7 +294,7 @@ class DriverAccountController extends Controller
         $attachment = $user->driverProfile->licensePlateAttachment;
         if (!$attachment || !$attachment->file_path) {
             return response()->json([
-                'type'    => 'Missing_License_Plate',
+                'type' => 'Missing_License_Plate',
                 'message' => "Requested driver doesn't have a license plate photo attachment",
             ], 404);
         }
@@ -302,7 +302,7 @@ class DriverAccountController extends Controller
         $filepath = storage_path('app/private/attachments/' . $attachment->file_path);
         if (!file_exists($filepath)) {
             return response()->json([
-                'type'    => 'File_Not_Found',
+                'type' => 'File_Not_Found',
                 'message' => "The license plate photo file was not found on the server",
             ], 404);
         }
@@ -317,7 +317,7 @@ class DriverAccountController extends Controller
 
         if (!$user->driverProfile) {
             return response()->json([
-                'type'    => 'Missing_Driver_Profile',
+                'type' => 'Missing_Driver_Profile',
                 'message' => "Requested driver doesn't have a driver profile",
             ], 404);
         }
@@ -325,7 +325,7 @@ class DriverAccountController extends Controller
         $attachment = $user->driverProfile->vehiclePhotoAttachment;
         if (!$attachment || !$attachment->file_path) {
             return response()->json([
-                'type'    => 'Missing_Vehicle_Photo',
+                'type' => 'Missing_Vehicle_Photo',
                 'message' => "Requested driver doesn't have a vehicle photo attachment",
             ], 404);
         }
@@ -333,7 +333,7 @@ class DriverAccountController extends Controller
         $filepath = storage_path('app/private/attachments/' . $attachment->file_path);
         if (!file_exists($filepath)) {
             return response()->json([
-                'type'    => 'File_Not_Found',
+                'type' => 'File_Not_Found',
                 'message' => "The vehicle photo file was not found on the server",
             ], 404);
         }
@@ -348,7 +348,7 @@ class DriverAccountController extends Controller
 
         if (!$user->driverProfile) {
             return response()->json([
-                'type'    => 'Missing_Driver_Profile',
+                'type' => 'Missing_Driver_Profile',
                 'message' => "Requested driver doesn't have a driver profile",
             ], 404);
         }
@@ -356,7 +356,7 @@ class DriverAccountController extends Controller
         $attachment = $user->driverProfile->ltfrbFranchiseAttachment;
         if (!$attachment || !$attachment->file_path) {
             return response()->json([
-                'type'    => 'Missing_Ltfrb_Franchise',
+                'type' => 'Missing_Ltfrb_Franchise',
                 'message' => "Requested driver doesn't have an LTFRB franchise attachment",
             ], 404);
         }
@@ -364,7 +364,7 @@ class DriverAccountController extends Controller
         $filepath = storage_path('app/private/attachments/' . $attachment->file_path);
         if (!file_exists($filepath)) {
             return response()->json([
-                'type'    => 'File_Not_Found',
+                'type' => 'File_Not_Found',
                 'message' => "The LTFRB franchise file was not found on the server",
             ], 404);
         }
@@ -379,7 +379,7 @@ class DriverAccountController extends Controller
 
         if (!$user->driverProfile) {
             return response()->json([
-                'type'    => 'Missing_Driver_Profile',
+                'type' => 'Missing_Driver_Profile',
                 'message' => "Requested driver doesn't have a driver profile",
             ], 404);
         }
@@ -387,7 +387,7 @@ class DriverAccountController extends Controller
         $attachment = $user->driverProfile->orcrAttachment;
         if (!$attachment || !$attachment->file_path) {
             return response()->json([
-                'type'    => 'Missing_Orcr',
+                'type' => 'Missing_Orcr',
                 'message' => "Requested driver doesn't have an OR/CR attachment",
             ], 404);
         }
@@ -395,7 +395,7 @@ class DriverAccountController extends Controller
         $filepath = storage_path('app/private/attachments/' . $attachment->file_path);
         if (!file_exists($filepath)) {
             return response()->json([
-                'type'    => 'File_Not_Found',
+                'type' => 'File_Not_Found',
                 'message' => "The OR/CR file was not found on the server",
             ], 404);
         }

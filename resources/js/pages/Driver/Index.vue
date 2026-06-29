@@ -9,7 +9,7 @@
                 <Paginator :rows="10" :totalRecords="totalRecords" @page="onPageChange" class="whitespace-nowrap" />
             </div>
 
-            <DataTable :value="data">
+            <DataTable :value="data" @row-click="onRowClick" class="cursor-pointer">
                 <Column field="name" header="Name" />
                 <Column field="contact_number" header="Contact Number" />
                 <Column field="submitted_at" header="Submitted At">
@@ -25,9 +25,9 @@
                 <Column header="Actions" headerClass="text-center" bodyClass="text-center" class="w-24 text-end!">
                     <template #body="slotProps">
                         <div class="flex flex-row gap-2">
-                            <Button size="small" severity="secondary" icon="pi pi-eye" />
-                            <Button size="small" severity="success" icon="pi pi-check" />
-                            <Button size="small" severity="danger" icon="pi pi-times" />
+                            <Button size="small" severity="secondary" icon="pi pi-eye" @click.stop="navigateToShow(slotProps.data.uid)" />
+                            <Button size="small" severity="success" icon="pi pi-check" @click.stop="updateStatus(slotProps.data.uid, 'approved')" />
+                            <Button size="small" severity="danger" icon="pi pi-times" @click.stop="updateStatus(slotProps.data.uid, 'rejected')" />
                         </div>
                     </template>
                 </Column>
@@ -91,6 +91,22 @@
         router.get(route('admin.driver.registration.index'), params.value, {
             preserveState: true,
             replace: true,
+        });
+    };
+
+    const onRowClick = (event) => {
+        navigateToShow(event.data.uid);
+    };
+
+    const navigateToShow = (uid) => {
+        router.visit(route('admin.driver.registration.show', { uid }));
+    };
+
+    const updateStatus = (uid, newStatus) => {
+        router.patch(route('admin.driver.registration.update-status', { uid }), {
+            status: newStatus,
+        }, {
+            preserveScroll: true,
         });
     };
     

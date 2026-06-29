@@ -2,7 +2,7 @@
     <AuthenticatedLayout>
         <div class="flex flex-col gap-6">
             <div class="flex flex-row items-center gap-3">
-                <Button icon="pi pi-arrow-left" severity="secondary" size="small" rounded />
+                <Button icon="pi pi-arrow-left" severity="secondary" size="small" rounded @click="goBack" />
                 <div class="flex flex-col">
                     <p class="text-muted-foreground text-sm">Driver Management / Registrations</p>
                     <h1 class="font-bold text-xl text-foreground">Driver Details</h1>
@@ -15,7 +15,7 @@
                 <div class="flex-1" />
                 <div class="flex flex-row items-center gap-2">
                     <span class="text-muted-foreground text-sm">Application Status:</span>
-                    <Badge severity="warn" class="px-3 py-1 text-sm font-semibold">Pending</Badge>
+                    <Badge :severity="severityMap[app.status]" class="px-3 py-1 text-sm font-semibold">{{ statusMap[app.status] }}</Badge>
                 </div>
             </div>
 
@@ -37,12 +37,12 @@
                                 </div>
                             </div>
                             <div class="text-center">
-                                <p class="font-bold text-lg text-foreground">Juan Dela Cruz</p>
-                                <p class="text-muted-foreground text-sm">+63 912 345 6789</p>
+                                <p class="font-bold text-lg text-foreground">{{ user.first_name }} {{ user.last_name }}</p>
+                                <p class="text-muted-foreground text-sm">{{ user.phone_number }}</p>
                             </div>
                             <div class="flex flex-row gap-2">
-                                <span class="px-3 py-0.5 rounded-full text-xs font-semibold bg-brand-blue/15 text-brand-blue border border-brand-blue/30">Driver</span>
-                                <span class="px-3 py-0.5 rounded-full text-xs font-semibold bg-brand-green/15 text-brand-green border border-brand-green/30">Active</span>
+                                <span class="px-3 py-0.5 rounded-full text-xs font-semibold bg-brand-blue/15 text-brand-blue border border-brand-blue/30 capitalize">{{ user.role }}</span>
+                                <span class="px-3 py-0.5 rounded-full text-xs font-semibold bg-brand-green/15 text-brand-green border border-brand-green/30 capitalize">{{ user.status }}</span>
                             </div>
                         </div>
                     </div>
@@ -56,35 +56,35 @@
                         <div class="flex flex-col gap-0 divide-y divide-border px-1">
                             <div class="flex flex-row items-start justify-between gap-4 px-4 py-3">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-36">User ID</span>
-                                <span class="text-sm text-foreground font-mono font-medium text-right">USR-20260523-001</span>
+                                <span class="text-sm text-foreground font-mono font-medium text-right truncate">{{ user.user_id }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-4 py-3">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-36">First Name</span>
-                                <span class="text-sm text-foreground font-medium text-right">Juan</span>
+                                <span class="text-sm text-foreground font-medium text-right">{{ user.first_name }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-4 py-3">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-36">Middle Name</span>
-                                <span class="text-sm text-foreground font-medium text-right">Santos</span>
+                                <span class="text-sm text-foreground font-medium text-right">{{ user.middle_name }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-4 py-3">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-36">Last Name</span>
-                                <span class="text-sm text-foreground font-medium text-right">Dela Cruz</span>
+                                <span class="text-sm text-foreground font-medium text-right">{{ user.last_name }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-4 py-3">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-36">Phone Number</span>
-                                <span class="text-sm text-foreground font-medium text-right">+63 912 345 6789</span>
+                                <span class="text-sm text-foreground font-medium text-right">{{ user.phone_number }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-4 py-3">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-36">Role</span>
-                                <span class="text-sm text-foreground font-medium text-right">Driver</span>
+                                <span class="text-sm text-foreground font-medium text-right capitalize">{{ user.role }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-4 py-3">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-36">Account Status</span>
-                                <span class="text-sm text-brand-green font-semibold text-right">Active</span>
+                                <span class="text-sm text-brand-green font-semibold text-right capitalize">{{ user.status }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-4 py-3">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-36">Registered On</span>
-                                <span class="text-sm text-foreground font-medium text-right">May 23, 2026</span>
+                                <span class="text-sm text-foreground font-medium text-right">{{ formatDate(user.registered_at) }}</span>
                             </div>
                         </div>
                     </div>
@@ -107,34 +107,50 @@
                                         <p class="text-xs text-muted-foreground">Application submitted by driver</p>
                                     </div>
                                 </div>
-                                <!-- Step: Under Review (active) -->
+                                <!-- Step: Under Review (active if pending) -->
                                 <div class="flex flex-row items-start gap-3">
-                                    <div class="size-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 border-brand-blue bg-brand-blue/20">
-                                        <div class="size-2 rounded-full bg-brand-blue" />
+                                    <div :class="[
+                                        'size-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5',
+                                        app.status === 'pending' ? 'border-brand-blue bg-brand-blue/20' : 'border-brand-green bg-brand-green'
+                                    ]">
+                                        <div v-if="app.status === 'pending'" class="size-2 rounded-full bg-brand-blue" />
+                                        <i v-else class="pi pi-check text-white" style="font-size: 0.55rem;" />
                                     </div>
                                     <div class="flex flex-col gap-0.5">
-                                        <p class="text-xs font-semibold text-brand-blue">Under Review</p>
+                                        <p :class="['text-xs font-semibold', app.status === 'pending' ? 'text-brand-blue' : 'text-brand-green']">Under Review</p>
                                         <p class="text-xs text-muted-foreground">Being reviewed by admin</p>
                                     </div>
                                 </div>
-                                <!-- Step: Decision (pending) -->
+                                <!-- Step: Decision -->
                                 <div class="flex flex-row items-start gap-3">
-                                    <div class="size-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5 border-border bg-muted/40">
+                                    <div :class="[
+                                        'size-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 mt-0.5',
+                                        app.status === 'approved' ? 'border-brand-green bg-brand-green' :
+                                        app.status === 'rejected' ? 'border-red-500 bg-red-500' :
+                                        'border-border bg-muted/40'
+                                    ]">
+                                        <i v-if="app.status === 'approved'" class="pi pi-check text-white" style="font-size: 0.55rem;" />
+                                        <i v-else-if="app.status === 'rejected'" class="pi pi-times text-white" style="font-size: 0.55rem;" />
                                     </div>
                                     <div class="flex flex-col gap-0.5">
-                                        <p class="text-xs font-semibold text-muted-foreground">Approved / Rejected</p>
-                                        <p class="text-xs text-muted-foreground">Final decision pending</p>
+                                        <p :class="[
+                                            'text-xs font-semibold',
+                                            app.status === 'approved' ? 'text-brand-green' :
+                                            app.status === 'rejected' ? 'text-red-500' :
+                                            'text-muted-foreground'
+                                        ]">{{ app.status === 'approved' ? 'Approved' : app.status === 'rejected' ? 'Rejected' : 'Approved / Rejected' }}</p>
+                                        <p class="text-xs text-muted-foreground">{{ app.status === 'approved' || app.status === 'rejected' ? 'Decision has been made' : 'Final decision pending' }}</p>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="rounded-xl border border-border bg-muted/40 p-4 flex flex-col gap-1">
                                 <p class="text-xs text-muted-foreground font-medium">Current Status</p>
-                                <Badge severity="warn">Pending</Badge>
-                                <p class="text-xs text-muted-foreground mt-1">Submitted at: May 23, 2026 - 2:34 PM</p>
+                                <Badge :severity="severityMap[app.status]">{{ statusMap[app.status] }}</Badge>
+                                <p class="text-xs text-muted-foreground mt-1">Submitted at: {{ formatDateTime(app.submitted_at) }}</p>
                             </div>
 
-                            <div class="flex flex-col gap-2 pt-1">
+                            <div v-if="app.status === 'pending' || app.status === 're-approval'" class="flex flex-col gap-2 pt-1">
                                 <Button
                                     label="Approve"
                                     icon="pi pi-check"
@@ -142,6 +158,7 @@
                                     size="small"
                                     fluid
                                     class="hover:shadow-[0_0_12px_rgba(34,197,94,0.5)] transition-all duration-300"
+                                    @click="updateStatus('approved')"
                                 />
                                 <Button
                                     label="Reject"
@@ -150,6 +167,7 @@
                                     size="small"
                                     fluid
                                     outlined
+                                    @click="updateStatus('rejected')"
                                 />
                             </div>
                         </div>
@@ -174,11 +192,11 @@
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-5 py-3 border-b border-border/50">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-44">Driver License Number</span>
-                                <span class="text-sm text-foreground font-mono font-medium text-right">N01-23-456789</span>
+                                <span class="text-sm text-foreground font-mono font-medium text-right">{{ profile.driver_license_number }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-5 py-3 border-b border-border/50">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-44">LTFRB Case Number</span>
-                                <span class="text-sm text-foreground font-mono font-medium text-right">NCR-2026-00123</span>
+                                <span class="text-sm text-foreground font-mono font-medium text-right">{{ profile.ltfrb_case_number }}</span>
                             </div>
 
                             <div class="col-span-2 px-5 pt-4 pb-2 border-b border-border bg-muted/20">
@@ -186,19 +204,19 @@
                             </div>
                             <div class="col-span-2 flex flex-row items-start justify-between gap-4 px-5 py-3 border-b border-border/50">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-44">Home Address</span>
-                                <span class="text-sm text-foreground font-medium text-right">123 Sampaguita Street, Brgy. Uno</span>
+                                <span class="text-sm text-foreground font-medium text-right">{{ profile.home_address }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-5 py-3 border-b border-border/50">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-44">City</span>
-                                <span class="text-sm text-foreground font-medium text-right">Quezon City</span>
+                                <span class="text-sm text-foreground font-medium text-right">{{ profile.city }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-5 py-3 border-b border-border/50">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-44">Province</span>
-                                <span class="text-sm text-foreground font-medium text-right">Metro Manila</span>
+                                <span class="text-sm text-foreground font-medium text-right">{{ profile.province }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-5 py-3 border-b border-border/50">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-44">ZIP Code</span>
-                                <span class="text-sm text-foreground font-mono font-medium text-right">1100</span>
+                                <span class="text-sm text-foreground font-mono font-medium text-right">{{ profile.zip_code }}</span>
                             </div>
 
                             <div class="col-span-2 px-5 pt-4 pb-2 border-b border-border bg-muted/20">
@@ -206,23 +224,23 @@
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-5 py-3 border-b border-border/50">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-44">Vehicle Type</span>
-                                <span class="text-sm text-foreground font-medium text-right">Sedan</span>
+                                <span class="text-sm text-foreground font-medium text-right capitalize">{{ profile.vehicle_type }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-5 py-3 border-b border-border/50">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-44">License Plate Number</span>
-                                <span class="text-sm text-foreground font-mono font-medium text-right">ABC 1234</span>
+                                <span class="text-sm text-foreground font-mono font-medium text-right">{{ profile.license_plate_number }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-5 py-3 border-b border-border/50">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-44">Vehicle Color</span>
-                                <span class="text-sm text-foreground font-medium text-right">Pearl White</span>
+                                <span class="text-sm text-foreground font-medium text-right capitalize">{{ profile.vehicle_color }}</span>
                             </div>
                             <div class="flex flex-row items-start justify-between gap-4 px-5 py-3 border-b border-border/50">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-44">Body Number</span>
-                                <span class="text-sm text-foreground font-mono font-medium text-right">9921</span>
+                                <span class="text-sm text-foreground font-mono font-medium text-right">{{ profile.body_number }}</span>
                             </div>
                             <div class="col-span-2 flex flex-row items-start justify-between gap-4 px-5 py-3 border-b border-border/50">
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-44">Vehicle Registration Date</span>
-                                <span class="text-sm text-foreground font-medium text-right">January 15, 2025</span>
+                                <span class="text-sm text-foreground font-medium text-right">{{ formatDate(profile.vehicle_registration_date) }}</span>
                             </div>
 
                             <div class="col-span-2 px-5 pt-4 pb-2 border-b border-border bg-muted/20">
@@ -232,7 +250,7 @@
                                 <span class="text-xs text-muted-foreground whitespace-nowrap shrink-0 w-44">Driver Rating</span>
                                 <div class="flex flex-row items-center gap-1">
                                     <i class="pi pi-star-fill text-yellow-400 text-xs" />
-                                    <span class="text-foreground font-semibold text-sm">4.87</span>
+                                    <span class="text-foreground font-semibold text-sm">{{ profile.rating ? Number(profile.rating).toFixed(2) : 'N/A' }}</span>
                                     <span class="text-muted-foreground text-xs">/ 5.00</span>
                                 </div>
                             </div>
@@ -381,4 +399,43 @@
 <script setup>
     import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
     import { Badge, Button } from 'primevue';
+    import { computed } from 'vue';
+    import { router } from '@inertiajs/vue3';
+    import { useDateFormatter } from '@/composables/useDateFormatter.js';
+    import { useStatusFormatter } from '@/composables/useStatusFormatter.js';
+
+    const { formatDateTime } = useDateFormatter();
+    const { statusMap, severityMap } = useStatusFormatter();
+
+    const props = defineProps({
+        driverApplication: {
+            type: Object,
+            required: true,
+        }
+    });
+
+    const app = computed(() => props.driverApplication);
+    const user = computed(() => props.driverApplication.user);
+    const profile = computed(() => props.driverApplication.driver_profile);
+
+    const formatDate = (dateString) => {
+        if (!dateString) return 'N/A';
+        return new Intl.DateTimeFormat('en-US', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
+        }).format(new Date(dateString));
+    };
+
+    const goBack = () => {
+        router.visit(route('admin.driver.registration.index'));
+    };
+
+    const updateStatus = (newStatus) => {
+        router.patch(route('admin.driver.registration.update-status', { uid: app.value.uid }), {
+            status: newStatus,
+        }, {
+            preserveScroll: true,
+        });
+    };
 </script>
