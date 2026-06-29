@@ -351,6 +351,68 @@ class DriverController extends Controller
         }
     }
 
+    public function cancelTrip(Request $request)
+    {
+        $user = $request->user();
+        $driverID = $user['user_id'];
+
+        try {
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) { 
+                $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
+                if (empty($driver) || $driver['status'] != 'occupied') {
+                    return response()->json([
+                        'code' => 'Invalid_Driver',
+                        'message' => 'The current driver is at invalid state',
+                    ], 409);
+                }
+
+                $bookingID = $driver['booking'];
+
+                $state = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
+                if (empty($state) || in_array($state['status'], ['searching', 'notified', 'completed'])) {
+                    return response()->json([
+                        'code' => 'Invalid_Booking',
+                        'message' => 'The current booking is at invalid state',
+                    ], 409);
+                }
+
+                $booking = Booking::find($bookingID);
+
+                DB::transaction(function () use ($booking) {
+                    $booking->update([
+                        'status' => 'cancelled',
+                        'cancelled_by' => 'driver',
+                    ]);
+                    $booking->payment->update(['status'=> 'cancelled']);
+                });
+
+                $pipe = Redis::pipeline();
+                $pipe->hset(BookingKeys::getBookingKey($bookingID), [
+                    'status' => 'trip_cancelled',
+                ]);
+                $pipe->expire(BookingKeys::getBookingKey($bookingID), 600);
+                $pipe->hset(DriverKeys::getStateKey($driverID), [
+                    'status' => 'available',
+                    'booking' => '',
+                ]);
+                $pipe->expire(CustomerKeys::getStateKey($booking->customer_id), 600);
+                $pipe->exec();
+
+                Broadcast::event(new BookingUpdateEvent($bookingID, 'trip_ended'));
+
+                return response()->json([
+                    'code' => 'Trip_Cancelled',
+                    'message' => 'The trip has been cancelled.',
+                ], 200);
+            });
+        } catch (LockTimeoutException $e) { 
+            return response()->json([
+                'code' => 'Driver_State_Busy',
+                'message' => 'Driver state is currently being updated. Please try again.',
+            ], 409);
+        }
+    }
+
     public function endTrip(Request $request, GeneralSettings $settings)
     {
         $user = $request->user();
