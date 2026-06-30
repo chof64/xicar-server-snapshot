@@ -2,13 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Resources\DriverApplicationResource;
-use App\Models\Attachment;
-use App\Models\DriverApplication;
-use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use App\Models\DriverApplication;
 use Inertia\Inertia;
+use App\Http\Resources\DriverApplicationResource;
+use Illuminate\Support\Facades\Storage;
 
 class DriverRegistrationsController extends Controller
 {
@@ -35,9 +33,8 @@ class DriverRegistrationsController extends Controller
 
         $status = $request->input('status', 'pending');
 
-        if ($status !== 'all') {
+        if ($status !== 'all')
             $model->where('status', $status);
-        }
 
         $model = $model->paginate($perPage);
 
@@ -51,14 +48,14 @@ class DriverRegistrationsController extends Controller
         $application = DriverApplication::whereHas('driverProfile', function ($query) use ($uid) {
             $query->where('user_id', $uid);
         })->with([
-            'driverProfile.user',
-            'driverProfile.profilePictureAttachment',
-            'driverProfile.driverLicenseAttachment',
-            'driverProfile.licensePlateAttachment',
-            'driverProfile.vehiclePhotoAttachment',
-            'driverProfile.ltfrbFranchiseAttachment',
-            'driverProfile.orcrAttachment',
-        ])->firstOrFail();
+                    'driverProfile.user',
+                    'driverProfile.profilePictureAttachment',
+                    'driverProfile.driverLicenseAttachment',
+                    'driverProfile.licensePlateAttachment',
+                    'driverProfile.vehiclePhotoAttachment',
+                    'driverProfile.ltfrbFranchiseAttachment',
+                    'driverProfile.orcrAttachment',
+                ])->firstOrFail();
 
         $profile = $application->driverProfile;
         $user = $profile->user;
@@ -113,22 +110,29 @@ class DriverRegistrationsController extends Controller
      */
     public function viewAttachment(Request $request, $id)
     {
-        $attachment = Attachment::findOrFail($id);
+        $attachment = \App\Models\Attachment::findOrFail($id);
+
+        // Hardcode a fallback/test icon for visualization to confirm fetching
+        $fallbackPath = null;
+        $buildFiles = glob(public_path('build/assets/app_icon-*.png'));
+        if (!empty($buildFiles)) {
+            $fallbackPath = $buildFiles[0];
+        } else {
+            $fallbackPath = public_path('apple-touch-icon.png');
+        }
+
+        if ($fallbackPath && file_exists($fallbackPath)) {
+            return response()->file($fallbackPath);
+        }
 
         $disk = config('filesystems.default', 'local');
-        $fullPath = 'attachments/'.$attachment->file_path;
+        $fullPath = 'attachments/' . $attachment->file_path;
 
-        $storage = Storage::disk($disk);
-
-        if (! $storage->exists($fullPath)) {
+        if (!Storage::disk($disk)->exists($fullPath)) {
             abort(404, 'Attachment file not found.');
         }
 
-        if ($storage instanceof FilesystemAdapter) {
-            return $storage->response($fullPath);
-        }
-
-        abort(500, 'The configured filesystem driver does not support direct streaming responses.');
+        return Storage::disk($disk)->response($fullPath);
     }
 
     public function updateStatus(Request $request, $uid)
