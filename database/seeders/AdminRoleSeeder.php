@@ -2,10 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Spatie\Permission\Models\Role;
-use Spatie\Permission\Models\Permission;
-use App\Models\User;
+use Spatie\Permission\PermissionRegistrar;
 
 class AdminRoleSeeder extends Seeder
 {
@@ -14,7 +14,7 @@ class AdminRoleSeeder extends Seeder
      */
     public function run(): void
     {
-        app()[\Spatie\Permission\PermissionRegistrar::class]->forgetCachedPermissions();
+        app()[PermissionRegistrar::class]->forgetCachedPermissions();
 
         Role::firstOrCreate(['name' => 'Super Admin']);
 
@@ -23,10 +23,10 @@ class AdminRoleSeeder extends Seeder
                 'user_id' => 'ibWmf9LPSnS1dT7ZMHKLQhGCwn42',
             ],
             [
-            'first_name' => 'Ellie',
-            'last_name' => 'Admin',
-            'phone_number' => '00000',
-            'role' => 'admin',
+                'first_name' => 'Ellie',
+                'last_name' => 'Admin',
+                'phone_number' => '00000',
+                'role' => 'admin',
             ]
         );
 

@@ -2,9 +2,9 @@
 
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
-use App\Http\Middleware\VerifyFirebaseToken;
-use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\MaintenanceMiddleware;
+use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\VerifyFirebaseToken;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;

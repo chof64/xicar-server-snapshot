@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('credit_campaigns', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->decimal('amount', 14,2);
+            $table->decimal('amount', 14, 2);
             $table->enum('trigger_type', ['signup', 'login']);
             $table->enum('target_role', ['all', 'customer', 'driver']);
             $table->dateTime('starts_at')->nullable();

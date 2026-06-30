@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('customer_id');
             $table->string('driver_id')->nullable();
-            $table->enum('status', ['pending', 'scheduled','in_progress', 'completed', 'canceled', 'no_driver_found'])->default('pending');
+            $table->enum('status', ['pending', 'scheduled', 'in_progress', 'completed', 'canceled', 'no_driver_found'])->default('pending');
 
             $table->decimal('pickup_latitude', 10, 7);
             $table->decimal('pickup_longitude', 10, 7);

@@ -3,9 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Http\File;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 
 class Attachment extends Model
 {
@@ -16,10 +14,31 @@ class Attachment extends Model
         'file_path',
     ];
 
-    public static function saveAttachment($model ,$file, $filepath, $filename)
+    protected $appends = [
+        'url',
+    ];
+
+    /**
+     * Get the dynamic URL for retrieving the attachment.
+     */
+    public function getUrlAttribute(): string
+    {
+        $disk = config('filesystems.default', 'local');
+        $fullPath = 'attachments/'.$this->file_path;
+
+        if ($disk === 's3') {
+            return Storage::disk('s3')->temporaryUrl($fullPath, now()->addMinutes(60));
+        }
+
+        return route('admin.driver.registration.attachment', ['id' => $this->id]);
+    }
+
+    public static function saveAttachment($model, $file, $filepath, $filename)
     {
         $completeFilePath = "{$filepath}/{$filename}.".$file->extension();
-        Storage::disk('local')->putFileAs(
+        $disk = config('filesystems.default', 'local');
+
+        Storage::disk($disk)->putFileAs(
             'attachments',
             $file,
             $completeFilePath,

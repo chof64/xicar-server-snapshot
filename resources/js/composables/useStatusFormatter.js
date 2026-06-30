@@ -5,6 +5,11 @@ export function useStatusFormatter() {
         're-approval': 'Re-Approval',
         approved: 'Approved',
         rejected: 'Rejected',
+        scheduled: 'Scheduled',
+        in_progress: 'In Progress',
+        completed: 'Completed',
+        cancelled: 'Cancelled',
+        no_driver_found: 'No Driver Found',
     };
 
     const severityMap = {
@@ -12,6 +17,11 @@ export function useStatusFormatter() {
         're-approval': 'info',
         approved: 'success',
         rejected: 'danger',
+        scheduled: 'info',
+        in_progress: 'warn',
+        completed: 'success',
+        cancelled: 'danger',
+        no_driver_found: 'secondary',
     }
 
     return {

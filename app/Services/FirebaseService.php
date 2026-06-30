@@ -2,10 +2,9 @@
 
 namespace App\Services;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Kreait\Laravel\Firebase\Facades\Firebase;
-use App\Models\User;
-use Exception;
 
 class FirebaseService
 {
@@ -19,7 +18,6 @@ class FirebaseService
             'user_id' => $userID,
             'email' => $email,
         ];
-
 
         // $cacheKey = 'firebase_token_verification_' . sha1($sessionToken);
         // return Cache::remember($cacheKey, now()->addMinutes(10), function () use ($sessionToken) {
@@ -57,7 +55,6 @@ class FirebaseService
             ]);
         }
 
-
         $usersDocument = Firebase::firestore()->database()->collection('users')->document($userID);
         $userSnapshot = $usersDocument->snapshot();
 
@@ -75,18 +72,21 @@ class FirebaseService
         }
 
         \Log::warning("FirebaseService: User {$userID} not found. Creating default user");
+
         return User::create([
             'user_id' => $userID,
         ]);
     }
 
-    private static function splitName($fullName) {
+    private static function splitName($fullName)
+    {
         $parts = explode(' ', trim($fullName));
         if (count($parts) === 1) {
             return [$parts[0], ''];
         }
         $lastName = array_pop($parts);
         $firstName = implode(' ', $parts);
+
         return [$firstName, $lastName];
     }
 }

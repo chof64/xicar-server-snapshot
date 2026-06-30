@@ -1,25 +1,25 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\DriverController;
-use App\Http\Controllers\DriverAccountController;
-use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerAccountController;
+use App\Http\Controllers\CustomerController;
+use App\Http\Controllers\DriverAccountController;
+use App\Http\Controllers\DriverController;
+use Illuminate\Support\Facades\Route;
 
 Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
     Route::middleware('role:driver')->group(function () {
         Route::get('/driver/verify-login', [DriverAccountController::class, 'verifyLogin'])->name('driver.verifyLogin');
-        
+
         Route::post('/driver/create-profile', [DriverAccountController::class, 'createProfile'])->name('driver.createProfile');
         Route::get('/driver/get-profile-card', [DriverAccountController::class, 'getProfileCard'])->name('driver.getProfileCard');
         Route::get('/driver/get-user-info', [DriverAccountController::class, 'getUserInfo'])->name('driver.getUserInfo');
 
-        Route::get('/driver/get-profile-picture', [DriverAccountController::class,'getProfilePicture'])->name('driver.getProfilePicture');
-        Route::get('/driver/get-driver-license', [DriverAccountController::class,'getDriverLicense'])->name('driver.getDriverLicense');
-        Route::get('/driver/get-license-plate', [DriverAccountController::class,'getLicensePlate'])->name('driver.getLicensePlate');
-        Route::get('/driver/get-vehicle-photo', [DriverAccountController::class,'getVehiclePhoto'])->name('driver.getVehiclePhoto');
-        Route::get('/driver/get-ltfrb-franchise', [DriverAccountController::class,'getLtfrbFranchise'])->name('driver.getLtfrbFranchise');
-        Route::get('/driver/get-orcr', [DriverAccountController::class,'getorcr'])->name('driver.getOrcr');
+        Route::get('/driver/get-profile-picture', [DriverAccountController::class, 'getProfilePicture'])->name('driver.getProfilePicture');
+        Route::get('/driver/get-driver-license', [DriverAccountController::class, 'getDriverLicense'])->name('driver.getDriverLicense');
+        Route::get('/driver/get-license-plate', [DriverAccountController::class, 'getLicensePlate'])->name('driver.getLicensePlate');
+        Route::get('/driver/get-vehicle-photo', [DriverAccountController::class, 'getVehiclePhoto'])->name('driver.getVehiclePhoto');
+        Route::get('/driver/get-ltfrb-franchise', [DriverAccountController::class, 'getLtfrbFranchise'])->name('driver.getLtfrbFranchise');
+        Route::get('/driver/get-orcr', [DriverAccountController::class, 'getorcr'])->name('driver.getOrcr');
 
         Route::post('/driver/go-online', [DriverController::class, 'goOnline'])->name('driver.goOnline');
         Route::post('/driver/go-offline', [DriverController::class, 'goOffline'])->name('driver.goOffline');
@@ -37,7 +37,7 @@ Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
 
     Route::middleware('role:customer')->group(function () {
         Route::get('/customer/verify-login', [CustomerAccountController::class, 'verifyLogin'])->name('customer.verifyLogin');
-        
+
         Route::post('/customer/create-booking', [CustomerController::class, 'createBooking'])->name('customer.createBooking');
         Route::post('/customer/cancel-booking', [CustomerController::class, 'cancelBooking'])->name('customer.cancelBooking');
         Route::post('/customer/cancel-trip', [CustomerController::class, 'cancelTrip'])->name('customer.cancelTrip');
@@ -48,7 +48,6 @@ Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
     });
 
 });
-
 
 Route::middleware('maintenance')->group(function () {
     Route::get('/driver/{driverID}/get-public-profile-picture', [DriverAccountController::class, 'getPublicProfilePicture'])->name('driver.profile-picture.signed');

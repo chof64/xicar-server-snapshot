@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
-* @see app/Http/Controllers/CustomerController.php:25
+* @see app/Http/Controllers/CustomerController.php:26
 * @route '/api/customer/create-booking'
 */
 export const createBooking = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ createBooking.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
-* @see app/Http/Controllers/CustomerController.php:25
+* @see app/Http/Controllers/CustomerController.php:26
 * @route '/api/customer/create-booking'
 */
 createBooking.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ createBooking.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
-* @see app/Http/Controllers/CustomerController.php:25
+* @see app/Http/Controllers/CustomerController.php:26
 * @route '/api/customer/create-booking'
 */
 createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
-* @see app/Http/Controllers/CustomerController.php:25
+* @see app/Http/Controllers/CustomerController.php:26
 * @route '/api/customer/create-booking'
 */
 const createBookingForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -45,7 +45,7 @@ const createBookingForm = (options?: RouteQueryOptions): RouteFormDefinition<'po
 
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
-* @see app/Http/Controllers/CustomerController.php:25
+* @see app/Http/Controllers/CustomerController.php:26
 * @route '/api/customer/create-booking'
 */
 createBookingForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

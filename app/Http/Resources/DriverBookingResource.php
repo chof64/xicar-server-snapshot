@@ -2,11 +2,10 @@
 
 namespace App\Http\Resources;
 
+use App\RedisKeys\BookingKeys;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-
 use Illuminate\Support\Facades\Redis;
-use App\RedisKeys\BookingKeys;
 
 class DriverBookingResource extends JsonResource
 {
@@ -20,7 +19,7 @@ class DriverBookingResource extends JsonResource
         $status = $this->status;
         if ($status === 'in_progress') {
             $redisState = Redis::hgetall(BookingKeys::getBookingKey($this->id));
-            if (!empty($redisState)) {
+            if (! empty($redisState)) {
                 $redisStatus = $redisState['status'] ?? null;
                 if ($redisStatus === 'trip_started') {
                     $status = 'trip_started';

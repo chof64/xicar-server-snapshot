@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:11
+* @see app/Http/Controllers/LoginController.php:14
 * @route '/'
 */
 export const login = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ login.definition = {
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:11
+* @see app/Http/Controllers/LoginController.php:14
 * @route '/'
 */
 login.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ login.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:11
+* @see app/Http/Controllers/LoginController.php:14
 * @route '/'
 */
 login.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ login.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:11
+* @see app/Http/Controllers/LoginController.php:14
 * @route '/'
 */
 login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:11
+* @see app/Http/Controllers/LoginController.php:14
 * @route '/'
 */
 const loginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const loginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:11
+* @see app/Http/Controllers/LoginController.php:14
 * @route '/'
 */
 loginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ loginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:11
+* @see app/Http/Controllers/LoginController.php:14
 * @route '/'
 */
 loginForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ login.form = loginForm
 
 /**
 * @see \App\Http\Controllers\LoginController::dashboard
-* @see app/Http/Controllers/LoginController.php:16
+* @see app/Http/Controllers/LoginController.php:19
 * @route '/admin/dashboard'
 */
 export const dashboard = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ dashboard.definition = {
 
 /**
 * @see \App\Http\Controllers\LoginController::dashboard
-* @see app/Http/Controllers/LoginController.php:16
+* @see app/Http/Controllers/LoginController.php:19
 * @route '/admin/dashboard'
 */
 dashboard.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ dashboard.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\LoginController::dashboard
-* @see app/Http/Controllers/LoginController.php:16
+* @see app/Http/Controllers/LoginController.php:19
 * @route '/admin/dashboard'
 */
 dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\LoginController::dashboard
-* @see app/Http/Controllers/LoginController.php:16
+* @see app/Http/Controllers/LoginController.php:19
 * @route '/admin/dashboard'
 */
 dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\LoginController::dashboard
-* @see app/Http/Controllers/LoginController.php:16
+* @see app/Http/Controllers/LoginController.php:19
 * @route '/admin/dashboard'
 */
 const dashboardForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const dashboardForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \App\Http\Controllers\LoginController::dashboard
-* @see app/Http/Controllers/LoginController.php:16
+* @see app/Http/Controllers/LoginController.php:19
 * @route '/admin/dashboard'
 */
 dashboardForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ dashboardForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\LoginController::dashboard
-* @see app/Http/Controllers/LoginController.php:16
+* @see app/Http/Controllers/LoginController.php:19
 * @route '/admin/dashboard'
 */
 dashboardForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

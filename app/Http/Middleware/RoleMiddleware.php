@@ -17,7 +17,7 @@ class RoleMiddleware
     {
         $user = $request->user();
 
-        if ($user['role'] != 'admin' && !in_array($user['role'], $roles)) {
+        if ($user['role'] != 'admin' && ! in_array($user['role'], $roles)) {
             return response()->json([
                 'error' => 'Unauthorized',
                 'message' => 'Cannot access with current role',

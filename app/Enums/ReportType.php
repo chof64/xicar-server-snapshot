@@ -6,9 +6,8 @@ enum ReportType: string
 {
     // Booking service
     case BookingIssue = 'booking_issue';
-    case DriverIssue  = 'driver_issue';
+    case DriverIssue = 'driver_issue';
     case VehicleIssue = 'vehicle_issue';
-    
 
     // General
     case Others = 'others';

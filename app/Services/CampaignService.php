@@ -1,12 +1,13 @@
 <?php
 
 namespace App\Services;
-use App\Models\User;
-use App\Models\CreditCampaign;
+
 use App\Models\CampaignRedemption;
+use App\Models\CreditCampaign;
+use App\Models\User;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Contracts\Cache\LockTimeoutException;
 
 class CampaignService
 {
@@ -17,6 +18,7 @@ class CampaignService
         foreach ($eligibleCampaigns as $campaign) {
             $results[] = static::redeem($user, $campaign);
         }
+
         return $results;
     }
 
@@ -24,9 +26,10 @@ class CampaignService
     {
         $results = [];
         $eligibleCampaigns = CreditCampaign::active()->forRole($user->role)->forTrigger('login')->get();
-        foreach ($eligibleCampaigns as $campaign) { 
+        foreach ($eligibleCampaigns as $campaign) {
             $results[] = static::redeem($user, $campaign);
         }
+
         return $results;
     }
 
@@ -62,7 +65,7 @@ class CampaignService
                     ]);
 
                     $credit = $user->credit;
-                    
+
                     $credit->balance += $campaign->amount;
                     $credit->save();
 
@@ -83,6 +86,7 @@ class CampaignService
             });
         } catch (LockTimeoutException $e) {
             \Log::warning("Credit lock timeout for user {$userID} on campaign {$campaign->id}. Reward skipped.");
+
             return [
                 'result' => 'fail',
                 'message' => 'Credit lock timed out. Reward Skipped',

@@ -2,14 +2,14 @@
 
 namespace App\Jobs;
 
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Queue\Queueable;
-use App\Models\Booking;
-use Illuminate\Support\Facades\Redis;
 use App\Events\BookingUpdateEvent;
-use Illuminate\Queue\SerializesModels;
+use App\Models\Booking;
 use App\RedisKeys\BookingKeys;
 use App\Settings\GeneralSettings;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Redis;
 
 class RetryOrCloseJob implements ShouldQueue
 {
@@ -32,7 +32,7 @@ class RetryOrCloseJob implements ShouldQueue
         if (empty($state)) {
             return;
         }
-        
+
         $retry = (int) $state['retry_count'];
 
         $radiusSteps = $settings->BookingSearchRadii;
@@ -43,12 +43,13 @@ class RetryOrCloseJob implements ShouldQueue
             Redis::expire(BookingKeys::getBookingKey($this->booking->id), 600);
             $booking = Booking::find($this->booking->id);
             $booking->update(['status' => 'no_driver_found']);
-            $booking->payment->update(['status'=> 'cancelled']);
+            $booking->payment->update(['status' => 'cancelled']);
             broadcast(new BookingUpdateEvent($this->booking->id, 'closed'));
+
             return;
         }
 
-        $state['retry_count']  = $retry + 1;
+        $state['retry_count'] = $retry + 1;
         $state['radius'] = $radiusSteps[min($state['retry_count'], count($radiusSteps) - 1)];
         $state['status'] = 'searching';
         Redis::hset("booking_match:{$this->booking->id}", $state);

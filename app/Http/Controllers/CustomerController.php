@@ -2,23 +2,24 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Http\Requests\BookingRequest;
-use App\Models\Booking;
-use Illuminate\Support\Facades\Redis;
-use App\Jobs\FindDriverJob;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Contracts\Cache\LockTimeoutException;
-use App\RedisKeys\BookingKeys;
-use App\RedisKeys\DriverKeys;
-use App\RedisKeys\CustomerKeys;
-use Illuminate\Support\Facades\Broadcast;
 use App\Events\DriverMessageEvent;
+use App\Http\Requests\BookingRequest;
+use App\Http\Requests\RatingRequest;
+use App\Http\Requests\ReportRequest;
 use App\Http\Requests\SendMessageRequest;
 use App\Http\Resources\CustomerBookingResource;
-use App\Http\Requests\ReportRequest;
-use App\Http\Requests\RatingRequest;
+use App\Jobs\FindDriverJob;
+use App\Models\Booking;
 use App\Models\Rating;
+use App\RedisKeys\BookingKeys;
+use App\RedisKeys\CustomerKeys;
+use App\RedisKeys\DriverKeys;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Database\QueryException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Broadcast;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Redis;
 
 class CustomerController extends Controller
 {
@@ -29,7 +30,7 @@ class CustomerController extends Controller
         $customerID = $user['user_id'];
 
         try {
-            return Cache::lock(CustomerKeys::getLockKey($customerID), 10)->block(3, function () use ($validated, $customerID) { 
+            return Cache::lock(CustomerKeys::getLockKey($customerID), 10)->block(3, function () use ($validated, $customerID) {
                 $existingBooking = Booking::where('customer_id', $customerID)
                     ->whereIn('status', ['pending', 'scheduled', 'in_progress'])
                     ->first();
@@ -63,12 +64,12 @@ class CustomerController extends Controller
                 $pipeline = Redis::pipeline();
 
                 $pipeline->hset(BookingKeys::getBookingKey($booking->id), [
-                    "status" => "searching",
-                    "retry_count" => 0,
-                    "radius" => 1000,
-                    "driver_queue" => json_encode([]),
-                    "declined_drivers" => json_encode([]),
-                    "current_driver" => '',
+                    'status' => 'searching',
+                    'retry_count' => 0,
+                    'radius' => 1000,
+                    'driver_queue' => json_encode([]),
+                    'declined_drivers' => json_encode([]),
+                    'current_driver' => '',
                 ]);
 
                 $pipeline->persist(CustomerKeys::getStateKey($customerID));
@@ -77,7 +78,6 @@ class CustomerController extends Controller
                 ]);
 
                 $pipeline->exec();
-
 
                 FindDriverJob::dispatch($booking);
 
@@ -101,7 +101,7 @@ class CustomerController extends Controller
         $customerID = $user['user_id'];
 
         try {
-            return Cache::lock(CustomerKeys::getLockKey($customerID), 10)->block(3, function () use ($customerID) { 
+            return Cache::lock(CustomerKeys::getLockKey($customerID), 10)->block(3, function () use ($customerID) {
                 $customerState = Redis::hgetall(CustomerKeys::getStateKey($customerID));
 
                 if (empty($customerState) || empty($customerState['booking'])) {
@@ -159,13 +159,13 @@ class CustomerController extends Controller
         }
     }
 
-    public function cancelTrip(Request $request) 
+    public function cancelTrip(Request $request)
     {
         $user = $request->user();
         $customerID = $user['user_id'];
 
         try {
-            return Cache::lock(CustomerKeys::getLockKey($customerID), 10)->block(3, function () use ($customerID) { 
+            return Cache::lock(CustomerKeys::getLockKey($customerID), 10)->block(3, function () use ($customerID) {
                 $customerState = Redis::hgetall(CustomerKeys::getStateKey($customerID));
 
                 if (empty($customerState) || empty($customerState['booking'])) {
@@ -195,7 +195,7 @@ class CustomerController extends Controller
                         ], 409);
                     }
                 }
-                
+
                 $existingBooking = Booking::find($customerState['booking']);
                 $existingBooking->update([
                     'status' => 'cancelled',
@@ -225,7 +225,7 @@ class CustomerController extends Controller
         }
     }
 
-    public function getBookingHistory(Request $request) 
+    public function getBookingHistory(Request $request)
     {
         $user = $request->user();
         $customerID = $user['user_id'];
@@ -262,10 +262,10 @@ class CustomerController extends Controller
                 'report_type' => $validated['report_type'],
                 'description' => $validated['description'],
             ]);
-        } catch (\Illuminate\Database\QueryException $e) { 
+        } catch (QueryException $e) {
             if ($e->getCode() === '23000') {
                 return response()->json([
-                    'code'    => 'Report_Already_Exists',
+                    'code' => 'Report_Already_Exists',
                     'message' => 'You have already submitted a report of this type for this booking.',
                 ], 409);
             }
@@ -274,7 +274,7 @@ class CustomerController extends Controller
 
         return response()->json([
             'code' => 'Booking_Report_Submitted',
-            'message' => "The booking report was submitted successfully.",
+            'message' => 'The booking report was submitted successfully.',
         ], 200);
     }
 
@@ -297,10 +297,10 @@ class CustomerController extends Controller
             $customerState['booking'],
             $validated['message'],
         ));
-        
+
         return response()->json([
             'code' => 'Message_Sent',
-            'message' => "The message was sent successfully.",
+            'message' => 'The message was sent successfully.',
         ], 200);
     }
 
@@ -313,7 +313,7 @@ class CustomerController extends Controller
         $bookingState = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
         if (empty($bookingState) || ($bookingState['status'] ?? null) !== 'trip_ended') {
             return response()->json([
-                'code'    => 'Rating_Window_Expired',
+                'code' => 'Rating_Window_Expired',
                 'message' => 'The rating window has expired.',
             ], 409);
         }
@@ -324,25 +324,25 @@ class CustomerController extends Controller
             ->firstOrFail();
 
         $rating = $booking->ratings()->where('user_id', $customerID)->first();
-        if (!$rating) {
+        if (! $rating) {
             return response()->json(['code' => 'Rating_Not_Found'], 404);
         }
 
         $rating->update([
-            'rating'     => $validated['rating'],
-            'review'     => $validated['review'] ?? null,
+            'rating' => $validated['rating'],
+            'review' => $validated['review'] ?? null,
             'is_default' => false,
         ]);
 
         $newAvg = Rating::whereHasMorph('rateable', [Booking::class],
-            fn($q) => $q->where('driver_id', $booking->driver_id)
+            fn ($q) => $q->where('driver_id', $booking->driver_id)
         )->avg('rating');
 
         $booking->driver->driverProfile->update(['rating' => round($newAvg, 2)]);
 
         return response()->json([
             'code' => 'Booking_Rating_Submitted',
-            'message' => "The booking rating was submitted successfully.",
+            'message' => 'The booking rating was submitted successfully.',
         ], 200);
     }
 }

@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\DriverApplication;
-use Inertia\Inertia;
 use App\Http\Resources\DriverApplicationResource;
+use App\Models\Attachment;
+use App\Models\DriverApplication;
+use Illuminate\Filesystem\FilesystemAdapter;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
 class DriverRegistrationsController extends Controller
 {
@@ -32,8 +35,9 @@ class DriverRegistrationsController extends Controller
 
         $status = $request->input('status', 'pending');
 
-        if ($status !== 'all')
+        if ($status !== 'all') {
             $model->where('status', $status);
+        }
 
         $model = $model->paginate($perPage);
 
@@ -46,7 +50,15 @@ class DriverRegistrationsController extends Controller
     {
         $application = DriverApplication::whereHas('driverProfile', function ($query) use ($uid) {
             $query->where('user_id', $uid);
-        })->with('driverProfile.user')->firstOrFail();
+        })->with([
+            'driverProfile.user',
+            'driverProfile.profilePictureAttachment',
+            'driverProfile.driverLicenseAttachment',
+            'driverProfile.licensePlateAttachment',
+            'driverProfile.vehiclePhotoAttachment',
+            'driverProfile.ltfrbFranchiseAttachment',
+            'driverProfile.orcrAttachment',
+        ])->firstOrFail();
 
         $profile = $application->driverProfile;
         $user = $profile->user;
@@ -83,9 +95,40 @@ class DriverRegistrationsController extends Controller
                     'body_number' => $profile->body_number,
                     'vehicle_registration_date' => $profile->vehicle_registration_date,
                     'rating' => $profile->rating,
+
+                    // Attachments URLs
+                    'profile_picture_url' => $profile->profilePictureAttachment?->url,
+                    'driver_license_url' => $profile->driverLicenseAttachment?->url,
+                    'license_plate_url' => $profile->licensePlateAttachment?->url,
+                    'vehicle_photo_url' => $profile->vehiclePhotoAttachment?->url,
+                    'ltfrb_franchise_url' => $profile->ltfrbFranchiseAttachment?->url,
+                    'orcr_url' => $profile->orcrAttachment?->url,
                 ],
             ],
         ]);
+    }
+
+    /**
+     * Securely stream local attachments to authorized administrators.
+     */
+    public function viewAttachment(Request $request, $id)
+    {
+        $attachment = Attachment::findOrFail($id);
+
+        $disk = config('filesystems.default', 'local');
+        $fullPath = 'attachments/'.$attachment->file_path;
+
+        $storage = Storage::disk($disk);
+
+        if (! $storage->exists($fullPath)) {
+            abort(404, 'Attachment file not found.');
+        }
+
+        if ($storage instanceof FilesystemAdapter) {
+            return $storage->response($fullPath);
+        }
+
+        abort(500, 'The configured filesystem driver does not support direct streaming responses.');
     }
 
     public function updateStatus(Request $request, $uid)

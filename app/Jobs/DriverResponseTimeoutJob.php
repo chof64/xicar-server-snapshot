@@ -2,18 +2,20 @@
 
 namespace App\Jobs;
 
+use App\RedisKeys\BookingKeys;
+use App\RedisKeys\DriverKeys;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Contracts\Cache\LockTimeoutException;
-use App\RedisKeys\DriverKeys;
-use App\RedisKeys\BookingKeys;
+use Illuminate\Support\Facades\Redis;
 
 class DriverResponseTimeoutJob implements ShouldQueue
 {
     use Queueable;
+
     public $tries = 5;
+
     /**
      * Create a new job instance.
      */
@@ -37,9 +39,9 @@ class DriverResponseTimeoutJob implements ShouldQueue
                 $state['status'] = 'searching';
                 $pipe = Redis::pipeline();
                 $pipe->hset(DriverKeys::getStateKey($this->driverID), [
-                    "status" => "available",
+                    'status' => 'available',
                     'booking' => '',
-                    ]);
+                ]);
                 $pipe->hset(BookingKeys::getBookingKey($this->booking->id), $state);
                 $pipe->exec();
 

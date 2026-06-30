@@ -6,6 +6,7 @@ use App\Models\DriverApplication;
 use App\Models\DriverProfile;
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class DriverRegistrationSeeder extends Seeder
@@ -32,7 +33,7 @@ class DriverRegistrationSeeder extends Seeder
                 'first_name' => fake()->firstName($gender),
                 'middle_name' => fake()->lastName(),
                 'last_name' => fake()->lastName(),
-                'phone_number' => '+639' . fake()->numerify('#########'),
+                'phone_number' => '+639'.fake()->numerify('#########'),
                 'role' => 'driver',
                 'status' => 'active',
             ]);
@@ -41,8 +42,8 @@ class DriverRegistrationSeeder extends Seeder
             $driverProfile = DriverProfile::create([
                 'user_id' => $user->user_id,
                 'driver_license_number' => strtoupper(fake()->bothify('?##-##-######')),
-                'ltfrb_case_number' => 'LTFRB-' . fake()->numerify('######'),
-                'home_address' => fake()->buildingNumber() . ' ' . fake()->streetName(),
+                'ltfrb_case_number' => 'LTFRB-'.fake()->numerify('######'),
+                'home_address' => fake()->buildingNumber().' '.fake()->streetName(),
                 'city' => fake()->city(),
                 'province' => fake()->state(),
                 'zip_code' => fake()->numberBetween(1000, 9999),
@@ -59,6 +60,69 @@ class DriverRegistrationSeeder extends Seeder
                 'status' => 'pending',
                 'rejected_reason' => null,
             ]);
+
+            // 4. Create Driver Attachments (Proxy placeholder images for validation)
+            $attachments = [
+                'profile_picture' => ['name' => 'Profile Picture', 'color' => '3b82f6', 'path' => "image/{$user->user_id}/profile_picture.png"],
+                'driver_license' => ['name' => 'Driver License', 'color' => '10b981', 'path' => "image/{$user->user_id}/documents/driver_license.png"],
+                'license_plate' => ['name' => 'License Plate', 'color' => '6366f1', 'path' => "image/{$user->user_id}/documents/license_plate.png"],
+                'vehicle_photo' => ['name' => 'Vehicle Photo', 'color' => '8b5cf6', 'path' => "image/{$user->user_id}/documents/vehicle_photo.png"],
+                'ltfrb_franchise' => ['name' => 'LTFRB Franchise', 'color' => 'ef4444', 'path' => "image/{$user->user_id}/documents/ltfrb_franchise.png"],
+                'orcr' => ['name' => 'OR / CR Document', 'color' => 'f59e0b', 'path' => "image/{$user->user_id}/documents/orcr.png"],
+            ];
+
+            $disk = config('filesystems.default', 'local');
+
+            foreach ($attachments as $filename => $info) {
+                $fullPath = 'attachments/'.$info['path'];
+                $imageContent = $this->generateImage($info['name'], $info['color']);
+
+                Storage::disk($disk)->put($fullPath, $imageContent);
+
+                $driverProfile->attachments()->create([
+                    'filename' => $filename,
+                    'file_path' => $info['path'],
+                ]);
+            }
+        }
+    }
+
+    /**
+     * Generate a simple solid color PNG image with text labels using GD library (or base64 fallback).
+     */
+    private function generateImage(string $text, string $backgroundColorHex): string
+    {
+        $fallback = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkWPifgQkAAAHzAPFcf54cAAAAAElFTkSuQmCC');
+
+        if (! extension_loaded('gd')) {
+            return $fallback;
+        }
+
+        try {
+            $width = 400;
+            $height = 250;
+            $image = imagecreate($width, $height);
+
+            $hex = ltrim($backgroundColorHex, '#');
+            $r = hexdec(substr($hex, 0, 2));
+            $g = hexdec(substr($hex, 2, 2));
+            $b = hexdec(substr($hex, 4, 2));
+
+            $bg = imagecolorallocate($image, $r, $g, $b);
+            $textColor = imagecolorallocate($image, 255, 255, 255);
+
+            // Draw dummy details on placeholder
+            imagestring($image, 5, 30, 80, 'XICAR FLEET VALIDATION', $textColor);
+            imagestring($image, 5, 30, 110, strtoupper($text), $textColor);
+            imagestring($image, 3, 30, 140, 'Status: Seeded Preview', $textColor);
+
+            ob_start();
+            imagepng($image);
+            $data = ob_get_clean();
+
+            return $data;
+        } catch (\Exception $e) {
+            return $fallback;
         }
     }
 }

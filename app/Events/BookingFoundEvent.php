@@ -4,8 +4,6 @@ namespace App\Events;
 
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PresenceChannel;
-use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
@@ -31,7 +29,7 @@ class BookingFoundEvent implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel("driver.{$this->driverID}")
+            new Channel("driver.{$this->driverID}"),
         ];
     }
 
@@ -41,7 +39,7 @@ class BookingFoundEvent implements ShouldBroadcast
             'booking_id' => $this->booking->id,
             'first_name' => $this->customer->first_name,
             'middle_name' => $this->customer->middle_name,
-            'last_name'=> $this->customer->last_name,
+            'last_name' => $this->customer->last_name,
             'phone_number' => $this->customer->phone_number,
             'pickup_latitude' => $this->booking->pickup_latitude,
             'pickup_longitude' => $this->booking->pickup_longitude,

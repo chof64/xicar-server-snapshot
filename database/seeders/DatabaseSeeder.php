@@ -2,10 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\CreditCampaign;
+use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -27,13 +26,13 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        
-
-        // 
+        //
 
         $this->call([
             AdminRoleSeeder::class,
             SettingsSeeder::class,
+            DriverRegistrationSeeder::class,
+            BookingSeeder::class,
         ]);
     }
 }

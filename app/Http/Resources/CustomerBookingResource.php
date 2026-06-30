@@ -15,6 +15,7 @@ class CustomerBookingResource extends JsonResource
     public function toArray(Request $request): array
     {
         $rating = $this->ratings->where('user_id', $this->customer_id)->first();
+
         return [
             'booking_id' => $this->id,
             'driver_name' => $this->driver ? "{$this->driver->first_name} {$this->driver->last_name}" : 'none',

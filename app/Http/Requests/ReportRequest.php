@@ -2,10 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\ReportType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Enums\ReportType;
 
 class ReportRequest extends FormRequest
 {
@@ -26,7 +26,7 @@ class ReportRequest extends FormRequest
     {
         return [
             'report_type' => ['required', Rule::in(ReportType::values())],
-            'description' => ['required', 'string', "max:1024"],
+            'description' => ['required', 'string', 'max:1024'],
         ];
     }
 }

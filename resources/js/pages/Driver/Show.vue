@@ -30,7 +30,8 @@
                         <div class="flex flex-col items-center gap-3 p-6 pt-5">
                             <div class="relative">
                                 <div class="size-24 rounded-full bg-slate-700 border-2 border-brand-green/40 overflow-hidden flex items-center justify-center">
-                                    <i class="pi pi-user text-4xl text-muted-foreground" />
+                                    <Image v-if="profile.profile_picture_url" :src="profile.profile_picture_url" alt="Profile Picture" image-class="size-24 object-cover" preview />
+                                    <i v-else class="pi pi-user text-4xl text-muted-foreground" />
                                 </div>
                                 <div class="absolute -bottom-1 -right-1 size-6 rounded-full bg-brand-green flex items-center justify-center">
                                     <i class="pi pi-check text-white" style="font-size: 0.6rem;" />
@@ -263,128 +264,116 @@
                         <div class="flex flex-row items-center gap-2 px-6 pt-5 pb-3 border-b border-border">
                             <i class="pi pi-images text-brand-red" />
                             <p class="font-semibold text-foreground">Supporting Documents</p>
-                            <span class="ml-auto text-xs text-muted-foreground">6 of 6 uploaded</span>
+                            <span class="ml-auto text-xs text-muted-foreground">{{ uploadedCount }} of 6 uploaded</span>
                         </div>
 
                         <div class="grid grid-cols-3 gap-4 p-5">
 
                             <!-- 1. Profile Picture -->
                             <div class="group relative rounded-xl border-2 border-brand-blue/40 bg-muted/30 overflow-hidden cursor-pointer transition-all duration-200 hover:shadow-md hover:bg-muted/50">
-                                <div class="aspect-video flex flex-col items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800/60">
-                                    <i class="pi pi-user text-3xl text-brand-blue opacity-60 group-hover:opacity-90 transition-opacity" />
-                                    <span class="text-xs text-muted-foreground opacity-60">No preview</span>
+                                <div class="aspect-video flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-800/60 overflow-hidden">
+                                    <Image v-if="profile.profile_picture_url" :src="profile.profile_picture_url" alt="Profile Picture" class="w-full h-full" image-class="w-full h-full object-cover" preview />
+                                    <template v-else>
+                                        <i class="pi pi-user text-3xl text-brand-blue opacity-60 group-hover:opacity-90 transition-opacity" />
+                                        <span class="text-xs text-muted-foreground opacity-60">No preview</span>
+                                    </template>
                                 </div>
                                 <div class="px-3 py-2 border-t border-border/50">
                                     <p class="text-xs font-semibold text-foreground truncate">Profile Picture</p>
                                     <p class="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                                        <i class="pi pi-check-circle text-brand-green" style="font-size: 0.65rem;" />
-                                        Uploaded
+                                        <i :class="['pi', profile.profile_picture_url ? 'pi-check-circle text-brand-green' : 'pi-exclamation-circle text-yellow-500']" style="font-size: 0.65rem;" />
+                                        {{ profile.profile_picture_url ? 'Uploaded' : 'Missing' }}
                                     </p>
-                                </div>
-                                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <div class="bg-black/40 backdrop-blur-sm rounded-md p-1">
-                                        <i class="pi pi-expand text-white" style="font-size: 0.7rem;" />
-                                    </div>
                                 </div>
                             </div>
 
                             <!-- 2. Driver License -->
                             <div class="group relative rounded-xl border-2 border-brand-green/40 bg-muted/30 overflow-hidden cursor-pointer transition-all duration-200 hover:shadow-md hover:bg-muted/50">
-                                <div class="aspect-video flex flex-col items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800/60">
-                                    <i class="pi pi-id-card text-3xl text-brand-green opacity-60 group-hover:opacity-90 transition-opacity" />
-                                    <span class="text-xs text-muted-foreground opacity-60">No preview</span>
+                                <div class="aspect-video flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-800/60 overflow-hidden">
+                                    <Image v-if="profile.driver_license_url" :src="profile.driver_license_url" alt="Driver License" class="w-full h-full" image-class="w-full h-full object-cover" preview />
+                                    <template v-else>
+                                        <i class="pi pi-id-card text-3xl text-brand-green opacity-60 group-hover:opacity-90 transition-opacity" />
+                                        <span class="text-xs text-muted-foreground opacity-60">No preview</span>
+                                    </template>
                                 </div>
                                 <div class="px-3 py-2 border-t border-border/50">
                                     <p class="text-xs font-semibold text-foreground truncate">Driver License</p>
                                     <p class="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                                        <i class="pi pi-check-circle text-brand-green" style="font-size: 0.65rem;" />
-                                        Uploaded
+                                        <i :class="['pi', profile.driver_license_url ? 'pi-check-circle text-brand-green' : 'pi-exclamation-circle text-yellow-500']" style="font-size: 0.65rem;" />
+                                        {{ profile.driver_license_url ? 'Uploaded' : 'Missing' }}
                                     </p>
-                                </div>
-                                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <div class="bg-black/40 backdrop-blur-sm rounded-md p-1">
-                                        <i class="pi pi-expand text-white" style="font-size: 0.7rem;" />
-                                    </div>
                                 </div>
                             </div>
 
                             <!-- 3. License Plate -->
                             <div class="group relative rounded-xl border-2 border-brand-blue/40 bg-muted/30 overflow-hidden cursor-pointer transition-all duration-200 hover:shadow-md hover:bg-muted/50">
-                                <div class="aspect-video flex flex-col items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800/60">
-                                    <i class="pi pi-car text-3xl text-brand-blue opacity-60 group-hover:opacity-90 transition-opacity" />
-                                    <span class="text-xs text-muted-foreground opacity-60">No preview</span>
+                                <div class="aspect-video flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-800/60 overflow-hidden">
+                                    <Image v-if="profile.license_plate_url" :src="profile.license_plate_url" alt="License Plate" class="w-full h-full" image-class="w-full h-full object-cover" preview />
+                                    <template v-else>
+                                        <i class="pi pi-car text-3xl text-brand-blue opacity-60 group-hover:opacity-90 transition-opacity" />
+                                        <span class="text-xs text-muted-foreground opacity-60">No preview</span>
+                                    </template>
                                 </div>
                                 <div class="px-3 py-2 border-t border-border/50">
                                     <p class="text-xs font-semibold text-foreground truncate">License Plate</p>
                                     <p class="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                                        <i class="pi pi-check-circle text-brand-green" style="font-size: 0.65rem;" />
-                                        Uploaded
+                                        <i :class="['pi', profile.license_plate_url ? 'pi-check-circle text-brand-green' : 'pi-exclamation-circle text-yellow-500']" style="font-size: 0.65rem;" />
+                                        {{ profile.license_plate_url ? 'Uploaded' : 'Missing' }}
                                     </p>
-                                </div>
-                                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <div class="bg-black/40 backdrop-blur-sm rounded-md p-1">
-                                        <i class="pi pi-expand text-white" style="font-size: 0.7rem;" />
-                                    </div>
                                 </div>
                             </div>
 
                             <!-- 4. Vehicle Photo -->
                             <div class="group relative rounded-xl border-2 border-brand-green/40 bg-muted/30 overflow-hidden cursor-pointer transition-all duration-200 hover:shadow-md hover:bg-muted/50">
-                                <div class="aspect-video flex flex-col items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800/60">
-                                    <i class="pi pi-camera text-3xl text-brand-green opacity-60 group-hover:opacity-90 transition-opacity" />
-                                    <span class="text-xs text-muted-foreground opacity-60">No preview</span>
+                                <div class="aspect-video flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-800/60 overflow-hidden">
+                                    <Image v-if="profile.vehicle_photo_url" :src="profile.vehicle_photo_url" alt="Vehicle Photo" class="w-full h-full" image-class="w-full h-full object-cover" preview />
+                                    <template v-else>
+                                        <i class="pi pi-camera text-3xl text-brand-green opacity-60 group-hover:opacity-90 transition-opacity" />
+                                        <span class="text-xs text-muted-foreground opacity-60">No preview</span>
+                                    </template>
                                 </div>
                                 <div class="px-3 py-2 border-t border-border/50">
                                     <p class="text-xs font-semibold text-foreground truncate">Vehicle Photo</p>
                                     <p class="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                                        <i class="pi pi-check-circle text-brand-green" style="font-size: 0.65rem;" />
-                                        Uploaded
+                                        <i :class="['pi', profile.vehicle_photo_url ? 'pi-check-circle text-brand-green' : 'pi-exclamation-circle text-yellow-500']" style="font-size: 0.65rem;" />
+                                        {{ profile.vehicle_photo_url ? 'Uploaded' : 'Missing' }}
                                     </p>
-                                </div>
-                                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <div class="bg-black/40 backdrop-blur-sm rounded-md p-1">
-                                        <i class="pi pi-expand text-white" style="font-size: 0.7rem;" />
-                                    </div>
                                 </div>
                             </div>
 
                             <!-- 5. LTFRB Franchise -->
                             <div class="group relative rounded-xl border-2 border-brand-red/40 bg-muted/30 overflow-hidden cursor-pointer transition-all duration-200 hover:shadow-md hover:bg-muted/50">
-                                <div class="aspect-video flex flex-col items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800/60">
-                                    <i class="pi pi-file text-3xl text-brand-red opacity-60 group-hover:opacity-90 transition-opacity" />
-                                    <span class="text-xs text-muted-foreground opacity-60">No preview</span>
+                                <div class="aspect-video flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-800/60 overflow-hidden">
+                                    <Image v-if="profile.ltfrb_franchise_url" :src="profile.ltfrb_franchise_url" alt="LTFRB Franchise" class="w-full h-full" image-class="w-full h-full object-cover" preview />
+                                    <template v-else>
+                                        <i class="pi pi-file text-3xl text-brand-red opacity-60 group-hover:opacity-90 transition-opacity" />
+                                        <span class="text-xs text-muted-foreground opacity-60">No preview</span>
+                                    </template>
                                 </div>
                                 <div class="px-3 py-2 border-t border-border/50">
                                     <p class="text-xs font-semibold text-foreground truncate">LTFRB Franchise</p>
                                     <p class="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                                        <i class="pi pi-check-circle text-brand-green" style="font-size: 0.65rem;" />
-                                        Uploaded
+                                        <i :class="['pi', profile.ltfrb_franchise_url ? 'pi-check-circle text-brand-green' : 'pi-exclamation-circle text-yellow-500']" style="font-size: 0.65rem;" />
+                                        {{ profile.ltfrb_franchise_url ? 'Uploaded' : 'Missing' }}
                                     </p>
-                                </div>
-                                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <div class="bg-black/40 backdrop-blur-sm rounded-md p-1">
-                                        <i class="pi pi-expand text-white" style="font-size: 0.7rem;" />
-                                    </div>
                                 </div>
                             </div>
 
                             <!-- 6. OR/CR -->
                             <div class="group relative rounded-xl border-2 border-brand-red/40 bg-muted/30 overflow-hidden cursor-pointer transition-all duration-200 hover:shadow-md hover:bg-muted/50">
-                                <div class="aspect-video flex flex-col items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800/60">
-                                    <i class="pi pi-file-pdf text-3xl text-brand-red opacity-60 group-hover:opacity-90 transition-opacity" />
-                                    <span class="text-xs text-muted-foreground opacity-60">No preview</span>
+                                <div class="aspect-video flex flex-col items-center justify-center bg-slate-100 dark:bg-slate-800/60 overflow-hidden">
+                                    <Image v-if="profile.orcr_url" :src="profile.orcr_url" alt="OR/CR" class="w-full h-full" image-class="w-full h-full object-cover" preview />
+                                    <template v-else>
+                                        <i class="pi pi-file-pdf text-3xl text-brand-red opacity-60 group-hover:opacity-90 transition-opacity" />
+                                        <span class="text-xs text-muted-foreground opacity-60">No preview</span>
+                                    </template>
                                 </div>
                                 <div class="px-3 py-2 border-t border-border/50">
                                     <p class="text-xs font-semibold text-foreground truncate">OR / CR</p>
                                     <p class="text-xs text-muted-foreground mt-0.5 flex items-center gap-1">
-                                        <i class="pi pi-check-circle text-brand-green" style="font-size: 0.65rem;" />
-                                        Uploaded
+                                        <i :class="['pi', profile.orcr_url ? 'pi-check-circle text-brand-green' : 'pi-exclamation-circle text-yellow-500']" style="font-size: 0.65rem;" />
+                                        {{ profile.orcr_url ? 'Uploaded' : 'Missing' }}
                                     </p>
-                                </div>
-                                <div class="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                    <div class="bg-black/40 backdrop-blur-sm rounded-md p-1">
-                                        <i class="pi pi-expand text-white" style="font-size: 0.7rem;" />
-                                    </div>
                                 </div>
                             </div>
 
@@ -398,7 +387,7 @@
 
 <script setup>
     import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
-    import { Badge, Button } from 'primevue';
+    import { Badge, Button, Image } from 'primevue';
     import { computed } from 'vue';
     import { router } from '@inertiajs/vue3';
     import { useDateFormatter } from '@/composables/useDateFormatter.js';
@@ -417,6 +406,19 @@
     const app = computed(() => props.driverApplication);
     const user = computed(() => props.driverApplication.user);
     const profile = computed(() => props.driverApplication.driver_profile);
+
+    const uploadedCount = computed(() => {
+        if (!profile.value) return 0;
+        const keys = [
+            'profile_picture_url',
+            'driver_license_url',
+            'license_plate_url',
+            'vehicle_photo_url',
+            'ltfrb_franchise_url',
+            'orcr_url'
+        ];
+        return keys.filter(key => !!profile.value[key]).length;
+    });
 
     const formatDate = (dateString) => {
         if (!dateString) return 'N/A';

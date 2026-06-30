@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Http\Requests\UserAccountRequest;
+use App\Models\User;
+use App\Services\CampaignService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Kreait\Firebase\Exception\Auth\EmailExists;
 use Kreait\Firebase\Exception\AuthException;
 use Kreait\Firebase\Exception\FirebaseException;
-use App\Models\User;
-use Illuminate\Support\Arr;
-use App\Services\CampaignService;
 
 class CustomerAccountController extends Controller
 {
@@ -38,12 +38,14 @@ class CustomerAccountController extends Controller
             ], 422);
         } catch (FirebaseException $e) {
             \Log::error("Firebase Error: {$e->getMessage()}");
+
             return response()->json([
                 'type' => 'System_Error',
                 'error' => 'System error occurred',
             ], 500);
         } catch (\Exception $e) {
             \Log::error("System Error: {$e->getMessage()}");
+
             return response()->json([
                 'type' => 'System_Error',
                 'error' => 'System error occurred',
@@ -58,7 +60,7 @@ class CustomerAccountController extends Controller
         ]);
         $userData['user_id'] = $user->uid;
         $userData['role'] = 'customer';
-    
+
         $customer = User::create($userData);
         $rewards = CampaignService::redeemSignupReward($customer);
 

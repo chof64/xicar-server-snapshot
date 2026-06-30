@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
-* @see app/Http/Controllers/CustomerAccountController.php:72
+* @see app/Http/Controllers/CustomerAccountController.php:74
 * @route '/api/customer/verify-login'
 */
 export const verifyLogin = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ verifyLogin.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
-* @see app/Http/Controllers/CustomerAccountController.php:72
+* @see app/Http/Controllers/CustomerAccountController.php:74
 * @route '/api/customer/verify-login'
 */
 verifyLogin.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ verifyLogin.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
-* @see app/Http/Controllers/CustomerAccountController.php:72
+* @see app/Http/Controllers/CustomerAccountController.php:74
 * @route '/api/customer/verify-login'
 */
 verifyLogin.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ verifyLogin.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
-* @see app/Http/Controllers/CustomerAccountController.php:72
+* @see app/Http/Controllers/CustomerAccountController.php:74
 * @route '/api/customer/verify-login'
 */
 verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
-* @see app/Http/Controllers/CustomerAccountController.php:72
+* @see app/Http/Controllers/CustomerAccountController.php:74
 * @route '/api/customer/verify-login'
 */
 const verifyLoginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const verifyLoginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
-* @see app/Http/Controllers/CustomerAccountController.php:72
+* @see app/Http/Controllers/CustomerAccountController.php:74
 * @route '/api/customer/verify-login'
 */
 verifyLoginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ verifyLoginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
-* @see app/Http/Controllers/CustomerAccountController.php:72
+* @see app/Http/Controllers/CustomerAccountController.php:74
 * @route '/api/customer/verify-login'
 */
 verifyLoginForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

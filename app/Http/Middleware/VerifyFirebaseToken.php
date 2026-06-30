@@ -2,15 +2,14 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Services\FirebaseService;
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Cache;
-use App\Services\FirebaseService;
-use Illuminate\Support\Facades\Auth;
 use Kreait\Firebase\Exception\Auth\FailedToVerifyToken;
 use Kreait\Firebase\Exception\AuthException;
-use App\Models\User;
+use Symfony\Component\HttpFoundation\Response;
 
 class VerifyFirebaseToken
 {
@@ -23,7 +22,7 @@ class VerifyFirebaseToken
     {
         $sessionToken = $request->cookie('firebase_token');
 
-        if (!$sessionToken) {
+        if (! $sessionToken) {
             return response()->json([
                 'error' => 'Missing_Cookie',
                 'message' => 'Missing token cookie',
@@ -36,7 +35,7 @@ class VerifyFirebaseToken
             $user = Cache::remember($verified['user_id'], now()->addMinutes(20), function () use ($verified) {
                 $user = User::find($verified['user_id']);
 
-                if (!$user) {
+                if (! $user) {
                     $user = FirebaseService::createdExistingUser($verified['user_id']);
                     // $user = User::create([
                     //     'user_id' => $verified['user_id'],
@@ -59,12 +58,14 @@ class VerifyFirebaseToken
             ], 401);
         } catch (AuthException $e) {
             \Log::error("Auth System Error: {$e}");
+
             return response()->json([
                 'error' => 'Auth_Error',
                 'message' => 'Auth system error',
             ], 500);
         } catch (\Exception $e) {
             \Log::error("Main System Error: {$e}");
+
             return response()->json([
                 'error' => 'System_Error',
                 'message' => 'Main system error',

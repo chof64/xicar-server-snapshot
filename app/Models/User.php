@@ -16,7 +16,9 @@ class User extends Model
     }
 
     protected $primaryKey = 'user_id';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
@@ -57,6 +59,7 @@ class User extends Model
         if ($this->role !== 'admin') {
             return false;
         }
+
         return $this->traitHasPermissionTo($permission, $guardName);
     }
 
@@ -65,6 +68,7 @@ class User extends Model
         if ($this->role !== 'admin') {
             return false;
         }
+
         return $this->traitHasRole($roles, $guard);
     }
 

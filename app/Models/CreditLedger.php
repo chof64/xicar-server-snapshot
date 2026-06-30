@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 class CreditLedger extends Model
 {
     public $timestamps = false;
+
     protected $fillable = [
         'credit_id',
         'ledgerable_id',
