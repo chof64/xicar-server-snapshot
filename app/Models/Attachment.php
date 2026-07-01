@@ -38,6 +38,14 @@ class Attachment extends Model
         $completeFilePath = "{$filepath}/{$filename}.".$file->extension();
         $disk = config('filesystems.default', 'local');
 
+        $existing = $model->attachments()->where('filename', $filename)->first();
+        if ($existing) {
+            if (Storage::disk($disk)->exists('attachments/'.$existing->file_path)) {
+                Storage::disk($disk)->delete('attachments/'.$existing->file_path);
+            }
+            $existing->delete();
+        }
+
         Storage::disk($disk)->putFileAs(
             'attachments',
             $file,

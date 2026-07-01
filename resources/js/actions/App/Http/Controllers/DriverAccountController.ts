@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\DriverAccountController::verifyLogin
-* @see app/Http/Controllers/DriverAccountController.php:182
+* @see app/Http/Controllers/DriverAccountController.php:196
 * @route '/api/driver/verify-login'
 */
 export const verifyLogin = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ verifyLogin.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::verifyLogin
-* @see app/Http/Controllers/DriverAccountController.php:182
+* @see app/Http/Controllers/DriverAccountController.php:196
 * @route '/api/driver/verify-login'
 */
 verifyLogin.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ verifyLogin.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::verifyLogin
-* @see app/Http/Controllers/DriverAccountController.php:182
+* @see app/Http/Controllers/DriverAccountController.php:196
 * @route '/api/driver/verify-login'
 */
 verifyLogin.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ verifyLogin.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::verifyLogin
-* @see app/Http/Controllers/DriverAccountController.php:182
+* @see app/Http/Controllers/DriverAccountController.php:196
 * @route '/api/driver/verify-login'
 */
 verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::verifyLogin
-* @see app/Http/Controllers/DriverAccountController.php:182
+* @see app/Http/Controllers/DriverAccountController.php:196
 * @route '/api/driver/verify-login'
 */
 const verifyLoginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const verifyLoginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::verifyLogin
-* @see app/Http/Controllers/DriverAccountController.php:182
+* @see app/Http/Controllers/DriverAccountController.php:196
 * @route '/api/driver/verify-login'
 */
 verifyLoginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ verifyLoginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::verifyLogin
-* @see app/Http/Controllers/DriverAccountController.php:182
+* @see app/Http/Controllers/DriverAccountController.php:196
 * @route '/api/driver/verify-login'
 */
 verifyLoginForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +82,7 @@ verifyLogin.form = verifyLoginForm
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createProfile
-* @see app/Http/Controllers/DriverAccountController.php:22
+* @see app/Http/Controllers/DriverAccountController.php:23
 * @route '/api/driver/create-profile'
 */
 export const createProfile = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -97,7 +97,7 @@ createProfile.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createProfile
-* @see app/Http/Controllers/DriverAccountController.php:22
+* @see app/Http/Controllers/DriverAccountController.php:23
 * @route '/api/driver/create-profile'
 */
 createProfile.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ createProfile.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createProfile
-* @see app/Http/Controllers/DriverAccountController.php:22
+* @see app/Http/Controllers/DriverAccountController.php:23
 * @route '/api/driver/create-profile'
 */
 createProfile.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -116,7 +116,7 @@ createProfile.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createProfile
-* @see app/Http/Controllers/DriverAccountController.php:22
+* @see app/Http/Controllers/DriverAccountController.php:23
 * @route '/api/driver/create-profile'
 */
 const createProfileForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -126,7 +126,7 @@ const createProfileForm = (options?: RouteQueryOptions): RouteFormDefinition<'po
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createProfile
-* @see app/Http/Controllers/DriverAccountController.php:22
+* @see app/Http/Controllers/DriverAccountController.php:23
 * @route '/api/driver/create-profile'
 */
 createProfileForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -137,8 +137,64 @@ createProfileForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'pos
 createProfile.form = createProfileForm
 
 /**
+* @see \App\Http\Controllers\DriverAccountController::submitAppeal
+* @see app/Http/Controllers/DriverAccountController.php:454
+* @route '/api/driver/appeal'
+*/
+export const submitAppeal = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: submitAppeal.url(options),
+    method: 'post',
+})
+
+submitAppeal.definition = {
+    methods: ["post"],
+    url: '/api/driver/appeal',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\DriverAccountController::submitAppeal
+* @see app/Http/Controllers/DriverAccountController.php:454
+* @route '/api/driver/appeal'
+*/
+submitAppeal.url = (options?: RouteQueryOptions) => {
+    return submitAppeal.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverAccountController::submitAppeal
+* @see app/Http/Controllers/DriverAccountController.php:454
+* @route '/api/driver/appeal'
+*/
+submitAppeal.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: submitAppeal.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\DriverAccountController::submitAppeal
+* @see app/Http/Controllers/DriverAccountController.php:454
+* @route '/api/driver/appeal'
+*/
+const submitAppealForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: submitAppeal.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\DriverAccountController::submitAppeal
+* @see app/Http/Controllers/DriverAccountController.php:454
+* @route '/api/driver/appeal'
+*/
+submitAppealForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: submitAppeal.url(options),
+    method: 'post',
+})
+
+submitAppeal.form = submitAppealForm
+
+/**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
-* @see app/Http/Controllers/DriverAccountController.php:77
+* @see app/Http/Controllers/DriverAccountController.php:91
 * @route '/api/driver/get-profile-card'
 */
 export const getProfileCard = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -153,7 +209,7 @@ getProfileCard.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
-* @see app/Http/Controllers/DriverAccountController.php:77
+* @see app/Http/Controllers/DriverAccountController.php:91
 * @route '/api/driver/get-profile-card'
 */
 getProfileCard.url = (options?: RouteQueryOptions) => {
@@ -162,7 +218,7 @@ getProfileCard.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
-* @see app/Http/Controllers/DriverAccountController.php:77
+* @see app/Http/Controllers/DriverAccountController.php:91
 * @route '/api/driver/get-profile-card'
 */
 getProfileCard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -172,7 +228,7 @@ getProfileCard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
-* @see app/Http/Controllers/DriverAccountController.php:77
+* @see app/Http/Controllers/DriverAccountController.php:91
 * @route '/api/driver/get-profile-card'
 */
 getProfileCard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -182,7 +238,7 @@ getProfileCard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
-* @see app/Http/Controllers/DriverAccountController.php:77
+* @see app/Http/Controllers/DriverAccountController.php:91
 * @route '/api/driver/get-profile-card'
 */
 const getProfileCardForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -192,7 +248,7 @@ const getProfileCardForm = (options?: RouteQueryOptions): RouteFormDefinition<'g
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
-* @see app/Http/Controllers/DriverAccountController.php:77
+* @see app/Http/Controllers/DriverAccountController.php:91
 * @route '/api/driver/get-profile-card'
 */
 getProfileCardForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -202,7 +258,7 @@ getProfileCardForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
-* @see app/Http/Controllers/DriverAccountController.php:77
+* @see app/Http/Controllers/DriverAccountController.php:91
 * @route '/api/driver/get-profile-card'
 */
 getProfileCardForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -219,7 +275,7 @@ getProfileCard.form = getProfileCardForm
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
-* @see app/Http/Controllers/DriverAccountController.php:98
+* @see app/Http/Controllers/DriverAccountController.php:112
 * @route '/api/driver/get-user-info'
 */
 export const getUserInfo = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -234,7 +290,7 @@ getUserInfo.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
-* @see app/Http/Controllers/DriverAccountController.php:98
+* @see app/Http/Controllers/DriverAccountController.php:112
 * @route '/api/driver/get-user-info'
 */
 getUserInfo.url = (options?: RouteQueryOptions) => {
@@ -243,7 +299,7 @@ getUserInfo.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
-* @see app/Http/Controllers/DriverAccountController.php:98
+* @see app/Http/Controllers/DriverAccountController.php:112
 * @route '/api/driver/get-user-info'
 */
 getUserInfo.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -253,7 +309,7 @@ getUserInfo.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
-* @see app/Http/Controllers/DriverAccountController.php:98
+* @see app/Http/Controllers/DriverAccountController.php:112
 * @route '/api/driver/get-user-info'
 */
 getUserInfo.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -263,7 +319,7 @@ getUserInfo.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
-* @see app/Http/Controllers/DriverAccountController.php:98
+* @see app/Http/Controllers/DriverAccountController.php:112
 * @route '/api/driver/get-user-info'
 */
 const getUserInfoForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -273,7 +329,7 @@ const getUserInfoForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
-* @see app/Http/Controllers/DriverAccountController.php:98
+* @see app/Http/Controllers/DriverAccountController.php:112
 * @route '/api/driver/get-user-info'
 */
 getUserInfoForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -283,7 +339,7 @@ getUserInfoForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> 
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getUserInfo
-* @see app/Http/Controllers/DriverAccountController.php:98
+* @see app/Http/Controllers/DriverAccountController.php:112
 * @route '/api/driver/get-user-info'
 */
 getUserInfoForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -300,7 +356,7 @@ getUserInfo.form = getUserInfoForm
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:206
+* @see app/Http/Controllers/DriverAccountController.php:220
 * @route '/api/driver/get-profile-picture'
 */
 export const getProfilePicture = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -315,7 +371,7 @@ getProfilePicture.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:206
+* @see app/Http/Controllers/DriverAccountController.php:220
 * @route '/api/driver/get-profile-picture'
 */
 getProfilePicture.url = (options?: RouteQueryOptions) => {
@@ -324,7 +380,7 @@ getProfilePicture.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:206
+* @see app/Http/Controllers/DriverAccountController.php:220
 * @route '/api/driver/get-profile-picture'
 */
 getProfilePicture.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -334,7 +390,7 @@ getProfilePicture.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:206
+* @see app/Http/Controllers/DriverAccountController.php:220
 * @route '/api/driver/get-profile-picture'
 */
 getProfilePicture.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -344,7 +400,7 @@ getProfilePicture.head = (options?: RouteQueryOptions): RouteDefinition<'head'> 
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:206
+* @see app/Http/Controllers/DriverAccountController.php:220
 * @route '/api/driver/get-profile-picture'
 */
 const getProfilePictureForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -354,7 +410,7 @@ const getProfilePictureForm = (options?: RouteQueryOptions): RouteFormDefinition
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:206
+* @see app/Http/Controllers/DriverAccountController.php:220
 * @route '/api/driver/get-profile-picture'
 */
 getProfilePictureForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -364,7 +420,7 @@ getProfilePictureForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:206
+* @see app/Http/Controllers/DriverAccountController.php:220
 * @route '/api/driver/get-profile-picture'
 */
 getProfilePictureForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -381,7 +437,7 @@ getProfilePicture.form = getProfilePictureForm
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getDriverLicense
-* @see app/Http/Controllers/DriverAccountController.php:261
+* @see app/Http/Controllers/DriverAccountController.php:279
 * @route '/api/driver/get-driver-license'
 */
 export const getDriverLicense = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -396,7 +452,7 @@ getDriverLicense.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getDriverLicense
-* @see app/Http/Controllers/DriverAccountController.php:261
+* @see app/Http/Controllers/DriverAccountController.php:279
 * @route '/api/driver/get-driver-license'
 */
 getDriverLicense.url = (options?: RouteQueryOptions) => {
@@ -405,7 +461,7 @@ getDriverLicense.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getDriverLicense
-* @see app/Http/Controllers/DriverAccountController.php:261
+* @see app/Http/Controllers/DriverAccountController.php:279
 * @route '/api/driver/get-driver-license'
 */
 getDriverLicense.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -415,7 +471,7 @@ getDriverLicense.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getDriverLicense
-* @see app/Http/Controllers/DriverAccountController.php:261
+* @see app/Http/Controllers/DriverAccountController.php:279
 * @route '/api/driver/get-driver-license'
 */
 getDriverLicense.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -425,7 +481,7 @@ getDriverLicense.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getDriverLicense
-* @see app/Http/Controllers/DriverAccountController.php:261
+* @see app/Http/Controllers/DriverAccountController.php:279
 * @route '/api/driver/get-driver-license'
 */
 const getDriverLicenseForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -435,7 +491,7 @@ const getDriverLicenseForm = (options?: RouteQueryOptions): RouteFormDefinition<
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getDriverLicense
-* @see app/Http/Controllers/DriverAccountController.php:261
+* @see app/Http/Controllers/DriverAccountController.php:279
 * @route '/api/driver/get-driver-license'
 */
 getDriverLicenseForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -445,7 +501,7 @@ getDriverLicenseForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'g
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getDriverLicense
-* @see app/Http/Controllers/DriverAccountController.php:261
+* @see app/Http/Controllers/DriverAccountController.php:279
 * @route '/api/driver/get-driver-license'
 */
 getDriverLicenseForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -462,7 +518,7 @@ getDriverLicense.form = getDriverLicenseForm
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLicensePlate
-* @see app/Http/Controllers/DriverAccountController.php:294
+* @see app/Http/Controllers/DriverAccountController.php:314
 * @route '/api/driver/get-license-plate'
 */
 export const getLicensePlate = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -477,7 +533,7 @@ getLicensePlate.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLicensePlate
-* @see app/Http/Controllers/DriverAccountController.php:294
+* @see app/Http/Controllers/DriverAccountController.php:314
 * @route '/api/driver/get-license-plate'
 */
 getLicensePlate.url = (options?: RouteQueryOptions) => {
@@ -486,7 +542,7 @@ getLicensePlate.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLicensePlate
-* @see app/Http/Controllers/DriverAccountController.php:294
+* @see app/Http/Controllers/DriverAccountController.php:314
 * @route '/api/driver/get-license-plate'
 */
 getLicensePlate.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -496,7 +552,7 @@ getLicensePlate.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLicensePlate
-* @see app/Http/Controllers/DriverAccountController.php:294
+* @see app/Http/Controllers/DriverAccountController.php:314
 * @route '/api/driver/get-license-plate'
 */
 getLicensePlate.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -506,7 +562,7 @@ getLicensePlate.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =>
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLicensePlate
-* @see app/Http/Controllers/DriverAccountController.php:294
+* @see app/Http/Controllers/DriverAccountController.php:314
 * @route '/api/driver/get-license-plate'
 */
 const getLicensePlateForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -516,7 +572,7 @@ const getLicensePlateForm = (options?: RouteQueryOptions): RouteFormDefinition<'
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLicensePlate
-* @see app/Http/Controllers/DriverAccountController.php:294
+* @see app/Http/Controllers/DriverAccountController.php:314
 * @route '/api/driver/get-license-plate'
 */
 getLicensePlateForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -526,7 +582,7 @@ getLicensePlateForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'ge
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLicensePlate
-* @see app/Http/Controllers/DriverAccountController.php:294
+* @see app/Http/Controllers/DriverAccountController.php:314
 * @route '/api/driver/get-license-plate'
 */
 getLicensePlateForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -543,7 +599,7 @@ getLicensePlate.form = getLicensePlateForm
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getVehiclePhoto
-* @see app/Http/Controllers/DriverAccountController.php:327
+* @see app/Http/Controllers/DriverAccountController.php:349
 * @route '/api/driver/get-vehicle-photo'
 */
 export const getVehiclePhoto = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -558,7 +614,7 @@ getVehiclePhoto.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getVehiclePhoto
-* @see app/Http/Controllers/DriverAccountController.php:327
+* @see app/Http/Controllers/DriverAccountController.php:349
 * @route '/api/driver/get-vehicle-photo'
 */
 getVehiclePhoto.url = (options?: RouteQueryOptions) => {
@@ -567,7 +623,7 @@ getVehiclePhoto.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getVehiclePhoto
-* @see app/Http/Controllers/DriverAccountController.php:327
+* @see app/Http/Controllers/DriverAccountController.php:349
 * @route '/api/driver/get-vehicle-photo'
 */
 getVehiclePhoto.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -577,7 +633,7 @@ getVehiclePhoto.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getVehiclePhoto
-* @see app/Http/Controllers/DriverAccountController.php:327
+* @see app/Http/Controllers/DriverAccountController.php:349
 * @route '/api/driver/get-vehicle-photo'
 */
 getVehiclePhoto.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -587,7 +643,7 @@ getVehiclePhoto.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =>
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getVehiclePhoto
-* @see app/Http/Controllers/DriverAccountController.php:327
+* @see app/Http/Controllers/DriverAccountController.php:349
 * @route '/api/driver/get-vehicle-photo'
 */
 const getVehiclePhotoForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -597,7 +653,7 @@ const getVehiclePhotoForm = (options?: RouteQueryOptions): RouteFormDefinition<'
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getVehiclePhoto
-* @see app/Http/Controllers/DriverAccountController.php:327
+* @see app/Http/Controllers/DriverAccountController.php:349
 * @route '/api/driver/get-vehicle-photo'
 */
 getVehiclePhotoForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -607,7 +663,7 @@ getVehiclePhotoForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'ge
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getVehiclePhoto
-* @see app/Http/Controllers/DriverAccountController.php:327
+* @see app/Http/Controllers/DriverAccountController.php:349
 * @route '/api/driver/get-vehicle-photo'
 */
 getVehiclePhotoForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -624,7 +680,7 @@ getVehiclePhoto.form = getVehiclePhotoForm
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLtfrbFranchise
-* @see app/Http/Controllers/DriverAccountController.php:360
+* @see app/Http/Controllers/DriverAccountController.php:384
 * @route '/api/driver/get-ltfrb-franchise'
 */
 export const getLtfrbFranchise = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -639,7 +695,7 @@ getLtfrbFranchise.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLtfrbFranchise
-* @see app/Http/Controllers/DriverAccountController.php:360
+* @see app/Http/Controllers/DriverAccountController.php:384
 * @route '/api/driver/get-ltfrb-franchise'
 */
 getLtfrbFranchise.url = (options?: RouteQueryOptions) => {
@@ -648,7 +704,7 @@ getLtfrbFranchise.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLtfrbFranchise
-* @see app/Http/Controllers/DriverAccountController.php:360
+* @see app/Http/Controllers/DriverAccountController.php:384
 * @route '/api/driver/get-ltfrb-franchise'
 */
 getLtfrbFranchise.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -658,7 +714,7 @@ getLtfrbFranchise.get = (options?: RouteQueryOptions): RouteDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLtfrbFranchise
-* @see app/Http/Controllers/DriverAccountController.php:360
+* @see app/Http/Controllers/DriverAccountController.php:384
 * @route '/api/driver/get-ltfrb-franchise'
 */
 getLtfrbFranchise.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -668,7 +724,7 @@ getLtfrbFranchise.head = (options?: RouteQueryOptions): RouteDefinition<'head'> 
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLtfrbFranchise
-* @see app/Http/Controllers/DriverAccountController.php:360
+* @see app/Http/Controllers/DriverAccountController.php:384
 * @route '/api/driver/get-ltfrb-franchise'
 */
 const getLtfrbFranchiseForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -678,7 +734,7 @@ const getLtfrbFranchiseForm = (options?: RouteQueryOptions): RouteFormDefinition
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLtfrbFranchise
-* @see app/Http/Controllers/DriverAccountController.php:360
+* @see app/Http/Controllers/DriverAccountController.php:384
 * @route '/api/driver/get-ltfrb-franchise'
 */
 getLtfrbFranchiseForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -688,7 +744,7 @@ getLtfrbFranchiseForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getLtfrbFranchise
-* @see app/Http/Controllers/DriverAccountController.php:360
+* @see app/Http/Controllers/DriverAccountController.php:384
 * @route '/api/driver/get-ltfrb-franchise'
 */
 getLtfrbFranchiseForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -705,7 +761,7 @@ getLtfrbFranchise.form = getLtfrbFranchiseForm
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getorcr
-* @see app/Http/Controllers/DriverAccountController.php:393
+* @see app/Http/Controllers/DriverAccountController.php:419
 * @route '/api/driver/get-orcr'
 */
 export const getorcr = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -720,7 +776,7 @@ getorcr.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getorcr
-* @see app/Http/Controllers/DriverAccountController.php:393
+* @see app/Http/Controllers/DriverAccountController.php:419
 * @route '/api/driver/get-orcr'
 */
 getorcr.url = (options?: RouteQueryOptions) => {
@@ -729,7 +785,7 @@ getorcr.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getorcr
-* @see app/Http/Controllers/DriverAccountController.php:393
+* @see app/Http/Controllers/DriverAccountController.php:419
 * @route '/api/driver/get-orcr'
 */
 getorcr.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -739,7 +795,7 @@ getorcr.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getorcr
-* @see app/Http/Controllers/DriverAccountController.php:393
+* @see app/Http/Controllers/DriverAccountController.php:419
 * @route '/api/driver/get-orcr'
 */
 getorcr.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -749,7 +805,7 @@ getorcr.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getorcr
-* @see app/Http/Controllers/DriverAccountController.php:393
+* @see app/Http/Controllers/DriverAccountController.php:419
 * @route '/api/driver/get-orcr'
 */
 const getorcrForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -759,7 +815,7 @@ const getorcrForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =>
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getorcr
-* @see app/Http/Controllers/DriverAccountController.php:393
+* @see app/Http/Controllers/DriverAccountController.php:419
 * @route '/api/driver/get-orcr'
 */
 getorcrForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -769,7 +825,7 @@ getorcrForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getorcr
-* @see app/Http/Controllers/DriverAccountController.php:393
+* @see app/Http/Controllers/DriverAccountController.php:419
 * @route '/api/driver/get-orcr'
 */
 getorcrForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -786,7 +842,7 @@ getorcr.form = getorcrForm
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getPublicProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 export const getPublicProfilePicture = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -801,7 +857,7 @@ getPublicProfilePicture.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getPublicProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 getPublicProfilePicture.url = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -828,7 +884,7 @@ getPublicProfilePicture.url = (args: { driverID: string | number } | [driverID: 
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getPublicProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 getPublicProfilePicture.get = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -838,7 +894,7 @@ getPublicProfilePicture.get = (args: { driverID: string | number } | [driverID: 
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getPublicProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 getPublicProfilePicture.head = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -848,7 +904,7 @@ getPublicProfilePicture.head = (args: { driverID: string | number } | [driverID:
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getPublicProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 const getPublicProfilePictureForm = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -858,7 +914,7 @@ const getPublicProfilePictureForm = (args: { driverID: string | number } | [driv
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getPublicProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 getPublicProfilePictureForm.get = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -868,7 +924,7 @@ getPublicProfilePictureForm.get = (args: { driverID: string | number } | [driver
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getPublicProfilePicture
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 getPublicProfilePictureForm.head = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -885,7 +941,7 @@ getPublicProfilePicture.form = getPublicProfilePictureForm
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
-* @see app/Http/Controllers/DriverAccountController.php:129
+* @see app/Http/Controllers/DriverAccountController.php:143
 * @route '/api/create-driver-account'
 */
 export const createDriverAccount = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -900,7 +956,7 @@ createDriverAccount.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
-* @see app/Http/Controllers/DriverAccountController.php:129
+* @see app/Http/Controllers/DriverAccountController.php:143
 * @route '/api/create-driver-account'
 */
 createDriverAccount.url = (options?: RouteQueryOptions) => {
@@ -909,7 +965,7 @@ createDriverAccount.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
-* @see app/Http/Controllers/DriverAccountController.php:129
+* @see app/Http/Controllers/DriverAccountController.php:143
 * @route '/api/create-driver-account'
 */
 createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -919,7 +975,7 @@ createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
-* @see app/Http/Controllers/DriverAccountController.php:129
+* @see app/Http/Controllers/DriverAccountController.php:143
 * @route '/api/create-driver-account'
 */
 const createDriverAccountForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -929,7 +985,7 @@ const createDriverAccountForm = (options?: RouteQueryOptions): RouteFormDefiniti
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::createDriverAccount
-* @see app/Http/Controllers/DriverAccountController.php:129
+* @see app/Http/Controllers/DriverAccountController.php:143
 * @route '/api/create-driver-account'
 */
 createDriverAccountForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -939,6 +995,6 @@ createDriverAccountForm.post = (options?: RouteQueryOptions): RouteFormDefinitio
 
 createDriverAccount.form = createDriverAccountForm
 
-const DriverAccountController = { verifyLogin, createProfile, getProfileCard, getUserInfo, getProfilePicture, getDriverLicense, getLicensePlate, getVehiclePhoto, getLtfrbFranchise, getorcr, getPublicProfilePicture, createDriverAccount }
+const DriverAccountController = { verifyLogin, createProfile, submitAppeal, getProfileCard, getUserInfo, getProfilePicture, getDriverLicense, getLicensePlate, getVehiclePhoto, getLtfrbFranchise, getorcr, getPublicProfilePicture, createDriverAccount }
 
 export default DriverAccountController

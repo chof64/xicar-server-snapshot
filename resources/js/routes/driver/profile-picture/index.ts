@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \App\Http\Controllers\DriverAccountController::signed
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 export const signed = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ signed.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::signed
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 signed.url = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ signed.url = (args: { driverID: string | number } | [driverID: string | number ]
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::signed
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 signed.get = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -53,7 +53,7 @@ signed.get = (args: { driverID: string | number } | [driverID: string | number ]
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::signed
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 signed.head = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -63,7 +63,7 @@ signed.head = (args: { driverID: string | number } | [driverID: string | number 
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::signed
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 const signedForm = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -73,7 +73,7 @@ const signedForm = (args: { driverID: string | number } | [driverID: string | nu
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::signed
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 signedForm.get = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -83,7 +83,7 @@ signedForm.get = (args: { driverID: string | number } | [driverID: string | numb
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::signed
-* @see app/Http/Controllers/DriverAccountController.php:239
+* @see app/Http/Controllers/DriverAccountController.php:255
 * @route '/api/driver/{driverID}/get-public-profile-picture'
 */
 signedForm.head = (args: { driverID: string | number } | [driverID: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

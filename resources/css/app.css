@@ -4,14 +4,12 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-sans:
-        'Outfit', ui-sans-serif, system-ui, sans-serif,
-        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        'Outfit', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -63,8 +61,16 @@
     --color-brand-green: oklch(69.6% 0.17 162.48);
     --color-brand-red: oklch(71.2% 0.194 13.428);
 
-    --background-image-brand-gradient-1: linear-gradient(to right, var(--brand-blue), var(--brand-green));
-    --background-image-brand-gradient-2: linear-gradient(to right, var(--brand-green), var(--brand-red));
+    --background-image-brand-gradient-1: linear-gradient(
+        to right,
+        var(--brand-blue),
+        var(--brand-green)
+    );
+    --background-image-brand-gradient-2: linear-gradient(
+        to right,
+        var(--brand-green),
+        var(--brand-red)
+    );
 }
 
 /*
@@ -89,9 +95,8 @@
     body,
     html {
         --font-sans:
-            'Outfit', ui-sans-serif, system-ui, sans-serif,
-            'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-            'Noto Color Emoji';
+            'Outfit', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+            'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
     }
 }
 
@@ -176,5 +181,3 @@
         @apply bg-background text-foreground;
     }
 }
-
-

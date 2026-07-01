@@ -33,7 +33,7 @@ class DriverRegistrationSeeder extends Seeder
                 'first_name' => fake()->firstName($gender),
                 'middle_name' => fake()->lastName(),
                 'last_name' => fake()->lastName(),
-                'phone_number' => '+639'.fake()->numerify('#########'),
+                'phone_number' => '+639' . fake()->numerify('#########'),
                 'role' => 'driver',
                 'status' => 'active',
             ]);
@@ -42,8 +42,8 @@ class DriverRegistrationSeeder extends Seeder
             $driverProfile = DriverProfile::create([
                 'user_id' => $user->user_id,
                 'driver_license_number' => strtoupper(fake()->bothify('?##-##-######')),
-                'ltfrb_case_number' => 'LTFRB-'.fake()->numerify('######'),
-                'home_address' => fake()->buildingNumber().' '.fake()->streetName(),
+                'ltfrb_case_number' => 'LTFRB-' . fake()->numerify('######'),
+                'home_address' => fake()->buildingNumber() . ' ' . fake()->streetName(),
                 'city' => fake()->city(),
                 'province' => fake()->state(),
                 'zip_code' => fake()->numberBetween(1000, 9999),
@@ -55,7 +55,7 @@ class DriverRegistrationSeeder extends Seeder
             ]);
 
             // 3. Create Driver Application — all pending
-            DriverApplication::create([
+            $driverApplication = DriverApplication::create([
                 'driver_profile_id' => $driverProfile->id,
                 'status' => 'pending',
                 'rejected_reason' => null,
@@ -74,7 +74,7 @@ class DriverRegistrationSeeder extends Seeder
             $disk = config('filesystems.default', 'local');
 
             foreach ($attachments as $filename => $info) {
-                $fullPath = 'attachments/'.$info['path'];
+                $fullPath = 'attachments/' . $info['path'];
                 $imageContent = $this->generateImage($info['name'], $info['color']);
 
                 Storage::disk($disk)->put($fullPath, $imageContent);
@@ -82,6 +82,21 @@ class DriverRegistrationSeeder extends Seeder
                 $driverProfile->attachments()->create([
                     'filename' => $filename,
                     'file_path' => $info['path'],
+                ]);
+            }
+
+            if ($i === 50) {
+                $user->update([
+                    'status' => 'suspended',
+                    'suspended_until' => now()->addDays(5),
+                ]);
+                $driverApplication->update([
+                    'status' => 'approved',
+                ]);
+                \App\Models\Appeal::create([
+                    'user_id' => $user->user_id,
+                    'message' => 'Dear Admin, I apologize for canceling late. My car broke down and I had to repair it. Please unsuspend me.',
+                    'status' => 'pending',
                 ]);
             }
         }
@@ -94,7 +109,7 @@ class DriverRegistrationSeeder extends Seeder
     {
         $fallback = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkWPifgQkAAAHzAPFcf54cAAAAAElFTkSuQmCC');
 
-        if (! extension_loaded('gd')) {
+        if (!extension_loaded('gd')) {
             return $fallback;
         }
 

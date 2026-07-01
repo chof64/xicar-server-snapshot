@@ -1,7 +1,8 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
+import appeal from './appeal'
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::index
-* @see app/Http/Controllers/DriverRegistrationsController.php:13
+* @see app/Http/Controllers/DriverRegistrationsController.php:15
 * @route '/admin/driver/registration'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +17,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::index
-* @see app/Http/Controllers/DriverRegistrationsController.php:13
+* @see app/Http/Controllers/DriverRegistrationsController.php:15
 * @route '/admin/driver/registration'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +26,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::index
-* @see app/Http/Controllers/DriverRegistrationsController.php:13
+* @see app/Http/Controllers/DriverRegistrationsController.php:15
 * @route '/admin/driver/registration'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +36,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::index
-* @see app/Http/Controllers/DriverRegistrationsController.php:13
+* @see app/Http/Controllers/DriverRegistrationsController.php:15
 * @route '/admin/driver/registration'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +46,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::index
-* @see app/Http/Controllers/DriverRegistrationsController.php:13
+* @see app/Http/Controllers/DriverRegistrationsController.php:15
 * @route '/admin/driver/registration'
 */
 const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +56,7 @@ const indexForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::index
-* @see app/Http/Controllers/DriverRegistrationsController.php:13
+* @see app/Http/Controllers/DriverRegistrationsController.php:15
 * @route '/admin/driver/registration'
 */
 indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +66,7 @@ indexForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::index
-* @see app/Http/Controllers/DriverRegistrationsController.php:13
+* @see app/Http/Controllers/DriverRegistrationsController.php:15
 * @route '/admin/driver/registration'
 */
 indexForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -82,7 +83,7 @@ index.form = indexForm
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::show
-* @see app/Http/Controllers/DriverRegistrationsController.php:46
+* @see app/Http/Controllers/DriverRegistrationsController.php:88
 * @route '/admin/driver/registration/{uid}'
 */
 export const show = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +98,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::show
-* @see app/Http/Controllers/DriverRegistrationsController.php:46
+* @see app/Http/Controllers/DriverRegistrationsController.php:88
 * @route '/admin/driver/registration/{uid}'
 */
 show.url = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -124,7 +125,7 @@ show.url = (args: { uid: string | number } | [uid: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::show
-* @see app/Http/Controllers/DriverRegistrationsController.php:46
+* @see app/Http/Controllers/DriverRegistrationsController.php:88
 * @route '/admin/driver/registration/{uid}'
 */
 show.get = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -134,7 +135,7 @@ show.get = (args: { uid: string | number } | [uid: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::show
-* @see app/Http/Controllers/DriverRegistrationsController.php:46
+* @see app/Http/Controllers/DriverRegistrationsController.php:88
 * @route '/admin/driver/registration/{uid}'
 */
 show.head = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -144,7 +145,7 @@ show.head = (args: { uid: string | number } | [uid: string | number ] | string |
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::show
-* @see app/Http/Controllers/DriverRegistrationsController.php:46
+* @see app/Http/Controllers/DriverRegistrationsController.php:88
 * @route '/admin/driver/registration/{uid}'
 */
 const showForm = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -154,7 +155,7 @@ const showForm = (args: { uid: string | number } | [uid: string | number ] | str
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::show
-* @see app/Http/Controllers/DriverRegistrationsController.php:46
+* @see app/Http/Controllers/DriverRegistrationsController.php:88
 * @route '/admin/driver/registration/{uid}'
 */
 showForm.get = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -164,7 +165,7 @@ showForm.get = (args: { uid: string | number } | [uid: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::show
-* @see app/Http/Controllers/DriverRegistrationsController.php:46
+* @see app/Http/Controllers/DriverRegistrationsController.php:88
 * @route '/admin/driver/registration/{uid}'
 */
 showForm.head = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -181,7 +182,7 @@ show.form = showForm
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::updateStatus
-* @see app/Http/Controllers/DriverRegistrationsController.php:138
+* @see app/Http/Controllers/DriverRegistrationsController.php:219
 * @route '/admin/driver/registration/{uid}/status'
 */
 export const updateStatus = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -196,7 +197,7 @@ updateStatus.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::updateStatus
-* @see app/Http/Controllers/DriverRegistrationsController.php:138
+* @see app/Http/Controllers/DriverRegistrationsController.php:219
 * @route '/admin/driver/registration/{uid}/status'
 */
 updateStatus.url = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -223,7 +224,7 @@ updateStatus.url = (args: { uid: string | number } | [uid: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::updateStatus
-* @see app/Http/Controllers/DriverRegistrationsController.php:138
+* @see app/Http/Controllers/DriverRegistrationsController.php:219
 * @route '/admin/driver/registration/{uid}/status'
 */
 updateStatus.patch = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -233,7 +234,7 @@ updateStatus.patch = (args: { uid: string | number } | [uid: string | number ] |
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::updateStatus
-* @see app/Http/Controllers/DriverRegistrationsController.php:138
+* @see app/Http/Controllers/DriverRegistrationsController.php:219
 * @route '/admin/driver/registration/{uid}/status'
 */
 const updateStatusForm = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -248,7 +249,7 @@ const updateStatusForm = (args: { uid: string | number } | [uid: string | number
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::updateStatus
-* @see app/Http/Controllers/DriverRegistrationsController.php:138
+* @see app/Http/Controllers/DriverRegistrationsController.php:219
 * @route '/admin/driver/registration/{uid}/status'
 */
 updateStatusForm.patch = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -265,7 +266,7 @@ updateStatus.form = updateStatusForm
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::attachment
-* @see app/Http/Controllers/DriverRegistrationsController.php:111
+* @see app/Http/Controllers/DriverRegistrationsController.php:203
 * @route '/admin/driver/registration/attachment/{id}'
 */
 export const attachment = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -280,7 +281,7 @@ attachment.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::attachment
-* @see app/Http/Controllers/DriverRegistrationsController.php:111
+* @see app/Http/Controllers/DriverRegistrationsController.php:203
 * @route '/admin/driver/registration/attachment/{id}'
 */
 attachment.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -307,7 +308,7 @@ attachment.url = (args: { id: string | number } | [id: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::attachment
-* @see app/Http/Controllers/DriverRegistrationsController.php:111
+* @see app/Http/Controllers/DriverRegistrationsController.php:203
 * @route '/admin/driver/registration/attachment/{id}'
 */
 attachment.get = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -317,7 +318,7 @@ attachment.get = (args: { id: string | number } | [id: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::attachment
-* @see app/Http/Controllers/DriverRegistrationsController.php:111
+* @see app/Http/Controllers/DriverRegistrationsController.php:203
 * @route '/admin/driver/registration/attachment/{id}'
 */
 attachment.head = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -327,7 +328,7 @@ attachment.head = (args: { id: string | number } | [id: string | number ] | stri
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::attachment
-* @see app/Http/Controllers/DriverRegistrationsController.php:111
+* @see app/Http/Controllers/DriverRegistrationsController.php:203
 * @route '/admin/driver/registration/attachment/{id}'
 */
 const attachmentForm = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -337,7 +338,7 @@ const attachmentForm = (args: { id: string | number } | [id: string | number ] |
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::attachment
-* @see app/Http/Controllers/DriverRegistrationsController.php:111
+* @see app/Http/Controllers/DriverRegistrationsController.php:203
 * @route '/admin/driver/registration/attachment/{id}'
 */
 attachmentForm.get = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -347,7 +348,7 @@ attachmentForm.get = (args: { id: string | number } | [id: string | number ] | s
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::attachment
-* @see app/Http/Controllers/DriverRegistrationsController.php:111
+* @see app/Http/Controllers/DriverRegistrationsController.php:203
 * @route '/admin/driver/registration/attachment/{id}'
 */
 attachmentForm.head = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -362,11 +363,247 @@ attachmentForm.head = (args: { id: string | number } | [id: string | number ] | 
 
 attachment.form = attachmentForm
 
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::updateDetails
+* @see app/Http/Controllers/DriverRegistrationsController.php:236
+* @route '/admin/driver/registration/{uid}/update-details'
+*/
+export const updateDetails = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+    url: updateDetails.url(args, options),
+    method: 'patch',
+})
+
+updateDetails.definition = {
+    methods: ["patch"],
+    url: '/admin/driver/registration/{uid}/update-details',
+} satisfies RouteDefinition<["patch"]>
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::updateDetails
+* @see app/Http/Controllers/DriverRegistrationsController.php:236
+* @route '/admin/driver/registration/{uid}/update-details'
+*/
+updateDetails.url = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { uid: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            uid: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        uid: args.uid,
+    }
+
+    return updateDetails.definition.url
+            .replace('{uid}', parsedArgs.uid.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::updateDetails
+* @see app/Http/Controllers/DriverRegistrationsController.php:236
+* @route '/admin/driver/registration/{uid}/update-details'
+*/
+updateDetails.patch = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
+    url: updateDetails.url(args, options),
+    method: 'patch',
+})
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::updateDetails
+* @see app/Http/Controllers/DriverRegistrationsController.php:236
+* @route '/admin/driver/registration/{uid}/update-details'
+*/
+const updateDetailsForm = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: updateDetails.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'PATCH',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::updateDetails
+* @see app/Http/Controllers/DriverRegistrationsController.php:236
+* @route '/admin/driver/registration/{uid}/update-details'
+*/
+updateDetailsForm.patch = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: updateDetails.url(args, {
+        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+            _method: 'PATCH',
+            ...(options?.query ?? options?.mergeQuery ?? {}),
+        }
+    }),
+    method: 'post',
+})
+
+updateDetails.form = updateDetailsForm
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::suspend
+* @see app/Http/Controllers/DriverRegistrationsController.php:283
+* @route '/admin/driver/registration/{uid}/suspend'
+*/
+export const suspend = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: suspend.url(args, options),
+    method: 'post',
+})
+
+suspend.definition = {
+    methods: ["post"],
+    url: '/admin/driver/registration/{uid}/suspend',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::suspend
+* @see app/Http/Controllers/DriverRegistrationsController.php:283
+* @route '/admin/driver/registration/{uid}/suspend'
+*/
+suspend.url = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { uid: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            uid: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        uid: args.uid,
+    }
+
+    return suspend.definition.url
+            .replace('{uid}', parsedArgs.uid.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::suspend
+* @see app/Http/Controllers/DriverRegistrationsController.php:283
+* @route '/admin/driver/registration/{uid}/suspend'
+*/
+suspend.post = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: suspend.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::suspend
+* @see app/Http/Controllers/DriverRegistrationsController.php:283
+* @route '/admin/driver/registration/{uid}/suspend'
+*/
+const suspendForm = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: suspend.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::suspend
+* @see app/Http/Controllers/DriverRegistrationsController.php:283
+* @route '/admin/driver/registration/{uid}/suspend'
+*/
+suspendForm.post = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: suspend.url(args, options),
+    method: 'post',
+})
+
+suspend.form = suspendForm
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::unsuspend
+* @see app/Http/Controllers/DriverRegistrationsController.php:310
+* @route '/admin/driver/registration/{uid}/unsuspend'
+*/
+export const unsuspend = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: unsuspend.url(args, options),
+    method: 'post',
+})
+
+unsuspend.definition = {
+    methods: ["post"],
+    url: '/admin/driver/registration/{uid}/unsuspend',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::unsuspend
+* @see app/Http/Controllers/DriverRegistrationsController.php:310
+* @route '/admin/driver/registration/{uid}/unsuspend'
+*/
+unsuspend.url = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { uid: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            uid: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        uid: args.uid,
+    }
+
+    return unsuspend.definition.url
+            .replace('{uid}', parsedArgs.uid.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::unsuspend
+* @see app/Http/Controllers/DriverRegistrationsController.php:310
+* @route '/admin/driver/registration/{uid}/unsuspend'
+*/
+unsuspend.post = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: unsuspend.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::unsuspend
+* @see app/Http/Controllers/DriverRegistrationsController.php:310
+* @route '/admin/driver/registration/{uid}/unsuspend'
+*/
+const unsuspendForm = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: unsuspend.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\DriverRegistrationsController::unsuspend
+* @see app/Http/Controllers/DriverRegistrationsController.php:310
+* @route '/admin/driver/registration/{uid}/unsuspend'
+*/
+unsuspendForm.post = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: unsuspend.url(args, options),
+    method: 'post',
+})
+
+unsuspend.form = unsuspendForm
+
 const registration = {
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     updateStatus: Object.assign(updateStatus, updateStatus),
     attachment: Object.assign(attachment, attachment),
+    updateDetails: Object.assign(updateDetails, updateDetails),
+    suspend: Object.assign(suspend, suspend),
+    unsuspend: Object.assign(unsuspend, unsuspend),
+    appeal: Object.assign(appeal, appeal),
 }
 
 export default registration

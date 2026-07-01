@@ -3,11 +3,11 @@ import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import type { DefineComponent } from 'vue';
 import { createApp, h } from 'vue';
 import '../css/app.css';
-import ToastService from "primevue/toastservice";
+import ToastService from 'primevue/toastservice';
 import ConfirmationService from 'primevue/confirmationservice';
 import PrimeVue from 'primevue/config';
 import Aura from '@primeuix/themes/aura';
-import { ZiggyVue } from "../../vendor/tightenco/ziggy";
+import { ZiggyVue } from '../../vendor/tightenco/ziggy';
 import 'primeicons/primeicons.css';
 import './echo.js';
 
@@ -38,8 +38,8 @@ createInertiaApp({
                     preset: Aura,
                     options: {
                         darkModeSelector: '.dark',
-                    }
-                }
+                    },
+                },
             })
             .use(ZiggyVue)
             .use(ToastService)

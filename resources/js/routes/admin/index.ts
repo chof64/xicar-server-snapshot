@@ -1,5 +1,6 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
 import driver from './driver'
+import reports from './reports'
 /**
 * @see \App\Http\Controllers\LoginController::dashboard
 * @see app/Http/Controllers/LoginController.php:19
@@ -84,6 +85,7 @@ dashboard.form = dashboardForm
 const admin = {
     dashboard: Object.assign(dashboard, dashboard),
     driver: Object.assign(driver, driver),
+    reports: Object.assign(reports, reports),
 }
 
 export default admin

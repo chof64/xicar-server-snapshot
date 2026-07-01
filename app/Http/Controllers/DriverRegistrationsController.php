@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Models\DriverApplication;
-use Inertia\Inertia;
 use App\Http\Resources\DriverApplicationResource;
+use App\Models\Attachment;
+use App\Models\DriverApplication;
+use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
 class DriverRegistrationsController extends Controller
 {
@@ -33,13 +35,53 @@ class DriverRegistrationsController extends Controller
 
         $status = $request->input('status', 'pending');
 
-        if ($status !== 'all')
-            $model->where('status', $status);
+        if ($status === 'suspended') {
+            $model->whereHas('driverProfile.user', function ($query) {
+                $query->where('status', 'suspended');
+            });
+        } else {
+            if ($status !== 'all') {
+                $model->where('status', $status);
+            }
+            $model->whereHas('driverProfile.user', function ($query) {
+                $query->where('status', '!=', 'suspended');
+            });
+        }
 
         $model = $model->paginate($perPage);
 
+        // Load reports for the reports tab!
+        $reports = \App\Models\Report::with(['reporter'])
+            ->where('reportable_type', \App\Models\Booking::class)
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage, ['*'], 'reports_page');
+
+        // Let's format the reports nicely
+        $reportsCollection = [
+            'data' => $reports->map(function ($report) {
+                $reporter = $report->reporter;
+                $booking = $report->reportable;
+                $driver = $booking ? $booking->driver : null;
+
+                return [
+                    'id' => $report->id,
+                    'reporter_name' => $reporter ? "{$reporter->first_name} {$reporter->last_name}" : 'Anonymous Customer',
+                    'driver_name' => $driver ? "{$driver->first_name} {$driver->last_name}" : 'N/A',
+                    'driver_uid' => $driver ? $driver->user_id : null,
+                    'report_type' => $report->report_type,
+                    'description' => $report->description,
+                    'status' => $report->status,
+                    'created_at' => $report->created_at,
+                ];
+            }),
+            'meta' => [
+                'total' => $reports->total(),
+            ]
+        ];
+
         return Inertia::render('Driver/Index', [
             'driverApplication' => DriverApplicationResource::collection($model),
+            'reports' => $reportsCollection,
         ]);
     }
 
@@ -59,11 +101,61 @@ class DriverRegistrationsController extends Controller
 
         $profile = $application->driverProfile;
         $user = $profile->user;
+        $appeal = \App\Models\Appeal::where('user_id', $uid)->where('status', 'pending')->first();
+
+        $suspensions = $user->suspensionHistories()->orderBy('created_at', 'desc')->get()->map(function ($history) {
+            return [
+                'id' => $history->id,
+                'reason' => $history->reason,
+                'duration_days' => $history->duration_days,
+                'suspended_until' => $history->suspended_until,
+                'created_at' => $history->created_at,
+            ];
+        });
+
+        $reports = \App\Models\Report::where('reportable_type', \App\Models\Booking::class)
+            ->whereHasMorph('reportable', [\App\Models\Booking::class], function ($query) use ($uid) {
+                $query->where('driver_id', $uid);
+            })
+            ->get()
+            ->map(function ($report) {
+                $reporter = User::find($report->reporter_id);
+                return [
+                    'id' => $report->id,
+                    'reporter_name' => $reporter ? "{$reporter->first_name} {$reporter->last_name}" : 'Anonymous Customer',
+                    'report_type' => $report->report_type,
+                    'description' => $report->description,
+                    'status' => $report->status,
+                    'created_at' => $report->created_at,
+                ];
+            });
+
+        $ratings = \App\Models\Rating::whereHasMorph('rateable', [\App\Models\Booking::class], function ($query) use ($uid) {
+            $query->where('driver_id', $uid);
+        })->get()->map(function ($rating) {
+            $customer = User::find($rating->user_id);
+            return [
+                'id' => $rating->id,
+                'customer_name' => $customer ? "{$customer->first_name} {$customer->last_name}" : 'Anonymous Customer',
+                'rating' => $rating->rating,
+                'review' => $rating->review,
+                'created_at' => $rating->created_at,
+            ];
+        });
 
         return Inertia::render('Driver/Show', [
             'driverApplication' => [
                 'uid' => $user->user_id,
                 'id' => $user->user_id, // keep id mapping to user_id for compatibility
+                'appeal' => $appeal ? [
+                    'id' => $appeal->id,
+                    'message' => $appeal->message,
+                    'status' => $appeal->status,
+                    'submitted_at' => $appeal->created_at,
+                ] : null,
+                'suspension_history' => $suspensions,
+                'reports' => $reports,
+                'ratings' => $ratings,
                 'application_status' => $application->status, // driver application status
                 'active_status' => null, // null active status (online status) for now
                 'status' => $application->status,
@@ -110,20 +202,7 @@ class DriverRegistrationsController extends Controller
      */
     public function viewAttachment(Request $request, $id)
     {
-        $attachment = \App\Models\Attachment::findOrFail($id);
-
-        // Hardcode a fallback/test icon for visualization to confirm fetching
-        $fallbackPath = null;
-        $buildFiles = glob(public_path('build/assets/app_icon-*.png'));
-        if (!empty($buildFiles)) {
-            $fallbackPath = $buildFiles[0];
-        } else {
-            $fallbackPath = public_path('apple-touch-icon.png');
-        }
-
-        if ($fallbackPath && file_exists($fallbackPath)) {
-            return response()->file($fallbackPath);
-        }
+        $attachment = Attachment::findOrFail($id);
 
         $disk = config('filesystems.default', 'local');
         $fullPath = 'attachments/' . $attachment->file_path;
@@ -132,7 +211,9 @@ class DriverRegistrationsController extends Controller
             abort(404, 'Attachment file not found.');
         }
 
-        return Storage::disk($disk)->response($fullPath);
+        return Storage::disk($disk)->response($fullPath, null, [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
     }
 
     public function updateStatus(Request $request, $uid)
@@ -148,6 +229,115 @@ class DriverRegistrationsController extends Controller
         $application->update([
             'status' => $request->status,
         ]);
+
+        return redirect()->back();
+    }
+
+    public function updateDetails(Request $request, $uid)
+    {
+        $request->validate([
+            'first_name' => 'required|string|max:255',
+            'middle_name' => 'nullable|string|max:255',
+            'last_name' => 'required|string|max:255',
+            'phone_number' => 'required|string|max:20',
+            'driver_license_number' => 'required|string|max:20',
+            'ltfrb_case_number' => 'required|string|max:50',
+            'home_address' => 'required|string|max:100',
+            'city' => 'required|string|max:20',
+            'province' => 'required|string|max:20',
+            'zip_code' => 'required|numeric',
+            'vehicle_type' => 'required|string|max:30',
+            'license_plate_number' => 'required|string|max:20',
+            'vehicle_color' => 'required|string|max:20',
+            'body_number' => 'nullable|numeric',
+            'vehicle_registration_date' => 'required|date',
+        ]);
+
+        $user = User::findOrFail($uid);
+        $user->update([
+            'first_name' => $request->first_name,
+            'middle_name' => $request->middle_name,
+            'last_name' => $request->last_name,
+            'phone_number' => $request->phone_number,
+        ]);
+
+        if ($user->driverProfile) {
+            $user->driverProfile->update([
+                'driver_license_number' => $request->driver_license_number,
+                'ltfrb_case_number' => $request->ltfrb_case_number,
+                'home_address' => $request->home_address,
+                'city' => $request->city,
+                'province' => $request->province,
+                'zip_code' => $request->zip_code,
+                'vehicle_type' => $request->vehicle_type,
+                'license_plate_number' => $request->license_plate_number,
+                'vehicle_color' => $request->vehicle_color,
+                'body_number' => $request->body_number,
+                'vehicle_registration_date' => $request->vehicle_registration_date,
+            ]);
+        }
+
+        return redirect()->back();
+    }
+
+    public function suspend(Request $request, $uid)
+    {
+        $request->validate([
+            'days' => 'required|integer|min:1',
+            'reason' => 'required|string|max:1000',
+        ]);
+
+        $user = User::findOrFail($uid);
+        $until = now()->addDays($request->days);
+
+        $user->update([
+            'status' => 'suspended',
+            'suspended_until' => $until,
+            'suspension_reason' => $request->reason,
+        ]);
+
+        // Save to histories
+        \App\Models\SuspensionHistory::create([
+            'user_id' => $user->user_id,
+            'reason' => $request->reason,
+            'duration_days' => $request->days,
+            'suspended_until' => $until,
+        ]);
+
+        return redirect()->back();
+    }
+
+    public function unsuspend($uid)
+    {
+        $user = User::findOrFail($uid);
+        $user->update([
+            'status' => 'active',
+            'suspended_until' => null,
+            'suspension_reason' => null,
+        ]);
+
+        return redirect()->back();
+    }
+
+    public function resolveAppeal(Request $request, $uid)
+    {
+        $request->validate([
+            'action' => 'required|in:approve,reject',
+        ]);
+
+        $user = User::findOrFail($uid);
+        $appeal = \App\Models\Appeal::where('user_id', $uid)->where('status', 'pending')->firstOrFail();
+
+        if ($request->action === 'approve') {
+            $user->update([
+                'status' => 'active',
+                'suspended_until' => null,
+                'suspension_reason' => null,
+            ]);
+            $appeal->update(['status' => 'approved']);
+        } else {
+            $appeal->update(['status' => 'rejected']);
+        }
 
         return redirect()->back();
     }

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use Kreait\Firebase\Exception\Auth\EmailExists;
 use Kreait\Firebase\Exception\AuthException;
 use Kreait\Firebase\Exception\FirebaseException;
+use App\Models\Appeal;
 
 class DriverAccountController extends Controller
 {
@@ -27,8 +28,21 @@ class DriverAccountController extends Controller
         $validated['user_id'] = $driverID;
 
         DB::transaction(function () use ($validated, $driverID) {
-            $driverProfile = DriverProfile::create($validated);
-            $driverProfile->driverApplication()->create();
+            $driverProfile = DriverProfile::where('user_id', $driverID)->first();
+            $isUpdate = $driverProfile !== null;
+
+            if ($isUpdate) {
+                $driverProfile->update($validated);
+            } else {
+                $driverProfile = DriverProfile::create($validated);
+            }
+
+            $driverApplication = $driverProfile->driverApplication;
+            if (! $driverApplication) {
+                $driverApplication = $driverProfile->driverApplication()->create();
+            } elseif ($isUpdate && $driverApplication->status === 'approved') {
+                $driverApplication->update(['status' => 're-approval']);
+            }
 
             Attachment::saveAttachment(
                 $driverProfile,
@@ -233,7 +247,9 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        return Storage::disk($disk)->response($fullPath);
+        return Storage::disk($disk)->response($fullPath, null, [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
     }
 
     public function getPublicProfilePicture(Request $request, string $driverID)
@@ -255,7 +271,9 @@ class DriverAccountController extends Controller
             return response()->json(['code' => 'No_Profile_Picture'], 404);
         }
 
-        return Storage::disk($disk)->response($fullPath);
+        return Storage::disk($disk)->response($fullPath, null, [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
     }
 
     public function getDriverLicense(Request $request)
@@ -288,7 +306,9 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        return Storage::disk($disk)->response($fullPath);
+        return Storage::disk($disk)->response($fullPath, null, [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
     }
 
     public function getLicensePlate(Request $request)
@@ -321,7 +341,9 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        return Storage::disk($disk)->response($fullPath);
+        return Storage::disk($disk)->response($fullPath, null, [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
     }
 
     public function getVehiclePhoto(Request $request)
@@ -354,7 +376,9 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        return Storage::disk($disk)->response($fullPath);
+        return Storage::disk($disk)->response($fullPath, null, [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
     }
 
     public function getLtfrbFranchise(Request $request)
@@ -387,7 +411,9 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        return Storage::disk($disk)->response($fullPath);
+        return Storage::disk($disk)->response($fullPath, null, [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
     }
 
     public function getOrcr(Request $request)
@@ -420,6 +446,36 @@ class DriverAccountController extends Controller
             ], 404);
         }
 
-        return Storage::disk($disk)->response($fullPath);
+        return Storage::disk($disk)->response($fullPath, null, [
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
+    }
+
+    public function submitAppeal(Request $request)
+    {
+        $request->validate([
+            'message' => 'required|string|max:1000',
+        ]);
+
+        $user = $request->user();
+        $dbUser = User::findOrFail($user['user_id']);
+
+        if ($dbUser->status !== 'suspended') {
+            return response()->json([
+                'type' => 'Not_Suspended',
+                'message' => 'Only suspended accounts can submit appeals',
+            ], 400);
+        }
+
+        // Keep track of pending appeals
+        $appeal = Appeal::updateOrCreate(
+            ['user_id' => $dbUser->user_id, 'status' => 'pending'],
+            ['message' => $request->message]
+        );
+
+        return response()->json([
+            'code' => 'Appeal_Submitted',
+            'message' => 'Your appeal has been submitted successfully and is under review.',
+        ], 200);
     }
 }

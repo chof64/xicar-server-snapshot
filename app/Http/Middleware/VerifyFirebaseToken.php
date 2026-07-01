@@ -22,7 +22,7 @@ class VerifyFirebaseToken
     {
         $sessionToken = $request->cookie('firebase_token');
 
-        if (! $sessionToken) {
+        if (!$sessionToken) {
             return response()->json([
                 'error' => 'Missing_Cookie',
                 'message' => 'Missing token cookie',
@@ -35,7 +35,7 @@ class VerifyFirebaseToken
             $user = Cache::remember($verified['user_id'], now()->addMinutes(20), function () use ($verified) {
                 $user = User::find($verified['user_id']);
 
-                if (! $user) {
+                if (!$user) {
                     $user = FirebaseService::createdExistingUser($verified['user_id']);
                     // $user = User::create([
                     //     'user_id' => $verified['user_id'],
@@ -49,7 +49,30 @@ class VerifyFirebaseToken
                 ];
             });
 
-            $request->setUserResolver(fn () => $user);
+            $request->setUserResolver(fn() => $user);
+
+            // Suspension enforcement check
+            $dbUser = User::find($verified['user_id']);
+            if ($dbUser && $dbUser->status === 'suspended') {
+                $isAppealRequest = $request->is('api/driver/appeal');
+
+                if ($isAppealRequest) {
+                    // Allow appeal request to proceed
+                } elseif ($dbUser->suspended_until && now()->greaterThan(\Carbon\Carbon::parse($dbUser->suspended_until))) {
+                    // Auto-unsuspend since time has expired
+                    $dbUser->update([
+                        'status' => 'active',
+                        'suspended_until' => null,
+                    ]);
+                } else {
+                    return response()->json([
+                        'error' => 'Account_Suspended',
+                        'message' => 'Your account has been suspended.',
+                        'suspension_reason' => $dbUser->suspension_reason,
+                        'suspended_until' => $dbUser->suspended_until ? \Carbon\Carbon::parse($dbUser->suspended_until)->toIso8601String() : null,
+                    ], 403);
+                }
+            }
 
         } catch (FailedToVerifyToken $e) {
             return response()->json([

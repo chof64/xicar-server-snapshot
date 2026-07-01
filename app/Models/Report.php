@@ -21,4 +21,9 @@ class Report extends Model
     {
         return $this->morphTo();
     }
+
+    public function reporter()
+    {
+        return $this->belongsTo(User::class, 'reporter_id', 'user_id');
+    }
 }

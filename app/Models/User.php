@@ -28,6 +28,9 @@ class User extends Model
         'last_name',
         'phone_number',
         'role',
+        'status',
+        'suspended_until',
+        'suspension_reason',
     ];
 
     protected $attributes = [
@@ -47,6 +50,16 @@ class User extends Model
     public function driverProfile()
     {
         return $this->hasOne(DriverProfile::class, 'user_id');
+    }
+
+    public function appeals()
+    {
+        return $this->hasMany(Appeal::class, 'user_id', 'user_id');
+    }
+
+    public function suspensionHistories()
+    {
+        return $this->hasMany(SuspensionHistory::class, 'user_id', 'user_id');
     }
 
     public function credit()

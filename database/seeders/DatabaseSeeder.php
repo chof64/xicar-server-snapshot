@@ -33,6 +33,9 @@ class DatabaseSeeder extends Seeder
             SettingsSeeder::class,
             DriverRegistrationSeeder::class,
             BookingSeeder::class,
+            AppealSeeder::class,
+            RatingSeeder::class,
+            ReportSeeder::class,
         ]);
     }
 }

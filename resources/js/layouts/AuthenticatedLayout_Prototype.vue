@@ -1,11 +1,16 @@
 ﻿<template>
-    <div class="app-shell h-screen w-screen flex flex-row overflow-hidden font-sans">
-
+    <div
+        class="app-shell flex h-screen w-screen flex-row overflow-hidden font-sans"
+    >
         <!-- ════════════════════════════════════
              SIDEBAR
         ════════════════════════════════════ -->
-        <aside :class="['sidebar', collapsed ? 'sidebar--collapsed' : 'sidebar--expanded']">
-
+        <aside
+            :class="[
+                'sidebar',
+                collapsed ? 'sidebar--collapsed' : 'sidebar--expanded',
+            ]"
+        >
             <!-- Decorative arc rings (mirrors login right panel) -->
             <div class="sidebar-arc sidebar-arc--teal" />
             <div class="sidebar-arc sidebar-arc--rose" />
@@ -17,7 +22,9 @@
                 </div>
                 <Transition name="label-fade">
                     <span v-if="!collapsed" class="sidebar-logo__text">
-                        <span class="c-blue">XI</span><span class="c-teal">CAR</span><span class="c-rose"> ADMIN</span>
+                        <span class="c-blue">XI</span
+                        ><span class="c-teal">CAR</span
+                        ><span class="c-rose"> ADMIN</span>
                     </span>
                 </Transition>
             </div>
@@ -25,36 +32,64 @@
             <!-- ── Nav Items ── -->
             <nav class="sidebar-nav">
                 <template v-for="item in navItems" :key="item.label">
-
                     <!-- Section header -->
                     <Transition name="label-fade">
-                        <p v-if="!collapsed && item.section" class="nav-section">{{ item.section }}</p>
+                        <p
+                            v-if="!collapsed && item.section"
+                            class="nav-section"
+                        >
+                            {{ item.section }}
+                        </p>
                     </Transition>
 
                     <button
-                        :class="['nav-item', { 'nav-item--active': activeRoute === item.route }]"
+                        :class="[
+                            'nav-item',
+                            { 'nav-item--active': activeRoute === item.route },
+                        ]"
                         @click="activeRoute = item.route"
                         :title="collapsed ? item.label : ''"
                     >
                         <span :class="['nav-item__icon', item.icon]" />
                         <Transition name="label-fade">
-                            <span v-if="!collapsed" class="nav-item__label">{{ item.label }}</span>
+                            <span v-if="!collapsed" class="nav-item__label">{{
+                                item.label
+                            }}</span>
                         </Transition>
                         <Transition name="label-fade">
-                            <span v-if="!collapsed && item.badge" class="nav-item__badge">{{ item.badge }}</span>
+                            <span
+                                v-if="!collapsed && item.badge"
+                                class="nav-item__badge"
+                                >{{ item.badge }}</span
+                            >
                         </Transition>
                     </button>
-
                 </template>
             </nav>
 
             <!-- ── Collapse toggle ── -->
-            <button class="sidebar-collapse-btn" @click="collapsed = !collapsed" :title="collapsed ? 'Expand' : 'Collapse'">
-                <span :class="['pi', collapsed ? 'pi-angle-double-right' : 'pi-angle-double-left']" />
+            <button
+                class="sidebar-collapse-btn"
+                @click="collapsed = !collapsed"
+                :title="collapsed ? 'Expand' : 'Collapse'"
+            >
+                <span
+                    :class="[
+                        'pi',
+                        collapsed
+                            ? 'pi-angle-double-right'
+                            : 'pi-angle-double-left',
+                    ]"
+                />
             </button>
 
             <!-- ── User profile ── -->
-            <div :class="['sidebar-profile', { 'sidebar-profile--collapsed': collapsed }]">
+            <div
+                :class="[
+                    'sidebar-profile',
+                    { 'sidebar-profile--collapsed': collapsed },
+                ]"
+            >
                 <div class="sidebar-profile__avatar">
                     <span class="pi pi-user" />
                 </div>
@@ -65,22 +100,23 @@
                     </div>
                 </Transition>
                 <Transition name="label-fade">
-                    <button v-if="!collapsed" class="sidebar-profile__logout" title="Logout">
+                    <button
+                        v-if="!collapsed"
+                        class="sidebar-profile__logout"
+                        title="Logout"
+                    >
                         <span class="pi pi-sign-out" />
                     </button>
                 </Transition>
             </div>
-
         </aside>
 
         <!-- ════════════════════════════════════
              MAIN AREA (header + content)
         ════════════════════════════════════ -->
-        <div class="main-area flex flex-col flex-1 overflow-hidden">
-
+        <div class="main-area flex flex-1 flex-col overflow-hidden">
             <!-- ── Top Header ── -->
             <header class="topbar">
-
                 <!-- Page title -->
                 <div class="topbar__title">
                     <h1 class="topbar__heading">{{ currentPageTitle }}</h1>
@@ -92,7 +128,6 @@
                 </div>
 
                 <div class="topbar__actions">
-
                     <!-- Search -->
                     <div class="topbar-search">
                         <span class="pi pi-search topbar-search__icon" />
@@ -116,7 +151,6 @@
                     <button class="topbar-avatar" title="Account">
                         <span class="pi pi-user" />
                     </button>
-
                 </div>
             </header>
 
@@ -124,33 +158,64 @@
             <main class="page-content">
                 <slot />
             </main>
-
         </div>
     </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue';
 import { Image } from 'primevue';
+import { ref, computed } from 'vue';
 import appIcon from '@/images/icons/app_icon.png';
 
 const collapsed = ref(false);
 const activeRoute = ref('dashboard');
 
 const navItems = [
-    { section: 'Overview', label: 'Dashboard',  icon: 'pi pi-home',          route: 'dashboard' },
-    { section: null,       label: 'Analytics',   icon: 'pi pi-chart-bar',     route: 'analytics' },
+    {
+        section: 'Overview',
+        label: 'Dashboard',
+        icon: 'pi pi-home',
+        route: 'dashboard',
+    },
+    {
+        section: null,
+        label: 'Analytics',
+        icon: 'pi pi-chart-bar',
+        route: 'analytics',
+    },
 
-    { section: 'Manage',  label: 'Rides',        icon: 'pi pi-car',           route: 'rides',       badge: '12' },
-    { section: null,      label: 'Drivers',      icon: 'pi pi-id-card',       route: 'drivers' },
-    { section: null,      label: 'Customers',    icon: 'pi pi-users',         route: 'customers' },
+    {
+        section: 'Manage',
+        label: 'Rides',
+        icon: 'pi pi-car',
+        route: 'rides',
+        badge: '12',
+    },
+    {
+        section: null,
+        label: 'Drivers',
+        icon: 'pi pi-id-card',
+        route: 'drivers',
+    },
+    {
+        section: null,
+        label: 'Customers',
+        icon: 'pi pi-users',
+        route: 'customers',
+    },
 
-    { section: 'System',  label: 'Reports',      icon: 'pi pi-file-export',   route: 'reports' },
-    { section: null,      label: 'Settings',     icon: 'pi pi-cog',           route: 'settings' },
+    {
+        section: 'System',
+        label: 'Reports',
+        icon: 'pi pi-file-export',
+        route: 'reports',
+    },
+    { section: null, label: 'Settings', icon: 'pi pi-cog', route: 'settings' },
 ];
 
 const currentPageTitle = computed(() => {
-    const item = navItems.find(n => n.route === activeRoute.value);
+    const item = navItems.find((n) => n.route === activeRoute.value);
+
     return item ? item.label : 'Dashboard';
 });
 </script>
@@ -164,9 +229,15 @@ const currentPageTitle = computed(() => {
 }
 
 /* ─── Brand color helpers ─── */
-.c-blue { color: #0ea5e9; }
-.c-teal { color: #10b981; }
-.c-rose { color: #fb7185; }
+.c-blue {
+    color: #0ea5e9;
+}
+.c-teal {
+    color: #10b981;
+}
+.c-rose {
+    color: #fb7185;
+}
 
 /* ═══════════════════════════════════
    APP SHELL
@@ -191,13 +262,25 @@ const currentPageTitle = computed(() => {
 
     /* Subtle dot grid */
     background-image:
-        radial-gradient(circle, rgba(255,255,255,0.045) 1px, transparent 1px),
+        radial-gradient(
+            circle,
+            rgba(255, 255, 255, 0.045) 1px,
+            transparent 1px
+        ),
         linear-gradient(160deg, #0c1a2e 0%, #0f2540 60%, #0c1e35 100%);
-    background-size: 24px 24px, 100% 100%;
+    background-size:
+        24px 24px,
+        100% 100%;
 }
 
-.sidebar--expanded  { width: 240px; min-width: 240px; }
-.sidebar--collapsed { width: 68px;  min-width: 68px; }
+.sidebar--expanded {
+    width: 240px;
+    min-width: 240px;
+}
+.sidebar--collapsed {
+    width: 68px;
+    min-width: 68px;
+}
 
 /* Decorative arcs */
 .sidebar-arc {
@@ -206,14 +289,18 @@ const currentPageTitle = computed(() => {
     pointer-events: none;
 }
 .sidebar-arc--teal {
-    top: -80px; left: -80px;
-    width: 280px; height: 280px;
-    border: 36px solid rgba(16,185,129,0.18);
+    top: -80px;
+    left: -80px;
+    width: 280px;
+    height: 280px;
+    border: 36px solid rgba(16, 185, 129, 0.18);
 }
 .sidebar-arc--rose {
-    bottom: -100px; right: -100px;
-    width: 300px; height: 300px;
-    border: 36px solid rgba(251,113,133,0.15);
+    bottom: -100px;
+    right: -100px;
+    width: 300px;
+    height: 300px;
+    border: 36px solid rgba(251, 113, 133, 0.15);
 }
 
 /* ── Logo ── */
@@ -224,7 +311,7 @@ const currentPageTitle = computed(() => {
     align-items: center;
     gap: 10px;
     padding: 20px 16px 18px;
-    border-bottom: 1px solid rgba(255,255,255,0.07);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
     white-space: nowrap;
     overflow: hidden;
 }
@@ -237,8 +324,8 @@ const currentPageTitle = computed(() => {
     height: 36px;
     min-width: 36px;
     border-radius: 10px;
-    background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.12);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     backdrop-filter: blur(8px);
 }
 
@@ -262,16 +349,23 @@ const currentPageTitle = computed(() => {
     overflow-x: hidden;
 }
 
-.sidebar-nav::-webkit-scrollbar { width: 3px; }
-.sidebar-nav::-webkit-scrollbar-track { background: transparent; }
-.sidebar-nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.12); border-radius: 99px; }
+.sidebar-nav::-webkit-scrollbar {
+    width: 3px;
+}
+.sidebar-nav::-webkit-scrollbar-track {
+    background: transparent;
+}
+.sidebar-nav::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 99px;
+}
 
 .nav-section {
     font-size: 0.65rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
-    color: rgba(255,255,255,0.3);
+    color: rgba(255, 255, 255, 0.3);
     padding: 10px 10px 4px;
     white-space: nowrap;
     overflow: hidden;
@@ -288,31 +382,40 @@ const currentPageTitle = computed(() => {
     border-radius: 10px;
     border: none;
     background: transparent;
-    color: rgba(255,255,255,0.5);
+    color: rgba(255, 255, 255, 0.5);
     cursor: pointer;
-    transition: background 0.2s, color 0.2s, transform 0.15s;
+    transition:
+        background 0.2s,
+        color 0.2s,
+        transform 0.15s;
     white-space: nowrap;
     overflow: hidden;
     text-align: left;
 }
 
 .nav-item:hover:not(.nav-item--active) {
-    background: rgba(255,255,255,0.07);
-    color: rgba(255,255,255,0.85);
+    background: rgba(255, 255, 255, 0.07);
+    color: rgba(255, 255, 255, 0.85);
     transform: translateX(2px);
 }
 
 .nav-item--active {
-    background: linear-gradient(90deg, rgba(14,165,233,0.22), rgba(16,185,129,0.12));
+    background: linear-gradient(
+        90deg,
+        rgba(14, 165, 233, 0.22),
+        rgba(16, 185, 129, 0.12)
+    );
     color: #ffffff;
-    border: 1px solid rgba(14,165,233,0.25);
+    border: 1px solid rgba(14, 165, 233, 0.25);
 }
 
 /* Active left accent bar */
 .nav-item--active::before {
     content: '';
     position: absolute;
-    left: 0; top: 20%; bottom: 20%;
+    left: 0;
+    top: 20%;
+    bottom: 20%;
     width: 3px;
     border-radius: 99px;
     background: linear-gradient(180deg, #0ea5e9, #10b981);
@@ -350,16 +453,18 @@ const currentPageTitle = computed(() => {
     margin: 0 8px 8px;
     padding: 8px;
     border-radius: 10px;
-    border: 1px solid rgba(255,255,255,0.08);
-    background: rgba(255,255,255,0.05);
-    color: rgba(255,255,255,0.4);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(255, 255, 255, 0.4);
     cursor: pointer;
     font-size: 0.75rem;
-    transition: background 0.2s, color 0.2s;
+    transition:
+        background 0.2s,
+        color 0.2s;
 }
 .sidebar-collapse-btn:hover {
-    background: rgba(255,255,255,0.1);
-    color: rgba(255,255,255,0.8);
+    background: rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.8);
 }
 
 /* ── Profile ── */
@@ -372,8 +477,8 @@ const currentPageTitle = computed(() => {
     padding: 12px 12px;
     margin: 0 8px 12px;
     border-radius: 12px;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.09);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.09);
     overflow: hidden;
     white-space: nowrap;
     transition: padding 0.3s;
@@ -405,7 +510,7 @@ const currentPageTitle = computed(() => {
 .sidebar-profile__name {
     font-size: 0.8rem;
     font-weight: 600;
-    color: rgba(255,255,255,0.9);
+    color: rgba(255, 255, 255, 0.9);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -413,7 +518,7 @@ const currentPageTitle = computed(() => {
 
 .sidebar-profile__role {
     font-size: 0.65rem;
-    color: rgba(255,255,255,0.35);
+    color: rgba(255, 255, 255, 0.35);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -423,17 +528,19 @@ const currentPageTitle = computed(() => {
 .sidebar-profile__logout {
     background: none;
     border: none;
-    color: rgba(255,255,255,0.3);
+    color: rgba(255, 255, 255, 0.3);
     cursor: pointer;
     font-size: 0.8rem;
     padding: 4px;
     border-radius: 6px;
-    transition: color 0.2s, background 0.2s;
+    transition:
+        color 0.2s,
+        background 0.2s;
     flex-shrink: 0;
 }
 .sidebar-profile__logout:hover {
     color: #fb7185;
-    background: rgba(251,113,133,0.1);
+    background: rgba(251, 113, 133, 0.1);
 }
 
 /* ═══════════════════════════════════
@@ -447,7 +554,7 @@ const currentPageTitle = computed(() => {
     height: 68px;
     min-height: 68px;
     background: var(--color-background);
-    border-bottom: 1px solid var(--color-border, rgba(0,0,0,0.08));
+    border-bottom: 1px solid var(--color-border, rgba(0, 0, 0, 0.08));
     gap: 16px;
 }
 
@@ -498,13 +605,16 @@ const currentPageTitle = computed(() => {
 .topbar-search__input {
     padding: 8px 14px 8px 34px;
     border-radius: 10px;
-    border: 1px solid var(--color-border, rgba(0,0,0,0.1));
-    background: var(--color-muted, rgba(0,0,0,0.04));
+    border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+    background: var(--color-muted, rgba(0, 0, 0, 0.04));
     font-size: 0.8rem;
     color: var(--color-foreground);
     width: 220px;
     outline: none;
-    transition: border-color 0.2s, box-shadow 0.2s, width 0.3s;
+    transition:
+        border-color 0.2s,
+        box-shadow 0.2s,
+        width 0.3s;
 }
 
 .topbar-search__input::placeholder {
@@ -513,7 +623,7 @@ const currentPageTitle = computed(() => {
 
 .topbar-search__input:focus {
     border-color: #0ea5e9;
-    box-shadow: 0 0 0 3px rgba(14,165,233,0.12);
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.12);
     width: 280px;
     background: var(--color-background);
 }
@@ -527,12 +637,15 @@ const currentPageTitle = computed(() => {
     width: 38px;
     height: 38px;
     border-radius: 10px;
-    border: 1px solid var(--color-border, rgba(0,0,0,0.1));
-    background: var(--color-muted, rgba(0,0,0,0.04));
+    border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+    background: var(--color-muted, rgba(0, 0, 0, 0.04));
     color: var(--color-muted-foreground, #666);
     cursor: pointer;
     font-size: 0.9rem;
-    transition: background 0.2s, color 0.2s, border-color 0.2s;
+    transition:
+        background 0.2s,
+        color 0.2s,
+        border-color 0.2s;
 }
 
 .topbar-icon-btn:hover {
@@ -543,8 +656,10 @@ const currentPageTitle = computed(() => {
 
 .topbar-icon-btn__dot {
     position: absolute;
-    top: 8px; right: 9px;
-    width: 7px; height: 7px;
+    top: 8px;
+    right: 9px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: linear-gradient(135deg, #0ea5e9, #fb7185);
     border: 1.5px solid var(--color-background, #fff);
@@ -553,7 +668,7 @@ const currentPageTitle = computed(() => {
 .topbar-divider {
     width: 1px;
     height: 28px;
-    background: var(--color-border, rgba(0,0,0,0.1));
+    background: var(--color-border, rgba(0, 0, 0, 0.1));
 }
 
 /* Avatar button */
@@ -566,19 +681,24 @@ const currentPageTitle = computed(() => {
     border-radius: 50%;
     border: 2px solid transparent;
     background:
-        linear-gradient(var(--color-background, #fff), var(--color-background, #fff)) padding-box,
+        linear-gradient(
+                var(--color-background, #fff),
+                var(--color-background, #fff)
+            )
+            padding-box,
         linear-gradient(135deg, #0ea5e9, #10b981) border-box;
-    background-image:
-        linear-gradient(135deg, #0ea5e9, #10b981);
+    background-image: linear-gradient(135deg, #0ea5e9, #10b981);
     color: #fff;
     font-size: 0.85rem;
     cursor: pointer;
-    transition: transform 0.2s, box-shadow 0.2s;
+    transition:
+        transform 0.2s,
+        box-shadow 0.2s;
 }
 
 .topbar-avatar:hover {
     transform: scale(1.06);
-    box-shadow: 0 4px 14px rgba(14,165,233,0.35);
+    box-shadow: 0 4px 14px rgba(14, 165, 233, 0.35);
 }
 
 /* ═══════════════════════════════════
@@ -591,16 +711,22 @@ const currentPageTitle = computed(() => {
     background: var(--color-background);
 }
 
-.page-content::-webkit-scrollbar { width: 5px; }
-.page-content::-webkit-scrollbar-track { background: transparent; }
-.page-content::-webkit-scrollbar-thumb { background: var(--color-border, #ddd); border-radius: 99px; }
+.page-content::-webkit-scrollbar {
+    width: 5px;
+}
+.page-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+.page-content::-webkit-scrollbar-thumb {
+    background: var(--color-border, #ddd);
+    border-radius: 99px;
+}
 
-/* ═══════════════════════════════════
-   TRANSITION
-═══════════════════════════════════ */
 .label-fade-enter-active,
 .label-fade-leave-active {
-    transition: opacity 0.2s ease, transform 0.2s ease;
+    transition:
+        opacity 0.2s ease,
+        transform 0.2s ease;
 }
 
 .label-fade-enter-from,
