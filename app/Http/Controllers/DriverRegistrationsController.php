@@ -36,52 +36,22 @@ class DriverRegistrationsController extends Controller
         $status = $request->input('status', 'pending');
 
         if ($status === 'suspended') {
-            $model->whereHas('driverProfile.user', function ($query) {
-                $query->where('status', 'suspended');
+            $model->whereHas('driverProfile', function ($query) {
+                $query->whereNotNull('suspended_until')->where('suspended_until', '>', now());
             });
         } else {
             if ($status !== 'all') {
                 $model->where('status', $status);
             }
-            $model->whereHas('driverProfile.user', function ($query) {
-                $query->where('status', '!=', 'suspended');
+            $model->whereHas('driverProfile', function ($query) {
+                $query->whereNull('suspended_until')->orWhere('suspended_until', '<=', now());
             });
         }
 
         $model = $model->paginate($perPage);
 
-        // Load reports for the reports tab!
-        $reports = \App\Models\Report::with(['reporter'])
-            ->where('reportable_type', \App\Models\Booking::class)
-            ->orderBy('created_at', 'desc')
-            ->paginate($perPage, ['*'], 'reports_page');
-
-        // Let's format the reports nicely
-        $reportsCollection = [
-            'data' => $reports->map(function ($report) {
-                $reporter = $report->reporter;
-                $booking = $report->reportable;
-                $driver = $booking ? $booking->driver : null;
-
-                return [
-                    'id' => $report->id,
-                    'reporter_name' => $reporter ? "{$reporter->first_name} {$reporter->last_name}" : 'Anonymous Customer',
-                    'driver_name' => $driver ? "{$driver->first_name} {$driver->last_name}" : 'N/A',
-                    'driver_uid' => $driver ? $driver->user_id : null,
-                    'report_type' => $report->report_type,
-                    'description' => $report->description,
-                    'status' => $report->status,
-                    'created_at' => $report->created_at,
-                ];
-            }),
-            'meta' => [
-                'total' => $reports->total(),
-            ]
-        ];
-
         return Inertia::render('Driver/Index', [
             'driverApplication' => DriverApplicationResource::collection($model),
-            'reports' => $reportsCollection,
         ]);
     }
 
@@ -103,7 +73,7 @@ class DriverRegistrationsController extends Controller
         $user = $profile->user;
         $appeal = \App\Models\Appeal::where('user_id', $uid)->where('status', 'pending')->first();
 
-        $suspensions = $user->suspensionHistories()->orderBy('created_at', 'desc')->get()->map(function ($history) {
+        $suspensions = $profile->suspensionHistories()->orderBy('created_at', 'desc')->get()->map(function ($history) {
             return [
                 'id' => $history->id,
                 'reason' => $history->reason,
@@ -168,7 +138,7 @@ class DriverRegistrationsController extends Controller
                     'last_name' => $user->last_name,
                     'phone_number' => $user->phone_number,
                     'role' => $user->role,
-                    'status' => $user->status,
+                    'status' => ($profile->suspended_until && \Carbon\Carbon::parse($profile->suspended_until)->isFuture()) ? 'suspended' : $user->status,
                     'registered_at' => $user->created_at,
                 ],
                 'driver_profile' => [
@@ -283,24 +253,41 @@ class DriverRegistrationsController extends Controller
     public function suspend(Request $request, $uid)
     {
         $request->validate([
-            'days' => 'required|integer|min:1',
+            'days' => 'required|integer|min:0',
+            'hours' => 'required|integer|min:0',
+            'seconds' => 'required|integer|min:0',
             'reason' => 'required|string|max:1000',
         ]);
 
-        $user = User::findOrFail($uid);
-        $until = now()->addDays($request->days);
+        $user = User::with('driverProfile')->findOrFail($uid);
 
-        $user->update([
-            'status' => 'suspended',
-            'suspended_until' => $until,
-            'suspension_reason' => $request->reason,
-        ]);
+        $days = (int)$request->input('days', 0);
+        $hours = (int)$request->input('hours', 0);
+        $seconds = (int)$request->input('seconds', 0);
+
+        if ($days === 0 && $hours === 0 && $seconds === 0) {
+            return redirect()->back()->withErrors([
+                'days' => 'At least one time unit must be greater than 0.'
+            ]);
+        }
+
+        $until = now()
+            ->addDays($days)
+            ->addHours($hours)
+            ->addSeconds($seconds);
+
+        if ($user->driverProfile) {
+            $user->driverProfile->update([
+                'suspended_until' => $until,
+                'suspension_reason' => $request->reason,
+            ]);
+        }
 
         // Save to histories
         \App\Models\SuspensionHistory::create([
             'user_id' => $user->user_id,
             'reason' => $request->reason,
-            'duration_days' => $request->days,
+            'duration_days' => $days,
             'suspended_until' => $until,
         ]);
 
@@ -309,12 +296,14 @@ class DriverRegistrationsController extends Controller
 
     public function unsuspend($uid)
     {
-        $user = User::findOrFail($uid);
-        $user->update([
-            'status' => 'active',
-            'suspended_until' => null,
-            'suspension_reason' => null,
-        ]);
+        $user = User::with('driverProfile')->findOrFail($uid);
+
+        if ($user->driverProfile) {
+            $user->driverProfile->update([
+                'suspended_until' => null,
+                'suspension_reason' => null,
+            ]);
+        }
 
         return redirect()->back();
     }
@@ -325,20 +314,57 @@ class DriverRegistrationsController extends Controller
             'action' => 'required|in:approve,reject',
         ]);
 
-        $user = User::findOrFail($uid);
+        $user = User::with('driverProfile')->findOrFail($uid);
         $appeal = \App\Models\Appeal::where('user_id', $uid)->where('status', 'pending')->firstOrFail();
 
         if ($request->action === 'approve') {
-            $user->update([
-                'status' => 'active',
-                'suspended_until' => null,
-                'suspension_reason' => null,
-            ]);
+            if ($user->driverProfile) {
+                $user->driverProfile->update([
+                    'suspended_until' => null,
+                    'suspension_reason' => null,
+                ]);
+            }
             $appeal->update(['status' => 'approved']);
         } else {
             $appeal->update(['status' => 'rejected']);
         }
 
         return redirect()->back();
+    }
+
+    public function reportsIndex(Request $request)
+    {
+        $perPage = min($request->input('limit', 10), 30);
+
+        $reports = \App\Models\Report::with(['reporter'])
+            ->where('reportable_type', \App\Models\Booking::class)
+            ->orderBy('created_at', 'desc')
+            ->paginate($perPage);
+
+        $reportsCollection = [
+            'data' => $reports->map(function ($report) {
+                $reporter = $report->reporter;
+                $booking = $report->reportable;
+                $driver = $booking ? $booking->driver : null;
+
+                return [
+                    'id' => $report->id,
+                    'reporter_name' => $reporter ? "{$reporter->first_name} {$reporter->last_name}" : 'Anonymous Customer',
+                    'driver_name' => $driver ? "{$driver->first_name} {$driver->last_name}" : 'N/A',
+                    'driver_uid' => $driver ? $driver->user_id : null,
+                    'report_type' => $report->report_type,
+                    'description' => $report->description,
+                    'status' => $report->status,
+                    'created_at' => $report->created_at,
+                ];
+            }),
+            'meta' => [
+                'total' => $reports->total(),
+            ]
+        ];
+
+        return Inertia::render('Report/Index', [
+            'reports' => $reportsCollection,
+        ]);
     }
 }

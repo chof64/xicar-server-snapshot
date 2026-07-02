@@ -47,11 +47,7 @@
                     <SidebarButton
                         v-if="menu.routeName"
                         :data="menu"
-                        :active="
-                            route().current(
-                                menu.activePattern ?? menu.routeName,
-                            )
-                        "
+                        :active="isActive(menu)"
                     />
                     <div v-else-if="menu.group">
                         <p class="pt-3 text-muted-foreground">
@@ -60,11 +56,7 @@
                         <SidebarButton
                             v-for="submenu in menu.group"
                             :data="submenu"
-                            :active="
-                                route().current(
-                                    submenu.activePattern ?? submenu.routeName,
-                                )
-                            "
+                            :active="isActive(submenu)"
                         />
                     </div>
                 </div>
@@ -84,9 +76,40 @@
 import { Image, Button, Breadcrumb } from 'primevue';
 import { ConfirmDialog, Toast } from 'primevue';
 import { ref } from 'vue';
+import { usePage } from '@inertiajs/vue3';
 import SidebarButton from '@/components/SidebarButton.vue';
 import DotGridOverlay from '@/designs/DotGridOverlay.vue';
 import appIcon from '@/images/icons/app_icon.png';
+
+const page = usePage();
+
+const isActive = (item) => {
+    const currentRoute = route().current();
+
+    if (currentRoute === 'admin.driver.registration.show') {
+        const appStatus = page.props.driverApplication?.status;
+        if (item.label === 'Drivers') {
+            return appStatus === 'approved';
+        }
+        if (item.label === 'Registrations') {
+            return appStatus === 'pending';
+        }
+    }
+
+    if (currentRoute === 'admin.driver.registration.index') {
+        const currentStatus = route().params.status || 'pending';
+        const itemStatus = item.routeParams?.status || 'pending';
+        if (item.routeName === 'admin.driver.registration.index') {
+            return currentStatus === itemStatus;
+        }
+    }
+
+    if (item.activePattern) {
+        return route().current(item.activePattern);
+    }
+
+    return route().current(item.routeName, item.routeParams ?? {});
+};
 
 const menus = ref([
     {
@@ -97,14 +120,24 @@ const menus = ref([
     {
         label: 'Driver Management',
         group: [
-            // { label: 'Drivers', icon: 'pi pi-car', routeName: 'admin.driver.list', },
             {
                 label: 'Registrations',
                 icon: 'pi pi-id-card',
                 routeName: 'admin.driver.registration.index',
-                activePattern: 'admin.driver.registration.*',
+                routeParams: { status: 'pending' },
             },
-            
+            {
+                label: 'Active Drivers',
+                icon: 'pi pi-car',
+                routeName: 'admin.driver.registration.index',
+                routeParams: { status: 'approved' },
+            },
+            {
+                label: 'Reports',
+                icon: 'pi pi-exclamation-triangle',
+                routeName: 'admin.reports.index',
+                activePattern: 'admin.reports.*',
+            },
         ],
     },
 ]);

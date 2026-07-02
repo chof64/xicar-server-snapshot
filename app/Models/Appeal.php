@@ -15,8 +15,8 @@ class Appeal extends Model
         'status',
     ];
 
-    public function user()
+    public function driverProfile()
     {
-        return $this->belongsTo(User::class, 'user_id', 'user_id');
+        return $this->belongsTo(DriverProfile::class, 'user_id', 'user_id');
     }
 }

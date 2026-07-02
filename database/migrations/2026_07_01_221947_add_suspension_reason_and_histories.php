@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('driver_profiles', function (Blueprint $table) {
             $table->text('suspension_reason')->nullable()->after('suspended_until');
         });
 
@@ -22,8 +22,6 @@ return new class extends Migration
             $table->integer('duration_days');
             $table->timestamp('suspended_until');
             $table->timestamps();
-
-            $table->foreign('user_id')->references('user_id')->on('users')->onDelete('cascade');
         });
     }
 
@@ -33,7 +31,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::dropIfExists('suspension_histories');
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('driver_profiles', function (Blueprint $table) {
             $table->dropColumn('suspension_reason');
         });
     }

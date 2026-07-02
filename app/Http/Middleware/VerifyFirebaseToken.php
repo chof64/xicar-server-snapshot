@@ -52,24 +52,25 @@ class VerifyFirebaseToken
             $request->setUserResolver(fn() => $user);
 
             // Suspension enforcement check
-            $dbUser = User::find($verified['user_id']);
-            if ($dbUser && $dbUser->status === 'suspended') {
+            $dbUser = User::with('driverProfile')->find($verified['user_id']);
+            if ($dbUser && $dbUser->role === 'driver' && $dbUser->driverProfile && $dbUser->driverProfile->suspended_until) {
+                $profile = $dbUser->driverProfile;
                 $isAppealRequest = $request->is('api/driver/appeal');
 
                 if ($isAppealRequest) {
                     // Allow appeal request to proceed
-                } elseif ($dbUser->suspended_until && now()->greaterThan(\Carbon\Carbon::parse($dbUser->suspended_until))) {
+                } elseif (now()->greaterThan(\Carbon\Carbon::parse($profile->suspended_until))) {
                     // Auto-unsuspend since time has expired
-                    $dbUser->update([
-                        'status' => 'active',
+                    $profile->update([
                         'suspended_until' => null,
+                        'suspension_reason' => null,
                     ]);
                 } else {
                     return response()->json([
                         'error' => 'Account_Suspended',
                         'message' => 'Your account has been suspended.',
-                        'suspension_reason' => $dbUser->suspension_reason,
-                        'suspended_until' => $dbUser->suspended_until ? \Carbon\Carbon::parse($dbUser->suspended_until)->toIso8601String() : null,
+                        'suspension_reason' => $profile->suspension_reason,
+                        'suspended_until' => \Carbon\Carbon::parse($profile->suspended_until)->toIso8601String(),
                     ], 403);
                 }
             }

@@ -626,7 +626,7 @@
 </template>
 
 <script setup>
-import { router } from '@inertiajs/vue3';
+import { router, Link } from '@inertiajs/vue3';
 import debounce from 'lodash/debounce';
 import {
     InputText,

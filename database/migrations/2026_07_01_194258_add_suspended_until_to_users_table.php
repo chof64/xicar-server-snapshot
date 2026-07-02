@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('users', function (Blueprint $table) {
-            $table->timestamp('suspended_until')->nullable()->after('status');
+        Schema::table('driver_profiles', function (Blueprint $table) {
+            $table->timestamp('suspended_until')->nullable()->after('rating');
         });
     }
 
@@ -21,7 +21,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('driver_profiles', function (Blueprint $table) {
             $table->dropColumn('suspended_until');
         });
     }

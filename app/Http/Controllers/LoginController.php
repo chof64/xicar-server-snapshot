@@ -23,9 +23,11 @@ class LoginController extends Controller
         $totalCustomers = User::where('role', 'customer')->count();
         $totalDrivers = User::where('role', 'driver')->count();
 
-        // Active drivers = user is a driver AND user status is active
+        // Active drivers = user is a driver AND profile is not suspended
         $activeDrivers = User::where('role', 'driver')
-            ->where('status', 'active')
+            ->whereHas('driverProfile', function ($query) {
+                $query->active();
+            })
             ->count();
 
         // Approved drivers = application status is approved

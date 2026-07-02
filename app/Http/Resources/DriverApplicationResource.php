@@ -14,7 +14,8 @@ class DriverApplicationResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $userStatus = $this->driverProfile->user->status;
+        $profile = $this->driverProfile;
+        $isSuspended = $profile && $profile->suspended_until && \Carbon\Carbon::parse($profile->suspended_until)->isFuture();
 
         return [
             'uid' => $this->driverProfile->user->user_id,
@@ -22,7 +23,7 @@ class DriverApplicationResource extends JsonResource
             'name' => "{$this->driverProfile->user->first_name} {$this->driverProfile->user->last_name}",
             'contact_number' => $this->driverProfile->user->phone_number,
             'submitted_at' => $this->created_at,
-            'status' => $userStatus === 'suspended' ? 'suspended' : $this->status, // application status or suspended
+            'status' => $isSuspended ? 'suspended' : $this->status, // application status or suspended
             'application_status' => $this->status,
             'active_status' => null, // null active status (online status) for now
         ];

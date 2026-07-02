@@ -86,8 +86,7 @@ class DriverRegistrationSeeder extends Seeder
             }
 
             if ($i === 50) {
-                $user->update([
-                    'status' => 'suspended',
+                $driverProfile->update([
                     'suspended_until' => now()->addDays(5),
                 ]);
                 $driverApplication->update([

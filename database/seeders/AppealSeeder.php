@@ -13,7 +13,9 @@ class AppealSeeder extends Seeder
     {
         // Suspend 5 random drivers if they are not already suspended
         $driversToSuspend = User::where('role', 'driver')
-            ->where('status', '!=', 'suspended')
+            ->whereHas('driverProfile', function ($query) {
+                $query->whereNull('suspended_until');
+            })
             ->inRandomOrder()
             ->limit(5)
             ->get();
@@ -23,11 +25,12 @@ class AppealSeeder extends Seeder
             $until = now()->addDays($days);
             $reason = 'Multiple late trip cancellations without valid notification.';
 
-            $user->update([
-                'status' => 'suspended',
-                'suspended_until' => $until,
-                'suspension_reason' => $reason,
-            ]);
+            if ($user->driverProfile) {
+                $user->driverProfile->update([
+                    'suspended_until' => $until,
+                    'suspension_reason' => $reason,
+                ]);
+            }
 
             // Create record in suspension histories table
             \App\Models\SuspensionHistory::create([
@@ -44,12 +47,18 @@ class AppealSeeder extends Seeder
         }
 
         // Make sure EVERY suspended user gets a pending appeal for debugging purposes
-        $suspendedUsers = User::where('status', 'suspended')->get();
-        foreach ($suspendedUsers as $user) {
-            Appeal::updateOrCreate(
-                ['user_id' => $user->user_id, 'status' => 'pending'],
-                ['message' => "Dear Admin, I apologize for the cancellation issues. I would like to request that you unsuspend my account '{$user->first_name} {$user->last_name}' as soon as possible. Thank you!"]
-            );
+        $suspendedProfiles = \App\Models\DriverProfile::whereNotNull('suspended_until')
+            ->where('suspended_until', '>', now())
+            ->get();
+
+        foreach ($suspendedProfiles as $profile) {
+            $user = $profile->user;
+            if ($user) {
+                Appeal::updateOrCreate(
+                    ['user_id' => $user->user_id, 'status' => 'pending'],
+                    ['message' => "Dear Admin, I apologize for the cancellation issues. I would like to request that you unsuspend my account '{$user->first_name} {$user->last_name}' as soon as possible. Thank you!"]
+                );
+            }
         }
 
         $this->command->info("Seeded suspension and appeals for debugging successfully!");

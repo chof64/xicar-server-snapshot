@@ -38,7 +38,7 @@ class DriverAccountController extends Controller
             }
 
             $driverApplication = $driverProfile->driverApplication;
-            if (! $driverApplication) {
+            if (!$driverApplication) {
                 $driverApplication = $driverProfile->driverApplication()->create();
             } elseif ($isUpdate && $driverApplication->status === 'approved') {
                 $driverApplication->update(['status' => 're-approval']);
@@ -222,7 +222,7 @@ class DriverAccountController extends Controller
         $user = $request->user();
         $user = User::with('driverProfile.profilePictureAttachment')->find($user['user_id']);
 
-        if (! $user->driverProfile) {
+        if (!$user->driverProfile) {
             return response()->json([
                 'type' => 'Missing_Driver_Profile',
                 'message' => "Requested driver doesn't have a driver profile",
@@ -230,7 +230,7 @@ class DriverAccountController extends Controller
         }
 
         $attachment = $user->driverProfile->profilePictureAttachment;
-        if (! $attachment || ! $attachment->file_path) {
+        if (!$attachment || !$attachment->file_path) {
             return response()->json([
                 'type' => 'Missing_Profile_Picture',
                 'message' => "Requested driver doesn't have a profile picture attachment",
@@ -238,9 +238,9 @@ class DriverAccountController extends Controller
         }
 
         $disk = config('filesystems.default', 'local');
-        $fullPath = 'attachments/'.$attachment->file_path;
+        $fullPath = 'attachments/' . $attachment->file_path;
 
-        if (! Storage::disk($disk)->exists($fullPath)) {
+        if (!Storage::disk($disk)->exists($fullPath)) {
             return response()->json([
                 'type' => 'File_Not_Found',
                 'message' => 'The profile picture file was not found in storage',
@@ -254,20 +254,20 @@ class DriverAccountController extends Controller
 
     public function getPublicProfilePicture(Request $request, string $driverID)
     {
-        if (! $request->hasValidSignature()) {
+        if (!$request->hasValidSignature()) {
             abort(403);
         }
         $user = User::with('driverProfile.profilePictureAttachment')->find($driverID);
         $attachment = $user?->driverProfile?->profilePictureAttachment;
 
-        if (! $attachment || ! $attachment->file_path) {
+        if (!$attachment || !$attachment->file_path) {
             return response()->json(['code' => 'No_Profile_Picture'], 404);
         }
 
         $disk = config('filesystems.default', 'local');
-        $fullPath = 'attachments/'.$attachment->file_path;
+        $fullPath = 'attachments/' . $attachment->file_path;
 
-        if (! Storage::disk($disk)->exists($fullPath)) {
+        if (!Storage::disk($disk)->exists($fullPath)) {
             return response()->json(['code' => 'No_Profile_Picture'], 404);
         }
 
@@ -281,7 +281,7 @@ class DriverAccountController extends Controller
         $user = $request->user();
         $user = User::with('driverProfile.driverLicenseAttachment')->find($user['user_id']);
 
-        if (! $user->driverProfile) {
+        if (!$user->driverProfile) {
             return response()->json([
                 'type' => 'Missing_Driver_Profile',
                 'message' => "Requested driver doesn't have a driver profile",
@@ -289,7 +289,7 @@ class DriverAccountController extends Controller
         }
 
         $attachment = $user->driverProfile->driverLicenseAttachment;
-        if (! $attachment || ! $attachment->file_path) {
+        if (!$attachment || !$attachment->file_path) {
             return response()->json([
                 'type' => 'Missing_Driver_License',
                 'message' => "Requested driver doesn't have a driver's license attachment",
@@ -297,9 +297,9 @@ class DriverAccountController extends Controller
         }
 
         $disk = config('filesystems.default', 'local');
-        $fullPath = 'attachments/'.$attachment->file_path;
+        $fullPath = 'attachments/' . $attachment->file_path;
 
-        if (! Storage::disk($disk)->exists($fullPath)) {
+        if (!Storage::disk($disk)->exists($fullPath)) {
             return response()->json([
                 'type' => 'File_Not_Found',
                 'message' => "The driver's license file was not found in storage",
@@ -316,7 +316,7 @@ class DriverAccountController extends Controller
         $user = $request->user();
         $user = User::with('driverProfile.licensePlateAttachment')->find($user['user_id']);
 
-        if (! $user->driverProfile) {
+        if (!$user->driverProfile) {
             return response()->json([
                 'type' => 'Missing_Driver_Profile',
                 'message' => "Requested driver doesn't have a driver profile",
@@ -324,7 +324,7 @@ class DriverAccountController extends Controller
         }
 
         $attachment = $user->driverProfile->licensePlateAttachment;
-        if (! $attachment || ! $attachment->file_path) {
+        if (!$attachment || !$attachment->file_path) {
             return response()->json([
                 'type' => 'Missing_License_Plate',
                 'message' => "Requested driver doesn't have a license plate photo attachment",
@@ -332,9 +332,9 @@ class DriverAccountController extends Controller
         }
 
         $disk = config('filesystems.default', 'local');
-        $fullPath = 'attachments/'.$attachment->file_path;
+        $fullPath = 'attachments/' . $attachment->file_path;
 
-        if (! Storage::disk($disk)->exists($fullPath)) {
+        if (!Storage::disk($disk)->exists($fullPath)) {
             return response()->json([
                 'type' => 'File_Not_Found',
                 'message' => 'The license plate photo file was not found in storage',
@@ -351,7 +351,7 @@ class DriverAccountController extends Controller
         $user = $request->user();
         $user = User::with('driverProfile.vehiclePhotoAttachment')->find($user['user_id']);
 
-        if (! $user->driverProfile) {
+        if (!$user->driverProfile) {
             return response()->json([
                 'type' => 'Missing_Driver_Profile',
                 'message' => "Requested driver doesn't have a driver profile",
@@ -359,7 +359,7 @@ class DriverAccountController extends Controller
         }
 
         $attachment = $user->driverProfile->vehiclePhotoAttachment;
-        if (! $attachment || ! $attachment->file_path) {
+        if (!$attachment || !$attachment->file_path) {
             return response()->json([
                 'type' => 'Missing_Vehicle_Photo',
                 'message' => "Requested driver doesn't have a vehicle photo attachment",
@@ -367,9 +367,9 @@ class DriverAccountController extends Controller
         }
 
         $disk = config('filesystems.default', 'local');
-        $fullPath = 'attachments/'.$attachment->file_path;
+        $fullPath = 'attachments/' . $attachment->file_path;
 
-        if (! Storage::disk($disk)->exists($fullPath)) {
+        if (!Storage::disk($disk)->exists($fullPath)) {
             return response()->json([
                 'type' => 'File_Not_Found',
                 'message' => 'The vehicle photo file was not found in storage',
@@ -386,7 +386,7 @@ class DriverAccountController extends Controller
         $user = $request->user();
         $user = User::with('driverProfile.ltfrbFranchiseAttachment')->find($user['user_id']);
 
-        if (! $user->driverProfile) {
+        if (!$user->driverProfile) {
             return response()->json([
                 'type' => 'Missing_Driver_Profile',
                 'message' => "Requested driver doesn't have a driver profile",
@@ -394,7 +394,7 @@ class DriverAccountController extends Controller
         }
 
         $attachment = $user->driverProfile->ltfrbFranchiseAttachment;
-        if (! $attachment || ! $attachment->file_path) {
+        if (!$attachment || !$attachment->file_path) {
             return response()->json([
                 'type' => 'Missing_Ltfrb_Franchise',
                 'message' => "Requested driver doesn't have an LTFRB franchise attachment",
@@ -402,9 +402,9 @@ class DriverAccountController extends Controller
         }
 
         $disk = config('filesystems.default', 'local');
-        $fullPath = 'attachments/'.$attachment->file_path;
+        $fullPath = 'attachments/' . $attachment->file_path;
 
-        if (! Storage::disk($disk)->exists($fullPath)) {
+        if (!Storage::disk($disk)->exists($fullPath)) {
             return response()->json([
                 'type' => 'File_Not_Found',
                 'message' => 'The LTFRB franchise file was not found in storage',
@@ -421,7 +421,7 @@ class DriverAccountController extends Controller
         $user = $request->user();
         $user = User::with('driverProfile.orcrAttachment')->find($user['user_id']);
 
-        if (! $user->driverProfile) {
+        if (!$user->driverProfile) {
             return response()->json([
                 'type' => 'Missing_Driver_Profile',
                 'message' => "Requested driver doesn't have a driver profile",
@@ -429,7 +429,7 @@ class DriverAccountController extends Controller
         }
 
         $attachment = $user->driverProfile->orcrAttachment;
-        if (! $attachment || ! $attachment->file_path) {
+        if (!$attachment || !$attachment->file_path) {
             return response()->json([
                 'type' => 'Missing_Orcr',
                 'message' => "Requested driver doesn't have an OR/CR attachment",
@@ -437,9 +437,9 @@ class DriverAccountController extends Controller
         }
 
         $disk = config('filesystems.default', 'local');
-        $fullPath = 'attachments/'.$attachment->file_path;
+        $fullPath = 'attachments/' . $attachment->file_path;
 
-        if (! Storage::disk($disk)->exists($fullPath)) {
+        if (!Storage::disk($disk)->exists($fullPath)) {
             return response()->json([
                 'type' => 'File_Not_Found',
                 'message' => 'The OR/CR file was not found in storage',
@@ -458,9 +458,11 @@ class DriverAccountController extends Controller
         ]);
 
         $user = $request->user();
-        $dbUser = User::findOrFail($user['user_id']);
+        $dbUser = User::with('driverProfile')->findOrFail($user['user_id']);
+        $profile = $dbUser->driverProfile;
+        $isSuspended = $profile && $profile->suspended_until && \Carbon\Carbon::parse($profile->suspended_until)->isFuture();
 
-        if ($dbUser->status !== 'suspended') {
+        if (!$isSuspended) {
             return response()->json([
                 'type' => 'Not_Suspended',
                 'message' => 'Only suspended accounts can submit appeals',

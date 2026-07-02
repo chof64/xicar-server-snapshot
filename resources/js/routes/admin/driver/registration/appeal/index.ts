@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::resolve
-* @see app/Http/Controllers/DriverRegistrationsController.php:322
+* @see app/Http/Controllers/DriverRegistrationsController.php:311
 * @route '/admin/driver/registration/{uid}/appeal/resolve'
 */
 export const resolve = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ resolve.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::resolve
-* @see app/Http/Controllers/DriverRegistrationsController.php:322
+* @see app/Http/Controllers/DriverRegistrationsController.php:311
 * @route '/admin/driver/registration/{uid}/appeal/resolve'
 */
 resolve.url = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -43,7 +43,7 @@ resolve.url = (args: { uid: string | number } | [uid: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::resolve
-* @see app/Http/Controllers/DriverRegistrationsController.php:322
+* @see app/Http/Controllers/DriverRegistrationsController.php:311
 * @route '/admin/driver/registration/{uid}/appeal/resolve'
 */
 resolve.post = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -53,7 +53,7 @@ resolve.post = (args: { uid: string | number } | [uid: string | number ] | strin
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::resolve
-* @see app/Http/Controllers/DriverRegistrationsController.php:322
+* @see app/Http/Controllers/DriverRegistrationsController.php:311
 * @route '/admin/driver/registration/{uid}/appeal/resolve'
 */
 const resolveForm = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -63,7 +63,7 @@ const resolveForm = (args: { uid: string | number } | [uid: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::resolve
-* @see app/Http/Controllers/DriverRegistrationsController.php:322
+* @see app/Http/Controllers/DriverRegistrationsController.php:311
 * @route '/admin/driver/registration/{uid}/appeal/resolve'
 */
 resolveForm.post = (args: { uid: string | number } | [uid: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

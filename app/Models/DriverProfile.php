@@ -23,11 +23,36 @@ class DriverProfile extends Model
         'body_number',
         'vehicle_registration_date',
         'rating',
+        'suspended_until',
+        'suspension_reason',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id', 'user_id');
+    }
+
+    public function suspensionHistories()
+    {
+        return $this->hasMany(SuspensionHistory::class, 'user_id', 'user_id');
+    }
+
+    public function appeals()
+    {
+        return $this->hasMany(Appeal::class, 'user_id', 'user_id');
+    }
+
+    public function getIsActiveAttribute(): bool
+    {
+        return !$this->suspended_until || \Carbon\Carbon::parse($this->suspended_until)->isPast();
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereNull('suspended_until')
+              ->orWhere('suspended_until', '<=', now());
+        });
     }
 
     public function attachments()
