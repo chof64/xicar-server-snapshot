@@ -129,7 +129,7 @@ const menus = ref([
             {
                 label: 'Active Drivers',
                 icon: 'pi pi-car',
-                routeName: 'admin.driver.registration.index',
+                
                 routeParams: { status: 'approved' },
             },
             {

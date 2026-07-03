@@ -82,6 +82,11 @@ class LoginController extends Controller
         // 3. Dynamic Filtered & Paginated Bookings List
         $query = Booking::with(['customer', 'driver']);
 
+        // Filter by a specific date (from chart bar click)
+        if ($request->filled('date')) {
+            $query->whereDate('created_at', $request->input('date'));
+        }
+
         // Filter by status
         if ($request->filled('status')) {
             $status = $request->input('status');
@@ -126,6 +131,7 @@ class LoginController extends Controller
             'filters' => [
                 'status' => $request->input('status', ''),
                 'search' => $request->input('search', ''),
+                'date' => $request->input('date', ''),
             ],
         ]);
     }

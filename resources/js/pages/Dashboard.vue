@@ -277,6 +277,7 @@
                             class="group/bar flex h-full flex-1 cursor-pointer flex-col items-center justify-end"
                             @mouseenter="hoveredDay = day"
                             @mouseleave="hoveredDay = null"
+                            @click="onBarClick(day)"
                         >
                             <!-- Stacked bar container -->
                             <div
@@ -293,7 +294,10 @@
                                             getBarPercentage(day.cancelled) +
                                             '%',
                                     }"
-                                    class="min-h-[4px] w-full rounded-xs bg-rose-500 transition-all duration-300"
+                                    :class="[
+                                        'min-h-[4px] w-full rounded-xs bg-rose-500 transition-all duration-300',
+                                        selectedDay?.date === day.date ? 'ring-2 ring-offset-1 ring-rose-400' : ''
+                                    ]"
                                 ></div>
 
                                 <!-- Other bar segment -->
@@ -303,7 +307,10 @@
                                         height:
                                             getBarPercentage(day.other) + '%',
                                     }"
-                                    class="min-h-[4px] w-full rounded-xs bg-slate-400 transition-all duration-300"
+                                    :class="[
+                                        'min-h-[4px] w-full rounded-xs bg-slate-400 transition-all duration-300',
+                                        selectedDay?.date === day.date ? 'ring-2 ring-offset-1 ring-slate-300' : ''
+                                    ]"
                                 ></div>
 
                                 <!-- Completed bar segment -->
@@ -314,13 +321,21 @@
                                             getBarPercentage(day.completed) +
                                             '%',
                                     }"
-                                    class="min-h-[4px] w-full rounded-xs bg-emerald-500 transition-all duration-300"
+                                    :class="[
+                                        'min-h-[4px] w-full rounded-xs bg-emerald-500 transition-all duration-300',
+                                        selectedDay?.date === day.date ? 'ring-2 ring-offset-1 ring-emerald-400' : ''
+                                    ]"
                                 ></div>
                             </div>
 
                             <!-- X-Axis label -->
                             <span
-                                class="absolute bottom-0 mt-2 text-[10px] font-medium text-muted-foreground transition-colors group-hover/bar:text-foreground"
+                                :class="[
+                                    'absolute bottom-0 mt-2 text-[10px] font-medium transition-colors group-hover/bar:text-foreground',
+                                    selectedDay?.date === day.date
+                                        ? 'font-bold text-brand-blue'
+                                        : 'text-muted-foreground'
+                                ]"
                             >
                                 {{ day.label }}
                             </span>
@@ -429,6 +444,29 @@
                             />
                         </InputGroup>
                     </div>
+                </div>
+
+                <!-- Active Date Filter Banner -->
+                <div
+                    v-if="selectedDay"
+                    id="bookings-table"
+                    class="flex items-center justify-between border-b border-brand-blue/20 bg-brand-blue/5 px-5 py-2.5"
+                >
+                    <div class="flex items-center gap-2 text-xs">
+                        <i class="pi pi-calendar text-brand-blue" />
+                        <span class="font-semibold text-foreground">Showing trips for:</span>
+                        <span class="font-bold text-brand-blue">{{ formatDateLong(selectedDay.date) }}</span>
+                        <span class="text-muted-foreground">
+                            — {{ selectedDay.total }} trip(s) total
+                        </span>
+                    </div>
+                    <button
+                        class="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition hover:bg-border hover:text-foreground"
+                        @click="clearDateFilter"
+                    >
+                        <i class="pi pi-times" style="font-size: 0.65rem" />
+                        Clear filter
+                    </button>
                 </div>
 
                 <!-- Table Content -->
@@ -666,6 +704,31 @@ const props = defineProps({
 
 // Chart interaction
 const hoveredDay = ref(null);
+const selectedDay = ref(null);
+
+const onBarClick = (day) => {
+    // Toggle off if clicking the same bar
+    if (selectedDay.value?.date === day.date) {
+        clearDateFilter();
+        return;
+    }
+    selectedDay.value = day;
+    params.value.date = day.date;
+    fetchData();
+    // Scroll to the table section
+    setTimeout(() => {
+        document.getElementById('bookings-table')?.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+        });
+    }, 200);
+};
+
+const clearDateFilter = () => {
+    selectedDay.value = null;
+    params.value.date = '';
+    fetchData();
+};
 
 const maxCount = computed(() => {
     const max = Math.max(...props.chartData.map((d) => d.total), 1);
@@ -718,6 +781,7 @@ const statusOptions = [
 const params = ref({
     search: props.filters.search || '',
     status: props.filters.status || '',
+    date: props.filters.date || '',
 });
 
 const onSearch = () => {
