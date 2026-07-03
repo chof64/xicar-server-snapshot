@@ -31,11 +31,6 @@ class DatabaseSeeder extends Seeder
         $this->call([
             AdminRoleSeeder::class,
             SettingsSeeder::class,
-            DriverRegistrationSeeder::class,
-            BookingSeeder::class,
-            AppealSeeder::class,
-            RatingSeeder::class,
-            ReportSeeder::class,
         ]);
     }
 }
