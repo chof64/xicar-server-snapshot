@@ -2,13 +2,13 @@
 
 namespace App\Jobs;
 
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Support\Facades\Redis;
 use App\RedisKeys\BookingKeys;
 use App\RedisKeys\DriverKeys;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Support\Facades\Redis;
 
 class FindDriverJob implements ShouldQueue
 {
@@ -19,7 +19,8 @@ class FindDriverJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct($booking){
+    public function __construct($booking)
+    {
         $this->booking = $booking;
     }
 
@@ -33,7 +34,9 @@ class FindDriverJob implements ShouldQueue
             return;
         }
 
-        if ($state['status'] !== 'searching') return;
+        if ($state['status'] !== 'searching') {
+            return;
+        }
         $geoKey = DriverKeys::getGeoKey();
 
         $drivers = Redis::executeRaw([
@@ -50,11 +53,12 @@ class FindDriverJob implements ShouldQueue
 
         if (empty($drivers)) {
             RetryOrCloseJob::dispatch($this->booking)->delay(now()->addSeconds(5));
+
             return;
         }
 
         Redis::hset(BookingKeys::getBookingKey($this->booking->id), [
-            "driver_queue" => json_encode($drivers),
+            'driver_queue' => json_encode($drivers),
         ]);
 
         OfferToNextDriverJob::dispatch($this->booking);

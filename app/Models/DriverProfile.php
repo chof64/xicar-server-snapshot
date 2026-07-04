@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DriverProfile extends Model
 {
+    use HasFactory;
+
     protected $fillable = [
         'user_id',
         'driver_license_number',
@@ -22,11 +23,36 @@ class DriverProfile extends Model
         'body_number',
         'vehicle_registration_date',
         'rating',
+        'suspended_until',
+        'suspension_reason',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class, 'user_id', 'user_id');
+    }
+
+    public function suspensionHistories()
+    {
+        return $this->hasMany(SuspensionHistory::class, 'user_id', 'user_id');
+    }
+
+    public function appeals()
+    {
+        return $this->hasMany(Appeal::class, 'user_id', 'user_id');
+    }
+
+    public function getIsActiveAttribute(): bool
+    {
+        return !$this->suspended_until || \Carbon\Carbon::parse($this->suspended_until)->isPast();
+    }
+
+    public function scopeActive($query)
+    {
+        return $query->where(function ($q) {
+            $q->whereNull('suspended_until')
+              ->orWhere('suspended_until', '<=', now());
+        });
     }
 
     public function attachments()

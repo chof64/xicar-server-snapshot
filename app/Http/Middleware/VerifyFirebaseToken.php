@@ -2,15 +2,14 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\User;
+use App\Services\FirebaseService;
 use Closure;
 use Illuminate\Http\Request;
-use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Cache;
-use App\Services\FirebaseService;
-use Illuminate\Support\Facades\Auth;
 use Kreait\Firebase\Exception\Auth\FailedToVerifyToken;
 use Kreait\Firebase\Exception\AuthException;
-use App\Models\User;
+use Symfony\Component\HttpFoundation\Response;
 
 class VerifyFirebaseToken
 {
@@ -50,7 +49,31 @@ class VerifyFirebaseToken
                 ];
             });
 
-            $request->setUserResolver(fn () => $user);
+            $request->setUserResolver(fn() => $user);
+
+            // Suspension enforcement check
+            $dbUser = User::with('driverProfile')->find($verified['user_id']);
+            if ($dbUser && $dbUser->role === 'driver' && $dbUser->driverProfile && $dbUser->driverProfile->suspended_until) {
+                $profile = $dbUser->driverProfile;
+                $isAppealRequest = $request->is('api/driver/appeal');
+
+                if ($isAppealRequest) {
+                    // Allow appeal request to proceed
+                } elseif (now()->greaterThan(\Carbon\Carbon::parse($profile->suspended_until))) {
+                    // Auto-unsuspend since time has expired
+                    $profile->update([
+                        'suspended_until' => null,
+                        'suspension_reason' => null,
+                    ]);
+                } else {
+                    return response()->json([
+                        'error' => 'Account_Suspended',
+                        'message' => 'Your account has been suspended.',
+                        'suspension_reason' => $profile->suspension_reason,
+                        'suspended_until' => \Carbon\Carbon::parse($profile->suspended_until)->toIso8601String(),
+                    ], 403);
+                }
+            }
 
         } catch (FailedToVerifyToken $e) {
             return response()->json([
@@ -59,12 +82,14 @@ class VerifyFirebaseToken
             ], 401);
         } catch (AuthException $e) {
             \Log::error("Auth System Error: {$e}");
+
             return response()->json([
                 'error' => 'Auth_Error',
                 'message' => 'Auth system error',
             ], 500);
         } catch (\Exception $e) {
             \Log::error("Main System Error: {$e}");
+
             return response()->json([
                 'error' => 'System_Error',
                 'message' => 'Main system error',

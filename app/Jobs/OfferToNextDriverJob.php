@@ -2,16 +2,16 @@
 
 namespace App\Jobs;
 
+use App\Events\BookingFoundEvent;
+use App\Models\User;
+use App\RedisKeys\BookingKeys;
+use App\RedisKeys\DriverKeys;
+use App\Settings\GeneralSettings;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Redis;
-use App\Events\BookingFoundEvent;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Contracts\Cache\LockTimeoutException;
-use App\RedisKeys\DriverKeys;
-use App\RedisKeys\BookingKeys;
-use App\Models\User;
-use App\Settings\GeneralSettings;
+use Illuminate\Support\Facades\Redis;
 
 class OfferToNextDriverJob implements ShouldQueue
 {
@@ -34,19 +34,21 @@ class OfferToNextDriverJob implements ShouldQueue
         if (empty($state)) {
             return;
         }
-        
+
         $driverQueue = json_decode($state['driver_queue']);
-        
+
         if (empty($driverQueue)) {
             RetryOrCloseJob::dispatch($this->booking);
+
             return;
         }
 
-        while(true) {
+        while (true) {
             $driverID = array_shift($driverQueue);
 
             if ($driverID === null) {
                 RetryOrCloseJob::dispatch($this->booking)->delay(now()->addSeconds($settings->BookingSearchTimeoutSeconds));
+
                 return;
             }
 
@@ -70,24 +72,30 @@ class OfferToNextDriverJob implements ShouldQueue
                         $state['driver_queue'] = json_encode($driverQueue);
                         $state['current_driver'] = $driverID;
                         $state['status'] = 'offered';
-                        
+
                         $pipe = Redis::pipeline();
                         $pipe->hset(BookingKeys::getBookingKey($booking->id), $state);
                         $pipe->hset(DriverKeys::getStateKey($driverID), [
-                            "status" => "notified",
+                            'status' => 'notified',
                             'booking' => $booking->id,
                         ]);
                         $pipe->exec();
+
                         return 'success';
                     }
+
                     return 'driver_inactive';
                 });
             } catch (LockTimeoutException $e) {
                 $offerResult = 'driver_inactive';
             }
 
-            if ($offerResult === 'booking_cancelled') return;
-            if ($offerResult === 'success') break;
+            if ($offerResult === 'booking_cancelled') {
+                return;
+            }
+            if ($offerResult === 'success') {
+                break;
+            }
         }
 
         $customer = User::find($this->booking->customer_id);

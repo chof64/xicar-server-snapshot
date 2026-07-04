@@ -6,14 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class Payment extends Model
 {
-    protected $fillable = [ 
+    protected $fillable = [
         'amount',
         'payment_method',
         'status',
     ];
 
     protected $attributes = [
-        'payment_method'=> 'cash',
+        'payment_method' => 'cash',
         'status' => 'pending',
     ];
 

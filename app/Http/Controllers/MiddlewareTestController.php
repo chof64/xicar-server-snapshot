@@ -26,7 +26,7 @@ class MiddlewareTestController extends Controller
     {
         return Inertia::render('test/CustomerTestPage');
     }
-    
+
     public function login()
     {
         return Inertia::render('test/Login');
@@ -35,6 +35,7 @@ class MiddlewareTestController extends Controller
     public function dashboard(Request $request)
     {
         $user = $request->user();
+
         // test
         return match ($user['role']) {
             'admin' => redirect()->route('test.admin.index'),

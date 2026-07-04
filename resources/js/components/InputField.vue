@@ -2,8 +2,8 @@
     <div class="flex flex-col gap-2">
         <IconField>
             <FloatLabel variant="on">
-            <InputIcon :class="icon" />
-                <InputText 
+                <InputIcon :class="icon" />
+                <InputText
                     v-if="inputType === 'text'"
                     v-model="model"
                     id="Input"
@@ -11,7 +11,7 @@
                     :invalid="!!errorText"
                     v-bind="inputProps"
                 />
-                <InputNumber 
+                <InputNumber
                     v-else-if="inputType === 'number'"
                     id="Input"
                     v-model="model"
@@ -22,12 +22,12 @@
                 <Select
                     v-else-if="inputType === 'select'"
                     id="Input"
-                    v-model="model" 
+                    v-model="model"
                     fluid
                     :invalid="!!errorText"
                     v-bind="inputProps"
                 />
-                <DatePicker 
+                <DatePicker
                     v-else-if="inputType === 'date'"
                     id="Input"
                     v-model="model"
@@ -37,7 +37,7 @@
                     iconDisplay="input"
                     v-bind="inputProps"
                 />
-                <Textarea 
+                <Textarea
                     v-else-if="inputType === 'textArea'"
                     id="Input"
                     v-model="model"
@@ -45,7 +45,7 @@
                     :invalid="!!errorText"
                     v-bind="inputProps"
                 />
-                <Password 
+                <Password
                     v-else-if="inputType === 'password'"
                     id="Input"
                     v-model="model"
@@ -56,40 +56,52 @@
                 <label for="Input">{{ label }}</label>
             </FloatLabel>
         </IconField>
-        <small v-if="!!errorText" class="text-destructive">{{ errorText }}</small>
+        <small v-if="!!errorText" class="text-destructive">{{
+            errorText
+        }}</small>
     </div>
 </template>
 
 <script setup>
-    import { InputText, FloatLabel, IconField, InputIcon, DatePicker, Select, InputNumber, Textarea, Password } from 'primevue';
+import {
+    InputText,
+    FloatLabel,
+    IconField,
+    InputIcon,
+    DatePicker,
+    Select,
+    InputNumber,
+    Textarea,
+    Password,
+} from 'primevue';
 
-    const props = defineProps({
-        label: {
-            type: String,
-            required: true,
-        },
+const props = defineProps({
+    label: {
+        type: String,
+        required: true,
+    },
 
-        icon: {
-            type: String,
-            required: true,
-        },
+    icon: {
+        type: String,
+        required: true,
+    },
 
-        errorText: {
-            type: String,
-            required: false,
-        },
+    errorText: {
+        type: String,
+        required: false,
+    },
 
-        inputType: {
-            type: String,
-            required: false,
-            default: () => 'text',
-        },
+    inputType: {
+        type: String,
+        required: false,
+        default: () => 'text',
+    },
 
-        inputProps: {
-            type: Object,
-            default: () => ({}),
-        }
-    });
+    inputProps: {
+        type: Object,
+        default: () => ({}),
+    },
+});
 
-    const model = defineModel();
+const model = defineModel();
 </script>

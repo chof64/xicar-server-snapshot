@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Model
 {
-    use HasRoles {
+    use HasFactory, HasRoles {
         hasPermissionTo as traitHasPermissionTo;
         hasRole as traitHasRole;
         roles as traitRoles;
@@ -15,7 +16,9 @@ class User extends Model
     }
 
     protected $primaryKey = 'user_id';
+
     public $incrementing = false;
+
     protected $keyType = 'string';
 
     protected $fillable = [
@@ -56,6 +59,7 @@ class User extends Model
         if ($this->role !== 'admin') {
             return false;
         }
+
         return $this->traitHasPermissionTo($permission, $guardName);
     }
 
@@ -64,6 +68,7 @@ class User extends Model
         if ($this->role !== 'admin') {
             return false;
         }
+
         return $this->traitHasRole($roles, $guard);
     }
 

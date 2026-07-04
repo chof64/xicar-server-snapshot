@@ -6,10 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\DB;
 
-
 class Credit extends Model
 {
-    protected $fillable = [ 
+    protected $fillable = [
         'user_id',
     ];
 

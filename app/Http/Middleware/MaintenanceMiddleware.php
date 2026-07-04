@@ -2,10 +2,10 @@
 
 namespace App\Http\Middleware;
 
+use App\Settings\GeneralSettings;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
-use App\Settings\GeneralSettings;
 
 class MaintenanceMiddleware
 {
@@ -18,7 +18,7 @@ class MaintenanceMiddleware
     {
         $settings = app(GeneralSettings::class);
 
-        if (!$settings->MaintenanceMode) {
+        if (! $settings->MaintenanceMode) {
             return $next($request);
         }
 
