@@ -14,6 +14,7 @@ Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
         Route::post('/driver/appeal', [DriverAccountController::class, 'submitAppeal'])->name('driver.appeal');
         Route::get('/driver/get-profile-card', [DriverAccountController::class, 'getProfileCard'])->name('driver.getProfileCard');
         Route::get('/driver/get-user-info', [DriverAccountController::class, 'getUserInfo'])->name('driver.getUserInfo');
+        Route::get('/driver/suspension-status', [DriverAccountController::class, 'getSuspensionStatus'])->name('driver.suspensionStatus');
 
         Route::get('/driver/get-profile-picture', [DriverAccountController::class, 'getProfilePicture'])->name('driver.getProfilePicture');
         Route::get('/driver/get-driver-license', [DriverAccountController::class, 'getDriverLicense'])->name('driver.getDriverLicense');

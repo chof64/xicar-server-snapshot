@@ -55,9 +55,9 @@ class VerifyFirebaseToken
             $dbUser = User::with('driverProfile')->find($verified['user_id']);
             if ($dbUser && $dbUser->role === 'driver' && $dbUser->driverProfile && $dbUser->driverProfile->suspended_until) {
                 $profile = $dbUser->driverProfile;
-                $isAppealRequest = $request->is('api/driver/appeal');
+                $isExemptRequest = $request->is('api/driver/appeal') || $request->is('api/driver/suspension-status');
 
-                if ($isAppealRequest) {
+                if ($isExemptRequest) {
                     // Allow appeal request to proceed
                 } elseif (now()->greaterThan(\Carbon\Carbon::parse($profile->suspended_until))) {
                     // Auto-unsuspend since time has expired

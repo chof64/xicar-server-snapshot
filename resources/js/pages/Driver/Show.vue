@@ -106,6 +106,59 @@
                 </div>
             </div>
 
+            <!-- Suspension Detail Card -->
+            <div
+                v-if="user.status === 'suspended'"
+                class="flex flex-col gap-4 rounded-xl border border-red-500/30 bg-red-500/5 p-5"
+            >
+                <div class="flex items-start justify-between gap-4">
+                    <div class="flex items-center gap-3">
+                        <div
+                            class="flex size-10 shrink-0 items-center justify-center rounded-full bg-red-500/15"
+                        >
+                            <i class="pi pi-ban text-lg text-red-500" />
+                        </div>
+                        <div>
+                            <p class="font-semibold text-red-600 dark:text-red-400">
+                                Account Currently Suspended
+                            </p>
+                            <p class="mt-0.5 text-xs text-muted-foreground">
+                                This driver cannot go online or accept rides until the suspension expires.
+                            </p>
+                        </div>
+                    </div>
+                    <!-- <Button
+                        label="Enable Account"
+                        icon="pi pi-user-plus"
+                        severity="success"
+                        size="small"
+                        outlined
+                        @click="unsuspend"
+                    /> -->
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="rounded-lg border border-border/40 bg-card p-3">
+                        <p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                            Suspended Until
+                        </p>
+                        <p class="text-sm font-semibold text-red-500">
+                            {{ app.driver_profile?.suspended_until
+                                ? formatDateTime(app.driver_profile.suspended_until)
+                                : '—' }}
+                        </p>
+                    </div>
+                    <div class="rounded-lg border border-border/40 bg-card p-3">
+                        <p class="mb-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                            Reason
+                        </p>
+                        <p class="text-sm text-foreground">
+                            {{ app.driver_profile?.suspension_reason || '—' }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             <div class="grid grid-cols-3 gap-5">
                 <!-- LEFT COLUMN -->
                 <div class="col-span-1 flex flex-col gap-5">

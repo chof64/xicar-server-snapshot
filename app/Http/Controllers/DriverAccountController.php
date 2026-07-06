@@ -217,6 +217,45 @@ class DriverAccountController extends Controller
         ], 200);
     }
 
+    /**
+     * Returns the suspension status for the authenticated driver.
+     * This route is exempt from the suspension 403 block so the app can
+     * always fetch the reason/duration and render a proper suspended screen.
+     */
+    public function getSuspensionStatus(Request $request)
+    {
+        $user = $request->user();
+        $dbUser = User::with('driverProfile')->find($user['user_id']);
+
+        if (!$dbUser || !$dbUser->driverProfile) {
+            return response()->json([
+                'type'        => 'No_Profile',
+                'is_suspended' => false,
+            ], 200);
+        }
+
+        $profile = $dbUser->driverProfile;
+
+        // If no suspended_until or it has already passed
+        if (!$profile->suspended_until || \Carbon\Carbon::parse($profile->suspended_until)->isPast()) {
+            return response()->json([
+                'type'        => 'Not_Suspended',
+                'is_suspended' => false,
+            ], 200);
+        }
+
+        $suspendedUntil = \Carbon\Carbon::parse($profile->suspended_until);
+
+        return response()->json([
+            'type'             => 'Suspended',
+            'is_suspended'     => true,
+            'suspension_reason' => $profile->suspension_reason,
+            'suspended_until'  => $suspendedUntil->toIso8601String(),
+            'remaining_hours'  => (int) now()->diffInHours($suspendedUntil, false),
+            'remaining_days'   => (int) now()->diffInDays($suspendedUntil, false),
+        ], 200);
+    }
+
     public function getProfilePicture(Request $request)
     {
         $user = $request->user();

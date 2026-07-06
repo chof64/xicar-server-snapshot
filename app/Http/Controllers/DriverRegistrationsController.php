@@ -155,6 +155,10 @@ class DriverRegistrationsController extends Controller
                     'vehicle_registration_date' => $profile->vehicle_registration_date,
                     'rating' => $profile->rating,
 
+                    // Suspension info
+                    'suspended_until' => $profile->suspended_until,
+                    'suspension_reason' => $profile->suspension_reason,
+
                     // Attachments URLs
                     'profile_picture_url' => $profile->profilePictureAttachment?->url,
                     'driver_license_url' => $profile->driverLicenseAttachment?->url,
