@@ -1,5 +1,83 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../../wayfinder'
 /**
+* @see \App\Http\Controllers\DriverController::getBookingHistory
+ * @see app/Http/Controllers/DriverController.php:534
+ * @route '/api/driver/bookings/get-history'
+ */
+export const getBookingHistory = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: getBookingHistory.url(options),
+    method: 'get',
+})
+
+getBookingHistory.definition = {
+    methods: ["get","head"],
+    url: '/api/driver/bookings/get-history',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\DriverController::getBookingHistory
+ * @see app/Http/Controllers/DriverController.php:534
+ * @route '/api/driver/bookings/get-history'
+ */
+getBookingHistory.url = (options?: RouteQueryOptions) => {
+    return getBookingHistory.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverController::getBookingHistory
+ * @see app/Http/Controllers/DriverController.php:534
+ * @route '/api/driver/bookings/get-history'
+ */
+getBookingHistory.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: getBookingHistory.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\DriverController::getBookingHistory
+ * @see app/Http/Controllers/DriverController.php:534
+ * @route '/api/driver/bookings/get-history'
+ */
+getBookingHistory.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: getBookingHistory.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\DriverController::getBookingHistory
+ * @see app/Http/Controllers/DriverController.php:534
+ * @route '/api/driver/bookings/get-history'
+ */
+    const getBookingHistoryForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: getBookingHistory.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\DriverController::getBookingHistory
+ * @see app/Http/Controllers/DriverController.php:534
+ * @route '/api/driver/bookings/get-history'
+ */
+        getBookingHistoryForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: getBookingHistory.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\DriverController::getBookingHistory
+ * @see app/Http/Controllers/DriverController.php:534
+ * @route '/api/driver/bookings/get-history'
+ */
+        getBookingHistoryForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: getBookingHistory.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    getBookingHistory.form = getBookingHistoryForm
+/**
 * @see \App\Http\Controllers\DriverController::goOnline
  * @see app/Http/Controllers/DriverController.php:31
  * @route '/api/driver/go-online'
@@ -478,61 +556,6 @@ arrivedDestination.post = (options?: RouteQueryOptions): RouteDefinition<'post'>
     
     arrivedDestination.form = arrivedDestinationForm
 /**
-* @see \App\Http\Controllers\DriverController::cancelTrip
- * @see app/Http/Controllers/DriverController.php:357
- * @route '/api/driver/bookings/cancel-trip'
- */
-export const cancelTrip = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: cancelTrip.url(options),
-    method: 'post',
-})
-
-cancelTrip.definition = {
-    methods: ["post"],
-    url: '/api/driver/bookings/cancel-trip',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \App\Http\Controllers\DriverController::cancelTrip
- * @see app/Http/Controllers/DriverController.php:357
- * @route '/api/driver/bookings/cancel-trip'
- */
-cancelTrip.url = (options?: RouteQueryOptions) => {
-    return cancelTrip.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\DriverController::cancelTrip
- * @see app/Http/Controllers/DriverController.php:357
- * @route '/api/driver/bookings/cancel-trip'
- */
-cancelTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: cancelTrip.url(options),
-    method: 'post',
-})
-
-    /**
-* @see \App\Http\Controllers\DriverController::cancelTrip
- * @see app/Http/Controllers/DriverController.php:357
- * @route '/api/driver/bookings/cancel-trip'
- */
-    const cancelTripForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: cancelTrip.url(options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\DriverController::cancelTrip
- * @see app/Http/Controllers/DriverController.php:357
- * @route '/api/driver/bookings/cancel-trip'
- */
-        cancelTripForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: cancelTrip.url(options),
-            method: 'post',
-        })
-    
-    cancelTrip.form = cancelTripForm
-/**
 * @see \App\Http\Controllers\DriverController::endTrip
  * @see app/Http/Controllers/DriverController.php:419
  * @route '/api/driver/bookings/end-trip'
@@ -588,84 +611,6 @@ endTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     
     endTrip.form = endTripForm
 /**
-* @see \App\Http\Controllers\DriverController::getBookingHistory
- * @see app/Http/Controllers/DriverController.php:534
- * @route '/api/driver/bookings/get-history'
- */
-export const getBookingHistory = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: getBookingHistory.url(options),
-    method: 'get',
-})
-
-getBookingHistory.definition = {
-    methods: ["get","head"],
-    url: '/api/driver/bookings/get-history',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\DriverController::getBookingHistory
- * @see app/Http/Controllers/DriverController.php:534
- * @route '/api/driver/bookings/get-history'
- */
-getBookingHistory.url = (options?: RouteQueryOptions) => {
-    return getBookingHistory.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\DriverController::getBookingHistory
- * @see app/Http/Controllers/DriverController.php:534
- * @route '/api/driver/bookings/get-history'
- */
-getBookingHistory.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: getBookingHistory.url(options),
-    method: 'get',
-})
-/**
-* @see \App\Http\Controllers\DriverController::getBookingHistory
- * @see app/Http/Controllers/DriverController.php:534
- * @route '/api/driver/bookings/get-history'
- */
-getBookingHistory.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: getBookingHistory.url(options),
-    method: 'head',
-})
-
-    /**
-* @see \App\Http\Controllers\DriverController::getBookingHistory
- * @see app/Http/Controllers/DriverController.php:534
- * @route '/api/driver/bookings/get-history'
- */
-    const getBookingHistoryForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: getBookingHistory.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\DriverController::getBookingHistory
- * @see app/Http/Controllers/DriverController.php:534
- * @route '/api/driver/bookings/get-history'
- */
-        getBookingHistoryForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: getBookingHistory.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\DriverController::getBookingHistory
- * @see app/Http/Controllers/DriverController.php:534
- * @route '/api/driver/bookings/get-history'
- */
-        getBookingHistoryForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: getBookingHistory.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    getBookingHistory.form = getBookingHistoryForm
-/**
 * @see \App\Http\Controllers\DriverController::sendMessage
  * @see app/Http/Controllers/DriverController.php:547
  * @route '/api/driver/bookings/send-message'
@@ -720,6 +665,6 @@ sendMessage.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
         })
     
     sendMessage.form = sendMessageForm
-const DriverController = { goOnline, goOffline, updateLocation, acceptBooking, declineBooking, driverArrived, startTrip, arrivedDestination, cancelTrip, endTrip, getBookingHistory, sendMessage }
+const DriverController = { getBookingHistory, goOnline, goOffline, updateLocation, acceptBooking, declineBooking, driverArrived, startTrip, arrivedDestination, endTrip, sendMessage }
 
 export default DriverController

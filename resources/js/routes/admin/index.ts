@@ -1,4 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../wayfinder'
+import bookings from './bookings'
 import driver from './driver'
 import reports from './reports'
 /**
@@ -81,6 +82,7 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     dashboard.form = dashboardForm
 const admin = {
     dashboard: Object.assign(dashboard, dashboard),
+bookings: Object.assign(bookings, bookings),
 driver: Object.assign(driver, driver),
 reports: Object.assign(reports, reports),
 }

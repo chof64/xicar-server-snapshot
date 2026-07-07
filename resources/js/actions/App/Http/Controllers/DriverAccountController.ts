@@ -344,6 +344,84 @@ getUserInfo.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     
     getUserInfo.form = getUserInfoForm
 /**
+* @see \App\Http\Controllers\DriverAccountController::getSuspensionStatus
+ * @see app/Http/Controllers/DriverAccountController.php:234
+ * @route '/api/driver/suspension-status'
+ */
+export const getSuspensionStatus = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: getSuspensionStatus.url(options),
+    method: 'get',
+})
+
+getSuspensionStatus.definition = {
+    methods: ["get","head"],
+    url: '/api/driver/suspension-status',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\DriverAccountController::getSuspensionStatus
+ * @see app/Http/Controllers/DriverAccountController.php:234
+ * @route '/api/driver/suspension-status'
+ */
+getSuspensionStatus.url = (options?: RouteQueryOptions) => {
+    return getSuspensionStatus.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverAccountController::getSuspensionStatus
+ * @see app/Http/Controllers/DriverAccountController.php:234
+ * @route '/api/driver/suspension-status'
+ */
+getSuspensionStatus.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: getSuspensionStatus.url(options),
+    method: 'get',
+})
+/**
+* @see \App\Http\Controllers\DriverAccountController::getSuspensionStatus
+ * @see app/Http/Controllers/DriverAccountController.php:234
+ * @route '/api/driver/suspension-status'
+ */
+getSuspensionStatus.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: getSuspensionStatus.url(options),
+    method: 'head',
+})
+
+    /**
+* @see \App\Http\Controllers\DriverAccountController::getSuspensionStatus
+ * @see app/Http/Controllers/DriverAccountController.php:234
+ * @route '/api/driver/suspension-status'
+ */
+    const getSuspensionStatusForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        action: getSuspensionStatus.url(options),
+        method: 'get',
+    })
+
+            /**
+* @see \App\Http\Controllers\DriverAccountController::getSuspensionStatus
+ * @see app/Http/Controllers/DriverAccountController.php:234
+ * @route '/api/driver/suspension-status'
+ */
+        getSuspensionStatusForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: getSuspensionStatus.url(options),
+            method: 'get',
+        })
+            /**
+* @see \App\Http\Controllers\DriverAccountController::getSuspensionStatus
+ * @see app/Http/Controllers/DriverAccountController.php:234
+ * @route '/api/driver/suspension-status'
+ */
+        getSuspensionStatusForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+            action: getSuspensionStatus.url({
+                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
+                            _method: 'HEAD',
+                            ...(options?.query ?? options?.mergeQuery ?? {}),
+                        }
+                    }),
+            method: 'get',
+        })
+    
+    getSuspensionStatus.form = getSuspensionStatusForm
+/**
 * @see \App\Http\Controllers\DriverAccountController::getProfilePicture
  * @see app/Http/Controllers/DriverAccountController.php:268
  * @route '/api/driver/get-profile-picture'
@@ -963,6 +1041,6 @@ createDriverAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'
         })
     
     createDriverAccount.form = createDriverAccountForm
-const DriverAccountController = { verifyLogin, createProfile, submitAppeal, getProfileCard, getUserInfo, getProfilePicture, getDriverLicense, getLicensePlate, getVehiclePhoto, getLtfrbFranchise, getorcr, getPublicProfilePicture, createDriverAccount }
+const DriverAccountController = { verifyLogin, createProfile, submitAppeal, getProfileCard, getUserInfo, getSuspensionStatus, getProfilePicture, getDriverLicense, getLicensePlate, getVehiclePhoto, getLtfrbFranchise, getorcr, getPublicProfilePicture, createDriverAccount }
 
 export default DriverAccountController
