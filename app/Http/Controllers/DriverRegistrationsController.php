@@ -9,6 +9,9 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Broadcast;
+use App\Events\Account\DriverApplicationEvent;
+use App\Jobs\SendFcmNotificationJob;
 
 class DriverRegistrationsController extends Controller
 {
@@ -195,14 +198,41 @@ class DriverRegistrationsController extends Controller
             'rejected_reason' => 'required_if:status,rejected|nullable|string|max:500',
         ]);
 
-        $application = DriverApplication::whereHas('driverProfile', function ($query) use ($uid) {
-            $query->where('user_id', $uid);
-        })->firstOrFail();
+        $application = DriverApplication::with('driverProfile.user.fcmTokens')
+            ->whereHas('driverProfile', function ($query) use ($uid) {
+                $query->where('user_id', $uid);
+            })
+            ->firstOrFail();
 
         $application->update([
             'status' => $request->status,
             'rejected_reason' => $request->status === 'rejected' ? $request->rejected_reason : null,
         ]);
+
+        $message = match($request->status) {
+            'approved' => [
+                'title' => 'Application Approved',
+                'body' => 'Your driver application has been approved! You can now go online and start accepting bookings.',
+            ],
+            'rejected' => [
+                'title' => 'Application Rejected',
+                'body' => 'Your driver application was not approved. Please open the app to view the reason and next steps.',
+            ],
+            default => null,
+        };
+
+        if ($message) {
+            SendFcmNotificationJob::dispatch(
+                $application->driverProfile->user->fcmTokens->pluck('token')->toArray(),
+                $message['title'],
+                $message['body'],
+            );
+        }
+
+        Broadcast::event(new DriverApplicationEvent(
+            $application->driverProfile->user_id,
+            $request->status,
+        ));
 
         return redirect()->back();
     }

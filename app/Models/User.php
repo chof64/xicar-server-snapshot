@@ -76,4 +76,9 @@ class User extends Model
     {
         return $this->traitRoles();
     }
+
+    public function fcmTokens()
+    {
+        return $this->hasMany(FcmToken::class, 'user_id', 'user_id');
+    }
 }

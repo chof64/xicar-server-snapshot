@@ -195,6 +195,9 @@ class DriverAccountController extends Controller
 
     public function verifyLogin(Request $request, GeneralSettings $settings)
     {
+        $validated = $request->validate([
+            'fcm_token' => 'sometimes|string',
+        ]);
         $appVersion = $request->input('X-App-Version', '0.0.0');
         $user = $request->user();
         $user = User::find($user['user_id']);
@@ -208,6 +211,12 @@ class DriverAccountController extends Controller
                 'message' => 'Your app is outdated. Please update to continue.',
                 'new_version' => $settings->MinimumDriverAppVersion,
             ], 426);
+        }
+
+        if(array_key_exists('fcm_token', $validated)) {
+            $user->fcmTokens()->firstOrCreate([
+                'token' => $validated['fcm_token'],
+            ]);
         }
 
         return response()->json([
