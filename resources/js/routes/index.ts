@@ -82,7 +82,7 @@ login.form = loginForm
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:14
+* @see app/Http/Controllers/LoginController.php:18
 * @route '/'
 */
 export const login = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ login.definition = {
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:14
+* @see app/Http/Controllers/LoginController.php:18
 * @route '/'
 */
 login.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ login.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:14
+* @see app/Http/Controllers/LoginController.php:18
 * @route '/'
 */
 login.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -116,7 +116,7 @@ login.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:14
+* @see app/Http/Controllers/LoginController.php:18
 * @route '/'
 */
 login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -126,7 +126,7 @@ login.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:14
+* @see app/Http/Controllers/LoginController.php:18
 * @route '/'
 */
 const loginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -136,7 +136,7 @@ const loginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => (
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:14
+* @see app/Http/Controllers/LoginController.php:18
 * @route '/'
 */
 loginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -146,7 +146,7 @@ loginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\LoginController::login
-* @see app/Http/Controllers/LoginController.php:14
+* @see app/Http/Controllers/LoginController.php:18
 * @route '/'
 */
 loginForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

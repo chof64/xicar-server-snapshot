@@ -171,9 +171,7 @@ class DriverRegistrationsController extends Controller
         ]);
     }
 
-    /**
-     * Securely stream local attachments to authorized administrators.
-     */
+
     public function viewAttachment(Request $request, $id)
     {
         $attachment = Attachment::findOrFail($id);
@@ -194,6 +192,7 @@ class DriverRegistrationsController extends Controller
     {
         $request->validate([
             'status' => 'required|in:approved,rejected,pending,re-approval',
+            'rejected_reason' => 'required_if:status,rejected|nullable|string|max:500',
         ]);
 
         $application = DriverApplication::whereHas('driverProfile', function ($query) use ($uid) {
@@ -202,6 +201,7 @@ class DriverRegistrationsController extends Controller
 
         $application->update([
             'status' => $request->status,
+            'rejected_reason' => $request->status === 'rejected' ? $request->rejected_reason : null,
         ]);
 
         return redirect()->back();
@@ -265,9 +265,9 @@ class DriverRegistrationsController extends Controller
 
         $user = User::with('driverProfile')->findOrFail($uid);
 
-        $days = (int)$request->input('days', 0);
-        $hours = (int)$request->input('hours', 0);
-        $seconds = (int)$request->input('seconds', 0);
+        $days = (int) $request->input('days', 0);
+        $hours = (int) $request->input('hours', 0);
+        $seconds = (int) $request->input('seconds', 0);
 
         if ($days === 0 && $hours === 0 && $seconds === 0) {
             return redirect()->back()->withErrors([
@@ -338,6 +338,9 @@ class DriverRegistrationsController extends Controller
 
     public function reportsIndex(Request $request)
     {
+        // Mark all pending customer reports as reviewed once the admin lands on reports page
+        \App\Models\Report::where('status', 'pending')->update(['status' => 'reviewed']);
+
         $perPage = min($request->input('limit', 10), 30);
 
         $reports = \App\Models\Report::with(['reporter'])

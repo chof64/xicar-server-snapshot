@@ -504,7 +504,7 @@
                                     size="small"
                                     fluid
                                     outlined
-                                    @click="updateStatus('rejected')"
+                                    @click="openRejectDialog"
                                 />
                             </div>
                         </div>
@@ -1107,13 +1107,64 @@
             v-model:visible="showSuspendDialog"
             :uid="app.uid"
         />
+
+        <!-- Reject Application Dialog -->
+        <Dialog
+            v-model:visible="showRejectDialog"
+            header="Reject Registration"
+            :modal="true"
+            :closable="true"
+            class="w-full max-w-md"
+            contentClass="p-6"
+        >
+            <div class="flex flex-col gap-4">
+                <div class="flex items-center gap-3 rounded-lg border border-red-500/20 bg-red-500/5 p-3 text-red-600 dark:text-red-400">
+                    <i class="pi pi-exclamation-triangle text-lg" />
+                    <p class="text-xs font-semibold">
+                        Rejecting this application will notify the driver. Please provide a clear, detailed reason.
+                    </p>
+                </div>
+
+                <div class="flex flex-col gap-2">
+                    <label for="rejection-reason" class="text-xs font-semibold text-foreground">
+                        Reason for Rejection <span class="text-red-500">*</span>
+                    </label>
+                    <Textarea
+                        id="rejection-reason"
+                        v-model="rejectionReason"
+                        placeholder="e.g. Blurred driver license upload, invalid plate number mismatch, etc."
+                        rows="4"
+                        class="w-full text-sm resize-none rounded-xl border border-border bg-card p-3 text-foreground focus:border-brand-red focus:outline-none"
+                    />
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-2">
+                    <Button
+                        label="Cancel"
+                        severity="secondary"
+                        outlined
+                        size="small"
+                        @click="showRejectDialog = false"
+                    />
+                    <Button
+                        label="Confirm Reject"
+                        severity="danger"
+                        size="small"
+                        icon="pi pi-times"
+                        :loading="isSubmittingReject"
+                        :disabled="!rejectionReason.trim()"
+                        @click="submitReject"
+                    />
+                </div>
+            </div>
+        </Dialog>
         </div>
     </AuthenticatedLayout>
 </template>
 
 <script setup>
 import { router } from '@inertiajs/vue3';
-import { Badge, Button, Image, Dialog } from 'primevue';
+import { Badge, Button, Image, Dialog, Textarea } from 'primevue';
 import { computed, ref } from 'vue';
 import { useDateFormatter } from '@/composables/useDateFormatter.js';
 import { useStatusFormatter } from '@/composables/useStatusFormatter.js';
@@ -1186,6 +1237,9 @@ const updateStatus = (newStatus) => {
 // Dialog controls
 const showEditDialog = ref(false);
 const showSuspendDialog = ref(false);
+const showRejectDialog = ref(false);
+const rejectionReason = ref('');
+const isSubmittingReject = ref(false);
 
 const openEditDialog = () => {
     showEditDialog.value = true;
@@ -1193,6 +1247,35 @@ const openEditDialog = () => {
 
 const openSuspendDialog = () => {
     showSuspendDialog.value = true;
+};
+
+const openRejectDialog = () => {
+    rejectionReason.value = '';
+    showRejectDialog.value = true;
+};
+
+const submitReject = () => {
+    if (!rejectionReason.value.trim()) {
+        return;
+    }
+
+    isSubmittingReject.value = true;
+    router.patch(
+        route('admin.driver.registration.update-status', {
+            uid: app.value.uid,
+        }),
+        {
+            status: 'rejected',
+            rejected_reason: rejectionReason.value,
+        },
+        {
+            preserveScroll: true,
+            onFinish: () => {
+                isSubmittingReject.value = false;
+                showRejectDialog.value = false;
+            },
+        }
+    );
 };
 
 const unsuspend = () => {

@@ -257,11 +257,13 @@ class CustomerController extends Controller
 
         $bookingID = $customerState['booking'];
         try {
-            Booking::find($bookingID)->reports()->create([
+            $report = Booking::find($bookingID)->reports()->create([
                 'reporter_id' => $customerID,
                 'report_type' => $validated['report_type'],
                 'description' => $validated['description'],
             ]);
+
+            event(new \App\Events\ReportSubmitted($report));
         } catch (QueryException $e) {
             if ($e->getCode() === '23000') {
                 return response()->json([

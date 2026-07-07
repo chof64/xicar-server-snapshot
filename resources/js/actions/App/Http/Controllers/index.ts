@@ -4,6 +4,7 @@ import CustomerAccountController from './CustomerAccountController'
 import CustomerController from './CustomerController'
 import MiddlewareTestController from './MiddlewareTestController'
 import LoginController from './LoginController'
+import BookingsController from './BookingsController'
 import DriverRegistrationsController from './DriverRegistrationsController'
 
 const Controllers = {
@@ -13,6 +14,7 @@ const Controllers = {
     CustomerController: Object.assign(CustomerController, CustomerController),
     MiddlewareTestController: Object.assign(MiddlewareTestController, MiddlewareTestController),
     LoginController: Object.assign(LoginController, LoginController),
+    BookingsController: Object.assign(BookingsController, BookingsController),
     DriverRegistrationsController: Object.assign(DriverRegistrationsController, DriverRegistrationsController),
 }
 

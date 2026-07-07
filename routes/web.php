@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\BookingsController;
 use App\Http\Controllers\DriverRegistrationsController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\MiddlewareTestController;
@@ -8,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/test/login', [MiddlewareTestController::class, 'login'])->name('test.login');
 Route::get('/', [LoginController::class, 'login'])->name('login');
 Route::get('/admin/dashboard', [LoginController::class, 'dashboard'])->name('admin.dashboard');
+Route::get('/admin/bookings', [BookingsController::class, 'index'])->name('admin.bookings.index');
 Route::get('/admin/driver/registration', [DriverRegistrationsController::class, 'index'])->name('admin.driver.registration.index');
 Route::get('/admin/driver/registration/{uid}', [DriverRegistrationsController::class, 'show'])->name('admin.driver.registration.show');
 Route::patch('/admin/driver/registration/{uid}/status', [DriverRegistrationsController::class, 'updateStatus'])->name('admin.driver.registration.update-status');

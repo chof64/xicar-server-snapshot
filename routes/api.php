@@ -8,8 +8,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
     Route::middleware('role:driver')->group(function () {
+        // ── Routes accessible even while suspended ────────────────────────────
         Route::get('/driver/verify-login', [DriverAccountController::class, 'verifyLogin'])->name('driver.verifyLogin');
-
         Route::post('/driver/create-profile', [DriverAccountController::class, 'createProfile'])->name('driver.createProfile');
         Route::post('/driver/appeal', [DriverAccountController::class, 'submitAppeal'])->name('driver.appeal');
         Route::get('/driver/get-profile-card', [DriverAccountController::class, 'getProfileCard'])->name('driver.getProfileCard');
@@ -23,18 +23,22 @@ Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
         Route::get('/driver/get-ltfrb-franchise', [DriverAccountController::class, 'getLtfrbFranchise'])->name('driver.getLtfrbFranchise');
         Route::get('/driver/get-orcr', [DriverAccountController::class, 'getorcr'])->name('driver.getOrcr');
 
-        Route::post('/driver/go-online', [DriverController::class, 'goOnline'])->name('driver.goOnline');
-        Route::post('/driver/go-offline', [DriverController::class, 'goOffline'])->name('driver.goOffline');
-        Route::post('/driver/update-location', [DriverController::class, 'updateLocation'])->name('driver.updateLocation');
-
-        Route::post('/driver/bookings/{bookingID}/accept', [DriverController::class, 'acceptBooking'])->name('driver.acceptBooking');
-        Route::post('/driver/bookings/{bookingID}/decline', [DriverController::class, 'declineBooking'])->name('driver.declineBooking');
-        Route::post('/driver/arrived', [DriverController::class, 'driverArrived'])->name('driver.arrived');
-        Route::post('/driver/bookings/start-trip', [DriverController::class, 'startTrip'])->name('driver.startTrip');
-        Route::post('/driver/bookings/arrived-destination', [DriverController::class, 'arrivedDestination'])->name('driver.arrivedDestination');
-        Route::post('/driver/bookings/end-trip', [DriverController::class, 'endTrip'])->name('driver.endTrip');
         Route::get('/driver/bookings/get-history', [DriverController::class, 'getBookingHistory'])->name('driver.getBookingHistory');
-        Route::post('/driver/bookings/send-message', [DriverController::class, 'sendMessage'])->name('driver.sendMessage');
+
+        // ── Operational routes — blocked when suspended ───────────────────────
+        Route::middleware('driver.active')->group(function () {
+            Route::post('/driver/go-online', [DriverController::class, 'goOnline'])->name('driver.goOnline');
+            Route::post('/driver/go-offline', [DriverController::class, 'goOffline'])->name('driver.goOffline');
+            Route::post('/driver/update-location', [DriverController::class, 'updateLocation'])->name('driver.updateLocation');
+
+            Route::post('/driver/bookings/{bookingID}/accept', [DriverController::class, 'acceptBooking'])->name('driver.acceptBooking');
+            Route::post('/driver/bookings/{bookingID}/decline', [DriverController::class, 'declineBooking'])->name('driver.declineBooking');
+            Route::post('/driver/arrived', [DriverController::class, 'driverArrived'])->name('driver.arrived');
+            Route::post('/driver/bookings/start-trip', [DriverController::class, 'startTrip'])->name('driver.startTrip');
+            Route::post('/driver/bookings/arrived-destination', [DriverController::class, 'arrivedDestination'])->name('driver.arrivedDestination');
+            Route::post('/driver/bookings/end-trip', [DriverController::class, 'endTrip'])->name('driver.endTrip');
+            Route::post('/driver/bookings/send-message', [DriverController::class, 'sendMessage'])->name('driver.sendMessage');
+        });
     });
 
     Route::middleware('role:customer')->group(function () {

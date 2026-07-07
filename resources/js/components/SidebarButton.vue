@@ -20,6 +20,14 @@
                 <i :class="data.icon"></i>
                 <a class="font-medium">{{ data.label }}</a>
             </div>
+            
+            <!-- Notification Count Badge -->
+            <div
+                v-if="data.label === 'Reports' && $page.props.pendingReportsCount > 0"
+                class="ml-auto mr-3 flex h-5 min-w-5 items-center justify-center rounded-full bg-linear-to-r from-brand-red to-red-500 px-1.5 text-[10px] font-extrabold text-white shadow-sm transition-transform group-hover:scale-105"
+            >
+                {{ $page.props.pendingReportsCount }}
+            </div>
         </Link>
     </Button>
 </template>

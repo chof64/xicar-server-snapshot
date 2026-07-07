@@ -1,48 +1,68 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
+use App\Http\Requests\DashboardRequest;
 use App\Models\Booking;
 use App\Models\DriverApplication;
 use App\Models\User;
-use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class LoginController extends Controller
 {
-    public function login()
+    public function login(): Response
     {
         return Inertia::render('Login');
     }
 
-    public function dashboard(Request $request)
+    public function dashboard(DashboardRequest $request): Response
     {
-        // 1. Core Accounts Statistics
-        $totalAccounts = User::count();
-        $totalCustomers = User::where('role', 'customer')->count();
-        $totalDrivers = User::where('role', 'driver')->count();
+        $validated = $request->validated();
 
-        // Active drivers = user is a driver AND profile is not suspended
+        // ── 1. Core Stats ─────────────────────────────────────────────────────
+        // Single query: all user counts in one pass
+        $userCounts = User::selectRaw("
+            COUNT(*)                                                  AS total,
+            COUNT(CASE WHEN role = 'customer' THEN 1 END)             AS total_customers,
+            COUNT(CASE WHEN role = 'driver'   THEN 1 END)             AS total_drivers
+        ")->first();
+
+        // Active drivers still needs a subquery (whereHas) — acceptable cost
         $activeDrivers = User::where('role', 'driver')
-            ->whereHas('driverProfile', function ($query) {
-                $query->active();
-            })
+            ->whereHas('driverProfile', fn($q) => $q->active())
             ->count();
 
-        // Approved drivers = application status is approved
         $approvedDrivers = DriverApplication::where('status', 'approved')->count();
 
-        // Core Trips Statistics
-        $totalTrips = Booking::count();
-        $completedTrips = Booking::where('status', 'completed')->count();
-        $cancelledTrips = Booking::where('status', 'cancelled')->count();
+        // Single query: all booking counts in one pass
+        $bookingCounts = Booking::selectRaw("
+            COUNT(*)                                                   AS total,
+            COUNT(CASE WHEN status = 'completed' THEN 1 END)           AS completed,
+            COUNT(CASE WHEN status = 'cancelled' THEN 1 END)           AS cancelled
+        ")->first();
 
-        // 2. Daily Trips Data for Visual Chart (Last 14 Days)
+        $stats = [
+            'total_accounts' => (int) $userCounts->total,
+            'total_customers' => (int) $userCounts->total_customers,
+            'total_drivers' => (int) $userCounts->total_drivers,
+            'active_drivers' => (int) $activeDrivers,
+            'approved_drivers' => (int) $approvedDrivers,
+            'total_trips' => (int) $bookingCounts->total,
+            'completed_trips' => (int) $bookingCounts->completed,
+            'cancelled_trips' => (int) $bookingCounts->cancelled,
+        ];
+
+        // ── 2. Chart Data ─────────────────────────────────────────────────────
+        // Historical data is gathered dynamically for the last 14 days.
         $daysCount = 14;
         $startDate = Carbon::now()->subDays($daysCount - 1)->startOfDay();
 
-        $dailyBookings = Booking::selectRaw('DATE(created_at) as date, status, COUNT(*) as count')
+        $dailyBookings = Booking::selectRaw('DATE(created_at) AS date, status, COUNT(*) AS count')
             ->where('created_at', '>=', $startDate)
             ->groupByRaw('DATE(created_at), status')
             ->get()
@@ -50,28 +70,23 @@ class LoginController extends Controller
 
         $chartData = [];
         for ($i = 0; $i < $daysCount; $i++) {
-            $dateStr = (clone $startDate)->addDays($i)->format('Y-m-d');
-            $dateLabel = (clone $startDate)->addDays($i)->format('M d');
-
+            $day = (clone $startDate)->addDays($i);
+            $dateStr = $day->format('Y-m-d');
             $completedCount = 0;
             $cancelledCount = 0;
             $otherCount = 0;
 
-            if (isset($dailyBookings[$dateStr])) {
-                foreach ($dailyBookings[$dateStr] as $row) {
-                    if ($row->status === 'completed') {
-                        $completedCount = $row->count;
-                    } elseif ($row->status === 'cancelled') {
-                        $cancelledCount = $row->count;
-                    } else {
-                        $otherCount += $row->count;
-                    }
-                }
+            foreach (($dailyBookings[$dateStr] ?? []) as $row) {
+                match ($row->status) {
+                    'completed' => $completedCount = (int) $row->count,
+                    'cancelled' => $cancelledCount = (int) $row->count,
+                    default => $otherCount += (int) $row->count,
+                };
             }
 
             $chartData[] = [
                 'date' => $dateStr,
-                'label' => $dateLabel,
+                'label' => $day->format('M d'),
                 'completed' => $completedCount,
                 'cancelled' => $cancelledCount,
                 'other' => $otherCount,
@@ -79,60 +94,9 @@ class LoginController extends Controller
             ];
         }
 
-        // 3. Dynamic Filtered & Paginated Bookings List
-        $query = Booking::with(['customer', 'driver']);
-
-        // Filter by a specific date (from chart bar click)
-        if ($request->filled('date')) {
-            $query->whereDate('created_at', $request->input('date'));
-        }
-
-        // Filter by status
-        if ($request->filled('status')) {
-            $status = $request->input('status');
-            if ($status === 'closed') {
-                $query->whereIn('status', ['completed', 'cancelled']);
-            } else {
-                $query->where('status', $status);
-            }
-        }
-
-        // Filter by Search (customer/driver name)
-        if ($request->filled('search')) {
-            $search = $request->input('search');
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('customer', function ($sub) use ($search) {
-                    $sub->where('first_name', 'ilike', "%{$search}%")
-                        ->orWhere('last_name', 'ilike', "%{$search}%");
-                })->orWhereHas('driver', function ($sub) use ($search) {
-                    $sub->where('first_name', 'ilike', "%{$search}%")
-                        ->orWhere('last_name', 'ilike', "%{$search}%");
-                });
-            });
-        }
-
-        $bookings = $query->orderBy('created_at', 'desc')
-            ->paginate(8)
-            ->withQueryString();
-
         return Inertia::render('Dashboard', [
-            'stats' => [
-                'total_accounts' => $totalAccounts,
-                'total_customers' => $totalCustomers,
-                'total_drivers' => $totalDrivers,
-                'active_drivers' => $activeDrivers,
-                'approved_drivers' => $approvedDrivers,
-                'total_trips' => $totalTrips,
-                'completed_trips' => $completedTrips,
-                'cancelled_trips' => $cancelledTrips,
-            ],
-            'chartData' => $chartData,
-            'bookings' => $bookings,
-            'filters' => [
-                'status' => $request->input('status', ''),
-                'search' => $request->input('search', ''),
-                'date' => $request->input('date', ''),
-            ],
+            'stats'     => fn() => $stats,
+            'chartData' => fn() => $chartData,
         ]);
     }
 }
