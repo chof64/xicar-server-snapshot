@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
     Route::middleware('role:driver')->group(function () {
         // ── Routes accessible even while suspended ────────────────────────────
-        Route::get('/driver/verify-login', [DriverAccountController::class, 'verifyLogin'])->name('driver.verifyLogin');
+        Route::post('/driver/verify-login', [DriverAccountController::class, 'verifyLogin'])->name('driver.verifyLogin');
         Route::post('/driver/create-profile', [DriverAccountController::class, 'createProfile'])->name('driver.createProfile');
         Route::post('/driver/appeal', [DriverAccountController::class, 'submitAppeal'])->name('driver.appeal');
         Route::get('/driver/get-profile-card', [DriverAccountController::class, 'getProfileCard'])->name('driver.getProfileCard');
@@ -44,7 +44,7 @@ Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
     });
 
     Route::middleware('role:customer')->group(function () {
-        Route::get('/customer/verify-login', [CustomerAccountController::class, 'verifyLogin'])->name('customer.verifyLogin');
+        Route::post('/customer/verify-login', [CustomerAccountController::class, 'verifyLogin'])->name('customer.verifyLogin');
 
         Route::post('/customer/create-booking', [CustomerController::class, 'createBooking'])->name('customer.createBooking');
         Route::post('/customer/cancel-booking', [CustomerController::class, 'cancelBooking'])->name('customer.cancelBooking');

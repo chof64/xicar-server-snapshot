@@ -212,7 +212,7 @@ class DriverRegistrationsController extends Controller
         $message = match($request->status) {
             'approved' => [
                 'title' => 'Application Approved',
-                'body' => 'Your driver application has been approved! You can now go online and start accepting bookings.',
+                'body' => 'Your driver application has been approved! You can now go online and start accepting bookings. buto',
             ],
             'rejected' => [
                 'title' => 'Application Rejected',
