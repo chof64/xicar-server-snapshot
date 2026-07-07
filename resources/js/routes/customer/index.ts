@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
- * @see app/Http/Controllers/CustomerAccountController.php:72
+ * @see app/Http/Controllers/CustomerAccountController.php:74
  * @route '/api/customer/verify-login'
  */
 export const verifyLogin = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ verifyLogin.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
- * @see app/Http/Controllers/CustomerAccountController.php:72
+ * @see app/Http/Controllers/CustomerAccountController.php:74
  * @route '/api/customer/verify-login'
  */
 verifyLogin.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ verifyLogin.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
- * @see app/Http/Controllers/CustomerAccountController.php:72
+ * @see app/Http/Controllers/CustomerAccountController.php:74
  * @route '/api/customer/verify-login'
  */
 verifyLogin.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ verifyLogin.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
- * @see app/Http/Controllers/CustomerAccountController.php:72
+ * @see app/Http/Controllers/CustomerAccountController.php:74
  * @route '/api/customer/verify-login'
  */
 verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
- * @see app/Http/Controllers/CustomerAccountController.php:72
+ * @see app/Http/Controllers/CustomerAccountController.php:74
  * @route '/api/customer/verify-login'
  */
     const verifyLoginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
- * @see app/Http/Controllers/CustomerAccountController.php:72
+ * @see app/Http/Controllers/CustomerAccountController.php:74
  * @route '/api/customer/verify-login'
  */
         verifyLoginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \App\Http\Controllers\CustomerAccountController::verifyLogin
- * @see app/Http/Controllers/CustomerAccountController.php:72
+ * @see app/Http/Controllers/CustomerAccountController.php:74
  * @route '/api/customer/verify-login'
  */
         verifyLoginForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     verifyLogin.form = verifyLoginForm
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:25
+ * @see app/Http/Controllers/CustomerController.php:26
  * @route '/api/customer/create-booking'
  */
 export const createBooking = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ createBooking.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:25
+ * @see app/Http/Controllers/CustomerController.php:26
  * @route '/api/customer/create-booking'
  */
 createBooking.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ createBooking.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:25
+ * @see app/Http/Controllers/CustomerController.php:26
  * @route '/api/customer/create-booking'
  */
 createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
     /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:25
+ * @see app/Http/Controllers/CustomerController.php:26
  * @route '/api/customer/create-booking'
  */
     const createBookingForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -123,7 +123,7 @@ createBooking.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
 
             /**
 * @see \App\Http\Controllers\CustomerController::createBooking
- * @see app/Http/Controllers/CustomerController.php:25
+ * @see app/Http/Controllers/CustomerController.php:26
  * @route '/api/customer/create-booking'
  */
         createBookingForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

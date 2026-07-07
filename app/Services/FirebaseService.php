@@ -89,4 +89,22 @@ class FirebaseService
 
         return [$firstName, $lastName];
     }
+
+    public static function getUser(string $email)
+    {
+        return Firebase::auth()->getUserByEmail($email)->uid;
+    }
+
+    public static function getRiderData(string $uid): Array
+    {
+        $ridersDocument = Firebase::firestore()->database()->collection('riders')->document($uid);
+        $riderSnapshot = $ridersDocument->snapshot();
+
+        if ($riderSnapshot->exists()) {
+            $riderData = $riderSnapshot->data();
+            return $riderData;
+        }
+
+        return [];
+    }
 }

@@ -4,6 +4,8 @@ use App\Http\Controllers\CustomerAccountController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DriverAccountController;
 use App\Http\Controllers\DriverController;
+use App\Http\Controllers\Account\ForgotPasswordController;
+use App\Http\Controllers\Account\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
@@ -56,4 +58,11 @@ Route::middleware('maintenance')->group(function () {
 
     Route::post('/create-user-account', [CustomerAccountController::class, 'createUserAccount'])->name('createUserAccount');
     Route::post('/create-driver-account', [DriverAccountController::class, 'createDriverAccount'])->name('createDriverAccount');
+
+    Route::post('/otp/send', [AuthController::class, 'requestOTP'])->name('requestOTP');
+    Route::post('/otp/verify', [AuthController::class, 'verifyOTP'])->name('verifyOTP');
+    
+    Route::post('/forgot-password/otp/send', [ForgotPasswordController::class, 'sendOTP'])->name('forgotPassword.otp.send');
+    Route::post('/forgot-password/otp/verify', [ForgotPasswordController::class, 'verifyOTP'])->name('forgotPassword.otp.verify');
+    Route::post('/forgot-password/change-password', [ForgotPasswordController::class, 'changePassword'])->name('forgotPassword.changePassword');
 });
