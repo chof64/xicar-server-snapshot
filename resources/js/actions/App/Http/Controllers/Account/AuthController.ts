@@ -1,7 +1,7 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../wayfinder'
+import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../../wayfinder'
 /**
-* @see \AuthController::requestOTP
- * @see [unknown]:0
+* @see \App\Http\Controllers\Account\AuthController::requestOTP
+ * @see app/Http/Controllers/Account/AuthController.php:11
  * @route '/api/otp/send'
  */
 export const requestOTP = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -15,8 +15,8 @@ requestOTP.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \AuthController::requestOTP
- * @see [unknown]:0
+* @see \App\Http\Controllers\Account\AuthController::requestOTP
+ * @see app/Http/Controllers/Account/AuthController.php:11
  * @route '/api/otp/send'
  */
 requestOTP.url = (options?: RouteQueryOptions) => {
@@ -24,8 +24,8 @@ requestOTP.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \AuthController::requestOTP
- * @see [unknown]:0
+* @see \App\Http\Controllers\Account\AuthController::requestOTP
+ * @see app/Http/Controllers/Account/AuthController.php:11
  * @route '/api/otp/send'
  */
 requestOTP.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -34,8 +34,8 @@ requestOTP.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
     /**
-* @see \AuthController::requestOTP
- * @see [unknown]:0
+* @see \App\Http\Controllers\Account\AuthController::requestOTP
+ * @see app/Http/Controllers/Account/AuthController.php:11
  * @route '/api/otp/send'
  */
     const requestOTPForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -44,8 +44,8 @@ requestOTP.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     })
 
             /**
-* @see \AuthController::requestOTP
- * @see [unknown]:0
+* @see \App\Http\Controllers\Account\AuthController::requestOTP
+ * @see app/Http/Controllers/Account/AuthController.php:11
  * @route '/api/otp/send'
  */
         requestOTPForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -55,8 +55,8 @@ requestOTP.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     
     requestOTP.form = requestOTPForm
 /**
-* @see \AuthController::verifyOTP
- * @see [unknown]:0
+* @see \App\Http\Controllers\Account\AuthController::verifyOTP
+ * @see app/Http/Controllers/Account/AuthController.php:32
  * @route '/api/otp/verify'
  */
 export const verifyOTP = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -70,8 +70,8 @@ verifyOTP.definition = {
 } satisfies RouteDefinition<["post"]>
 
 /**
-* @see \AuthController::verifyOTP
- * @see [unknown]:0
+* @see \App\Http\Controllers\Account\AuthController::verifyOTP
+ * @see app/Http/Controllers/Account/AuthController.php:32
  * @route '/api/otp/verify'
  */
 verifyOTP.url = (options?: RouteQueryOptions) => {
@@ -79,8 +79,8 @@ verifyOTP.url = (options?: RouteQueryOptions) => {
 }
 
 /**
-* @see \AuthController::verifyOTP
- * @see [unknown]:0
+* @see \App\Http\Controllers\Account\AuthController::verifyOTP
+ * @see app/Http/Controllers/Account/AuthController.php:32
  * @route '/api/otp/verify'
  */
 verifyOTP.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -89,8 +89,8 @@ verifyOTP.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 })
 
     /**
-* @see \AuthController::verifyOTP
- * @see [unknown]:0
+* @see \App\Http\Controllers\Account\AuthController::verifyOTP
+ * @see app/Http/Controllers/Account/AuthController.php:32
  * @route '/api/otp/verify'
  */
     const verifyOTPForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -99,8 +99,8 @@ verifyOTP.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     })
 
             /**
-* @see \AuthController::verifyOTP
- * @see [unknown]:0
+* @see \App\Http\Controllers\Account\AuthController::verifyOTP
+ * @see app/Http/Controllers/Account/AuthController.php:32
  * @route '/api/otp/verify'
  */
         verifyOTPForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
