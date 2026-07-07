@@ -5,6 +5,9 @@ namespace App\Services;
 use App\Models\User;
 use Illuminate\Support\Facades\Cache;
 use Kreait\Laravel\Firebase\Facades\Firebase;
+use Kreait\Firebase\Messaging\CloudMessage;
+use Kreait\Firebase\Messaging\Notification;
+use App\Models\FcmToken;
 
 class FirebaseService
 {
@@ -106,5 +109,23 @@ class FirebaseService
         }
 
         return [];
+    }
+
+    public static function sendToTokens(array $tokens, string $title, string $body)
+    {
+        if (empty($tokens)) {
+            return;
+        }
+
+        $notification = Notification::create($title, $body);
+        $message = CloudMessage::new()->withNotification($notification);
+        $report = Firebase::messaging()->sendMulticast($message, $tokens);
+
+        $tokensToDelete = array_merge(
+            $report->invalidTokens(),
+            $report->unknownTokens()
+        );
+
+        FcmToken::whereIn('token', $tokensToDelete)->delete();
     }
 }

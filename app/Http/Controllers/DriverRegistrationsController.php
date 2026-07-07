@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Broadcast;
 use App\Events\Account\DriverApplicationEvent;
+use App\Jobs\SendFcmNotificationJob;
 
 class DriverRegistrationsController extends Controller
 {
@@ -194,7 +195,7 @@ class DriverRegistrationsController extends Controller
             'status' => 'required|in:approved,rejected,pending,re-approval',
         ]);
 
-        $application = DriverApplication::with('driverProfile')
+        $application = DriverApplication::with('driverProfile.user.fcmTokens')
             ->whereHas('driverProfile', function ($query) use ($uid) {
                 $query->where('user_id', $uid);
             })
@@ -204,11 +205,30 @@ class DriverRegistrationsController extends Controller
             'status' => $request->status,
         ]);
 
+        $message = match($request->status) {
+            'approved' => [
+                'title' => 'Application Approved',
+                'body' => 'Your driver application has been approved! You can now go online and start accepting bookings.',
+            ],
+            'rejected' => [
+                'title' => 'Application Rejected',
+                'body' => 'Your driver application was not approved. Please open the app to view the reason and next steps.',
+            ],
+            default => null,
+        };
+
+        if ($message) {
+            SendFcmNotificationJob::dispatch(
+                $application->driverProfile->user->fcmTokens->pluck('token')->toArray(),
+                $message['title'],
+                $message['body'],
+            );
+        }
+
         Broadcast::event(new DriverApplicationEvent(
             $application->driverProfile->user_id,
             $request->status,
         ));
-
 
         return redirect()->back();
     }
