@@ -9,6 +9,8 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Illuminate\Support\Facades\Broadcast;
+use App\Events\Account\DriverApplicationEvent;
 
 class DriverRegistrationsController extends Controller
 {
@@ -192,13 +194,21 @@ class DriverRegistrationsController extends Controller
             'status' => 'required|in:approved,rejected,pending,re-approval',
         ]);
 
-        $application = DriverApplication::whereHas('driverProfile', function ($query) use ($uid) {
-            $query->where('user_id', $uid);
-        })->firstOrFail();
+        $application = DriverApplication::with('driverProfile')
+            ->whereHas('driverProfile', function ($query) use ($uid) {
+                $query->where('user_id', $uid);
+            })
+            ->firstOrFail();
 
         $application->update([
             'status' => $request->status,
         ]);
+
+        Broadcast::event(new DriverApplicationEvent(
+            $application->driverProfile->user_id,
+            $request->status,
+        ));
+
 
         return redirect()->back();
     }

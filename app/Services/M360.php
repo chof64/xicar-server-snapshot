@@ -22,7 +22,6 @@ class M360
         $otp = rand(100000, 999999);
         $message = "Your Xicar OTP is: {$otp}. Do not share it to others.";
 
-        \Log::info($otp);
         Cache::put("otp/{$type}/{$phoneNumber}", hash('sha256', $otp), now()->addMinutes(5));
 
         try {
@@ -57,7 +56,6 @@ class M360
         $cacheKey = "otp/{$type}/{$phoneNumber}";
         $storedOtp = Cache::get($cacheKey);
 
-        \Log::info($submittedOtp);
         if (!$storedOtp || $storedOtp !== hash('sha256', $submittedOtp)) {
             return false;
         }
