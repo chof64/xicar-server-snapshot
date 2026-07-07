@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Account;
 
 use Illuminate\Http\Request;
 use App\Services\M360;
+use App\Http\Controllers\Controller;
 
 class AuthController extends Controller
 {
