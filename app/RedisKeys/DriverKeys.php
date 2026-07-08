@@ -18,4 +18,14 @@ class DriverKeys
     {
         return 'driver:indexed:geo';
     }
+
+    /**
+     * Sorted Set scored by last_seen timestamp.
+     * ZCOUNT with a time window gives real-time active driver count
+     * without needing cleanup jobs — stale entries fall out of the window naturally.
+     */
+    public static function getOnlineZSetKey(): string
+    {
+        return 'driver:online:zset';
+    }
 }
