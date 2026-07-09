@@ -51,7 +51,7 @@ class CampaignService
                     ];
                 }
 
-                if ($campaign->target_role != 'all' && $campaign->target_role !== $user->role) {
+                if ($campaign->target_role !== 'all' && $campaign->target_role !== $user->role) {
                     return [
                         'result' => 'fail',
                         'message' => 'Cannot redeem this campaign',
