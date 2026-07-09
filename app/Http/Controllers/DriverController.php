@@ -69,6 +69,7 @@ class DriverController extends Controller
                     $validated['latitude'],
                     $driverID
                 );
+                $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $driverID);
                 $pipe->exec();
 
                 return response()->json([
@@ -111,6 +112,7 @@ class DriverController extends Controller
                 $pipe = Redis::pipeline();
                 $pipe->del(DriverKeys::getStateKey($driverID));
                 $pipe->zrem(DriverKeys::getGeoKey(), $driverID);
+                $pipe->zrem(DriverKeys::getOnlineZSetKey(), $driverID);
                 $pipe->exec();
 
                 return response()->json([
@@ -143,7 +145,7 @@ class DriverController extends Controller
                     ], 409);
                 }
 
-                $shouldExpire = $driverState['status'] !== 'occupied';
+                $shouldExpire = $driverState['status'] === 'available';
 
                 $pipe = Redis::pipeline();
                 $pipe->hset(DriverKeys::getStateKey($driverID), [
@@ -164,6 +166,9 @@ class DriverController extends Controller
                     $validated['latitude'],
                     $driverID
                 );
+
+                $zsetScore = $shouldExpire ? now()->timestamp : now()->addHours(24)->timestamp;
+                $pipe->zadd(DriverKeys::getOnlineZSetKey(), $zsetScore, $driverID);
                 $pipe->exec();
 
                 if (! empty($driverState['booking'] && $driverState['status'] === 'occupied')) {
@@ -223,6 +228,8 @@ class DriverController extends Controller
                     'status' => 'occupied',
                     'booking' => $bookingID,
                 ]);
+                $pipe->persist(DriverKeys::getStateKey($driverID));
+                $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->addHours(24)->timestamp, $driverID);
                 $pipe->hset(BookingKeys::getBookingKey($bookingID), [
                     'status' => 'on_the_way',
                 ]);
@@ -292,6 +299,8 @@ class DriverController extends Controller
                     'status' => 'available',
                     'booking' => '',
                 ]);
+                $pipe->expire(DriverKeys::getStateKey($driverID), 600);
+                $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $driverID);
                 $pipe->exec();
 
                 $booking = Booking::find($bookingID);
@@ -398,6 +407,8 @@ class DriverController extends Controller
                     'status' => 'available',
                     'booking' => '',
                 ]);
+                $pipe->expire(DriverKeys::getStateKey($driverID), 600);
+                $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $driverID);
                 $pipe->expire(CustomerKeys::getStateKey($booking->customer_id), 600);
                 $pipe->exec();
 
@@ -473,6 +484,8 @@ class DriverController extends Controller
                     'status' => 'available',
                     'booking' => '',
                 ]);
+                $pipe->expire(DriverKeys::getStateKey($driverID), 600);
+                $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $driverID);
                 $pipe->expire(CustomerKeys::getStateKey($booking->customer_id), 600);
                 $pipe->exec();
 

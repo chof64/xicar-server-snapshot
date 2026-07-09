@@ -9,7 +9,8 @@
 
             <DataTable
                 :value="reportsData"
-                class="overflow-hidden rounded-lg shadow-sm"
+                class="overflow-hidden rounded-lg shadow-sm transition-opacity duration-200"
+                :class="{ 'opacity-50 pointer-events-none': isLoadingReports }"
             >
                 <Column
                     field="reporter_name"
@@ -66,11 +67,65 @@
                             label="View Driver"
                             @click="navigateToShow(slotProps.data.driver_uid)"
                             v-if="slotProps.data.driver_uid"
-                            class="whitespace-nowrap"
+                            class="whitespace-nowrap cursor-pointer"
                         />
                     </template>
                 </Column>
             </DataTable>
+
+            <!-- Custom Pagination -->
+            <div class="flex items-center justify-between border-t border-border/60 bg-muted/10 px-5 py-4 mt-2 rounded-lg border">
+                <div class="flex flex-1 justify-between sm:hidden">
+                    <Button
+                        label="Previous"
+                        :disabled="!reports?.prev_page_url"
+                        @click="navigatePage(reports?.prev_page_url)"
+                        severity="secondary"
+                        size="small"
+                    />
+                    <Button
+                        label="Next"
+                        :disabled="!reports?.next_page_url"
+                        @click="navigatePage(reports?.next_page_url)"
+                        severity="secondary"
+                        size="small"
+                    />
+                </div>
+                <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+                    <div>
+                        <p class="text-xs text-muted-foreground">
+                            Showing
+                            <span class="font-bold text-foreground">{{ reports?.from || 0 }}</span>
+                            to
+                            <span class="font-bold text-foreground">{{ reports?.to || 0 }}</span>
+                            of
+                            <span class="font-bold text-foreground">{{ reports?.total || 0 }}</span>
+                            reports
+                        </p>
+                    </div>
+                    <div>
+                        <nav
+                            class="isolate inline-flex -space-x-px overflow-hidden rounded-xl border border-border bg-card shadow-xs"
+                            aria-label="Pagination"
+                        >
+                            <button
+                                v-for="(link, idx) in reports?.links"
+                                :key="idx"
+                                v-html="link.label"
+                                :disabled="!link.url || link.active"
+                                @click="navigatePage(link.url)"
+                                :class="[
+                                    'relative inline-flex items-center border-r border-border px-3 py-2 text-xs font-semibold transition-all last:border-r-0 focus:z-20',
+                                    link.active
+                                        ? 'bg-brand-blue font-bold text-white'
+                                        : 'text-muted-foreground hover:bg-muted/50',
+                                    !link.url ? 'cursor-not-allowed opacity-40' : 'cursor-pointer',
+                                ]"
+                            />
+                        </nav>
+                    </div>
+                </div>
+            </div>
         </div>
     </AuthenticatedLayout>
 </template>
@@ -78,7 +133,7 @@
 <script setup>
 import { router } from '@inertiajs/vue3';
 import { DataTable, Column, Badge, Button } from 'primevue';
-import { computed } from 'vue';
+import { computed, ref } from 'vue';
 import { useDateFormatter } from '@/composables/useDateFormatter.js';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
 
@@ -92,8 +147,22 @@ const props = defineProps({
 });
 
 const reportsData = computed(() => props.reports.data);
+const isLoadingReports = ref(false);
 
 const navigateToShow = (uid) => {
     router.visit(route('admin.driver.registration.show', { uid }));
+};
+
+const navigatePage = (url) => {
+    if (!url) return;
+    isLoadingReports.value = true;
+    router.visit(url, {
+        preserveState: true,
+        preserveScroll: true,
+        only: ['reports'],
+        onFinish: () => {
+            isLoadingReports.value = false;
+        }
+    });
 };
 </script>

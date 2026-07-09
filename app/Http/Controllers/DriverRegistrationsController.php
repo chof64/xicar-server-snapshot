@@ -394,10 +394,13 @@ class DriverRegistrationsController extends Controller
                     'status' => $report->status,
                     'created_at' => $report->created_at,
                 ];
-            }),
-            'meta' => [
-                'total' => $reports->total(),
-            ]
+            })->all(),
+            'links' => $reports->linkCollection()->toArray(),
+            'prev_page_url' => $reports->previousPageUrl(),
+            'next_page_url' => $reports->nextPageUrl(),
+            'total' => $reports->total(),
+            'from' => $reports->firstItem(),
+            'to' => $reports->lastItem(),
         ];
 
         return Inertia::render('Report/Index', [

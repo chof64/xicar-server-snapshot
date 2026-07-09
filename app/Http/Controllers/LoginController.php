@@ -8,7 +8,9 @@ use App\Http\Requests\DashboardRequest;
 use App\Models\Booking;
 use App\Models\DriverApplication;
 use App\Models\User;
+use App\RedisKeys\DriverKeys;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Cache;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -32,10 +34,16 @@ class LoginController extends Controller
             COUNT(CASE WHEN role = 'driver'   THEN 1 END)             AS total_drivers
         ")->first();
 
-        // Active drivers still needs a subquery (whereHas) — acceptable cost
-        $activeDrivers = User::where('role', 'driver')
-            ->whereHas('driverProfile', fn($q) => $q->active())
-            ->count();
+        // Active drivers — drivers whose last heartbeat arrived within the last 30 seconds.
+        try {
+            $onlineWindowStart = now()->subSeconds(30)->timestamp;
+            $activeDrivers = Redis::zcount(DriverKeys::getOnlineZSetKey(), $onlineWindowStart, '+inf');
+        } catch (\Exception $e) {
+            \Log::warning("Redis connection failed on dashboard query: " . $e->getMessage());
+            $activeDrivers = User::where('role', 'driver')
+                ->whereHas('driverProfile', fn($q) => $q->active())
+                ->count();
+        }
 
         $approvedDrivers = DriverApplication::where('status', 'approved')->count();
 

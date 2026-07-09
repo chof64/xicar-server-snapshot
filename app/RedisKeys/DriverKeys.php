@@ -18,4 +18,9 @@ class DriverKeys
     {
         return 'driver:indexed:geo';
     }
+
+    public static function getOnlineZSetKey(): string
+    {
+        return 'driver:online:zset';
+    }
 }
