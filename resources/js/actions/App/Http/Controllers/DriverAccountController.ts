@@ -4,15 +4,15 @@ import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFo
  * @see app/Http/Controllers/DriverAccountController.php:196
  * @route '/api/driver/verify-login'
  */
-export const verifyLogin = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const verifyLogin = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: verifyLogin.url(options),
-    method: 'get',
+    method: 'post',
 })
 
 verifyLogin.definition = {
-    methods: ["get","head"],
+    methods: ["post"],
     url: '/api/driver/verify-login',
-} satisfies RouteDefinition<["get","head"]>
+} satisfies RouteDefinition<["post"]>
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::verifyLogin
@@ -28,18 +28,9 @@ verifyLogin.url = (options?: RouteQueryOptions) => {
  * @see app/Http/Controllers/DriverAccountController.php:196
  * @route '/api/driver/verify-login'
  */
-verifyLogin.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+verifyLogin.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: verifyLogin.url(options),
-    method: 'get',
-})
-/**
-* @see \App\Http\Controllers\DriverAccountController::verifyLogin
- * @see app/Http/Controllers/DriverAccountController.php:196
- * @route '/api/driver/verify-login'
- */
-verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: verifyLogin.url(options),
-    method: 'head',
+    method: 'post',
 })
 
     /**
@@ -47,9 +38,9 @@ verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
  * @see app/Http/Controllers/DriverAccountController.php:196
  * @route '/api/driver/verify-login'
  */
-    const verifyLoginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+    const verifyLoginForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
         action: verifyLogin.url(options),
-        method: 'get',
+        method: 'post',
     })
 
             /**
@@ -57,23 +48,9 @@ verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
  * @see app/Http/Controllers/DriverAccountController.php:196
  * @route '/api/driver/verify-login'
  */
-        verifyLoginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+        verifyLoginForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
             action: verifyLogin.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\DriverAccountController::verifyLogin
- * @see app/Http/Controllers/DriverAccountController.php:196
- * @route '/api/driver/verify-login'
- */
-        verifyLoginForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: verifyLogin.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
+            method: 'post',
         })
     
     verifyLogin.form = verifyLoginForm

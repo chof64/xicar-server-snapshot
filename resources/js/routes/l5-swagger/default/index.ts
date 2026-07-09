@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../../wayfinder'
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::api
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:92
+ * @see [unknown]:0
  * @route '/api/documentation'
  */
 export const api = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ api.definition = {
 
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::api
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:92
+ * @see [unknown]:0
  * @route '/api/documentation'
  */
 api.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ api.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::api
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:92
+ * @see [unknown]:0
  * @route '/api/documentation'
  */
 api.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -34,7 +34,7 @@ api.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::api
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:92
+ * @see [unknown]:0
  * @route '/api/documentation'
  */
 api.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -44,7 +44,7 @@ api.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::api
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:92
+ * @see [unknown]:0
  * @route '/api/documentation'
  */
     const apiForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -54,7 +54,7 @@ api.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::api
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:92
+ * @see [unknown]:0
  * @route '/api/documentation'
  */
         apiForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -63,7 +63,7 @@ api.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::api
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:92
+ * @see [unknown]:0
  * @route '/api/documentation'
  */
         apiForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -79,7 +79,7 @@ api.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     api.form = apiForm
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::docs
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:34
+ * @see [unknown]:0
  * @route '/docs'
  */
 export const docs = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ docs.definition = {
 
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::docs
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:34
+ * @see [unknown]:0
  * @route '/docs'
  */
 docs.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ docs.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::docs
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:34
+ * @see [unknown]:0
  * @route '/docs'
  */
 docs.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -112,7 +112,7 @@ docs.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 })
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::docs
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:34
+ * @see [unknown]:0
  * @route '/docs'
  */
 docs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -122,7 +122,7 @@ docs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
     /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::docs
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:34
+ * @see [unknown]:0
  * @route '/docs'
  */
     const docsForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -132,7 +132,7 @@ docs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
             /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::docs
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:34
+ * @see [unknown]:0
  * @route '/docs'
  */
         docsForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -141,7 +141,7 @@ docs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
             /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::docs
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:34
+ * @see [unknown]:0
  * @route '/docs'
  */
         docsForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -157,7 +157,7 @@ docs.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     docs.form = docsForm
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerAssetController::asset
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerAssetController.php:26
+ * @see [unknown]:0
  * @route '/docs/asset/{asset}'
  */
 export const asset = (args: { asset: string | number } | [asset: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -172,7 +172,7 @@ asset.definition = {
 
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerAssetController::asset
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerAssetController.php:26
+ * @see [unknown]:0
  * @route '/docs/asset/{asset}'
  */
 asset.url = (args: { asset: string | number } | [asset: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -200,7 +200,7 @@ asset.url = (args: { asset: string | number } | [asset: string | number ] | stri
 
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerAssetController::asset
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerAssetController.php:26
+ * @see [unknown]:0
  * @route '/docs/asset/{asset}'
  */
 asset.get = (args: { asset: string | number } | [asset: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -209,7 +209,7 @@ asset.get = (args: { asset: string | number } | [asset: string | number ] | stri
 })
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerAssetController::asset
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerAssetController.php:26
+ * @see [unknown]:0
  * @route '/docs/asset/{asset}'
  */
 asset.head = (args: { asset: string | number } | [asset: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -219,7 +219,7 @@ asset.head = (args: { asset: string | number } | [asset: string | number ] | str
 
     /**
 * @see \L5Swagger\Http\Controllers\SwaggerAssetController::asset
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerAssetController.php:26
+ * @see [unknown]:0
  * @route '/docs/asset/{asset}'
  */
     const assetForm = (args: { asset: string | number } | [asset: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -229,7 +229,7 @@ asset.head = (args: { asset: string | number } | [asset: string | number ] | str
 
             /**
 * @see \L5Swagger\Http\Controllers\SwaggerAssetController::asset
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerAssetController.php:26
+ * @see [unknown]:0
  * @route '/docs/asset/{asset}'
  */
         assetForm.get = (args: { asset: string | number } | [asset: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -238,7 +238,7 @@ asset.head = (args: { asset: string | number } | [asset: string | number ] | str
         })
             /**
 * @see \L5Swagger\Http\Controllers\SwaggerAssetController::asset
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerAssetController.php:26
+ * @see [unknown]:0
  * @route '/docs/asset/{asset}'
  */
         assetForm.head = (args: { asset: string | number } | [asset: string | number ] | string | number, options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -254,7 +254,7 @@ asset.head = (args: { asset: string | number } | [asset: string | number ] | str
     asset.form = assetForm
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::oauth2_callback
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:142
+ * @see [unknown]:0
  * @route '/api/oauth2-callback'
  */
 export const oauth2_callback = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -269,7 +269,7 @@ oauth2_callback.definition = {
 
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::oauth2_callback
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:142
+ * @see [unknown]:0
  * @route '/api/oauth2-callback'
  */
 oauth2_callback.url = (options?: RouteQueryOptions) => {
@@ -278,7 +278,7 @@ oauth2_callback.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::oauth2_callback
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:142
+ * @see [unknown]:0
  * @route '/api/oauth2-callback'
  */
 oauth2_callback.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -287,7 +287,7 @@ oauth2_callback.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => (
 })
 /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::oauth2_callback
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:142
+ * @see [unknown]:0
  * @route '/api/oauth2-callback'
  */
 oauth2_callback.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -297,7 +297,7 @@ oauth2_callback.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =>
 
     /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::oauth2_callback
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:142
+ * @see [unknown]:0
  * @route '/api/oauth2-callback'
  */
     const oauth2_callbackForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -307,7 +307,7 @@ oauth2_callback.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =>
 
             /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::oauth2_callback
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:142
+ * @see [unknown]:0
  * @route '/api/oauth2-callback'
  */
         oauth2_callbackForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -316,7 +316,7 @@ oauth2_callback.head = (options?: RouteQueryOptions): RouteDefinition<'head'> =>
         })
             /**
 * @see \L5Swagger\Http\Controllers\SwaggerController::oauth2_callback
- * @see vendor/darkaonline/l5-swagger/src/Http/Controllers/SwaggerController.php:142
+ * @see [unknown]:0
  * @route '/api/oauth2-callback'
  */
         oauth2_callbackForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
