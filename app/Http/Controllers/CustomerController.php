@@ -113,25 +113,12 @@ class CustomerController extends Controller
                 }
 
                 $state = Redis::hgetall(BookingKeys::getBookingKey($customerState['booking']));
-                $currentDriverID = $state['current_driver'] ?? null;
-                if ($currentDriverID) {
-                    try {
-                        Cache::lock(DriverKeys::getLockKey($currentDriverID), 10)->block(3, function () use ($currentDriverID) {
-                            $currentDriver = Redis::hgetall(DriverKeys::getStateKey($currentDriverID));
-                            if (($currentDriver['status'] ?? null) === 'notified') {
-                                Redis::hset(DriverKeys::getStateKey($currentDriverID), [
-                                    'status' => 'available',
-                                    'booking' => '',
-                                ]);
-                            }
-                        });
-                    } catch (LockTimeoutException $e) {
-                        return response()->json([
-                            'code' => 'Driver_State_Busy',
-                            'message' => 'Driver state is currently being updated. Please try again.',
-                        ], 409);
-                    }
-                }
+                if (empty($state) || in_array($state['status'], ['searching', 'notified'])) {{
+                    return response()->json([
+                        'code' => 'Invalid_Booking',
+                        'message' => "Booking is invalid or has ongoing trip.",
+                    ], 409);
+                }}
 
                 $existingBooking = Booking::find($customerState['booking']);
                 $existingBooking->update([
