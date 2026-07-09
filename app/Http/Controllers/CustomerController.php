@@ -113,12 +113,43 @@ class CustomerController extends Controller
                 }
 
                 $state = Redis::hgetall(BookingKeys::getBookingKey($customerState['booking']));
-                if (empty($state) || in_array($state['status'], ['searching', 'notified'])) {{
+                if (empty($state) || !in_array($state['status'], ['searching', 'offered'])) {
                     return response()->json([
                         'code' => 'Invalid_Booking',
                         'message' => "Booking is invalid or has ongoing trip.",
                     ], 409);
-                }}
+                }
+
+                $currentDriverID = $state['current_driver'] ?? null;
+                if ($currentDriverID && $state['status'] === 'offered') {
+                    try {
+                        Cache::lock(DriverKeys::getLockKey($currentDriverID), 10)->block(3, function () use ($currentDriverID) {
+                            $currentDriver = Redis::hgetall(DriverKeys::getStateKey($currentDriverID));
+                            
+                            if (($currentDriver['status'] ?? null) === 'notified') {
+                                Redis::hset(DriverKeys::getStateKey($currentDriverID), [
+                                    'status' => 'available',
+                                    'booking' => '',
+                                ]);
+                            } elseif (($currentDriver['status'] ?? null) === 'occupied') {
+                                throw new \Exception('Driver state changed');
+                            }
+                        });
+                    } catch (LockTimeoutException $e) {
+                        return response()->json([
+                            'code' => 'Driver_State_Busy',
+                            'message' => 'Driver state is currently being updated. Please try again.',
+                        ], 409);
+                    } catch (\Exception $e) {
+                        if ($e->getMessage() === 'Driver state changed') {
+                            return response()->json([
+                                'code' => 'Invalid_Booking',
+                                'message' => "Booking has been accepted by a driver.",
+                            ], 409);
+                        }
+                        throw $e;
+                    }
+                }
 
                 $existingBooking = Booking::find($customerState['booking']);
                 $existingBooking->update([
@@ -164,6 +195,14 @@ class CustomerController extends Controller
                 }
 
                 $state = Redis::hgetall(BookingKeys::getBookingKey($customerState['booking']));
+
+                if (empty($state) || in_array($state['status'], ['searching', 'offered'])) {
+                    return response()->json([
+                        'code' => 'Invalid_Trip_State',
+                        'message' => "Cannot cancel trip. Booking is still searching or being offered. Use cancelBooking instead.",
+                    ], 409);
+                }
+
                 $currentDriverID = $state['current_driver'] ?? null;
                 if ($currentDriverID) {
                     try {

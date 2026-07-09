@@ -412,7 +412,7 @@ class DriverController extends Controller
                 $pipe->expire(CustomerKeys::getStateKey($booking->customer_id), 600);
                 $pipe->exec();
 
-                Broadcast::event(new BookingUpdateEvent($bookingID, 'trip_ended'));
+                Broadcast::event(new BookingUpdateEvent($bookingID, 'trip_cancelled'));
 
                 return response()->json([
                     'code' => 'Trip_Cancelled',
