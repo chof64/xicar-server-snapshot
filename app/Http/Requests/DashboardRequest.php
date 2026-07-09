@@ -24,6 +24,11 @@ class DashboardRequest extends FormRequest
 
             // Capped at 100 chars — prevents unreasonably large LIKE payloads
             'search' => ['sometimes', 'nullable', 'string', 'max:100'],
+
+            'chart_view' => ['sometimes', 'nullable', 'string', 'in:day,month,year'],
+            'quarter'    => ['sometimes', 'nullable', 'integer', 'in:1,2,3,4'],
+            'month'      => ['sometimes', 'nullable', 'integer', 'min:1', 'max:12'],
+            'year'       => ['sometimes', 'nullable', 'integer', 'min:2020', 'max:2050'],
         ];
     }
 }

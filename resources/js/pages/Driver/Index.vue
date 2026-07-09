@@ -259,11 +259,11 @@ const activeRejectUid = ref(null);
 const isSubmittingReject = ref(false);
 
 const statusOptions = [
-    { label: 'Pending Registrations', value: 'pending' },
-    { label: 'Re-Approval Required', value: 're-approval' },
-    { label: 'Approved Active Drivers', value: 'approved' },
-    { label: 'Rejected Applications', value: 'rejected' },
-    { label: 'Suspended Drivers', value: 'suspended' },
+    { label: 'Pending', value: 'pending' },
+    { label: 'Re-Approval', value: 're-approval' },
+    { label: 'Approved', value: 'approved' },
+    { label: 'Rejected', value: 'rejected' },
+    { label: 'Suspended', value: 'suspended' },
     { label: 'All Drivers', value: 'all' },
 ];
 

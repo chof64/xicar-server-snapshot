@@ -32,6 +32,31 @@ class BookingsController extends Controller
             $query->whereDate('created_at', $validated['date']);
         }
 
+        if (!empty($validated['quarter'])) {
+            $quarter = (int)$validated['quarter'];
+            if ($quarter === 1) {
+                $query->whereTime('created_at', '>=', '00:00:00')
+                    ->whereTime('created_at', '<', '06:00:00');
+            } elseif ($quarter === 2) {
+                $query->whereTime('created_at', '>=', '06:00:00')
+                    ->whereTime('created_at', '<', '12:00:00');
+            } elseif ($quarter === 3) {
+                $query->whereTime('created_at', '>=', '12:00:00')
+                    ->whereTime('created_at', '<', '18:00:00');
+            } elseif ($quarter === 4) {
+                $query->whereTime('created_at', '>=', '18:00:00')
+                    ->whereTime('created_at', '<', '24:00:00');
+            }
+        }
+
+        if (!empty($validated['month'])) {
+            $query->whereMonth('created_at', $validated['month']);
+        }
+
+        if (!empty($validated['year'])) {
+            $query->whereYear('created_at', $validated['year']);
+        }
+
         if (!empty($validated['status'])) {
             $status = $validated['status'];
             if ($status === 'closed') {
