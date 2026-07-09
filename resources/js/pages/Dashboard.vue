@@ -291,7 +291,7 @@
                     >
                         <div
                             v-for="(day, idx) in chartData"
-                            :key="day.date"
+                            :key="day.date + '-' + idx"
                             class="group/bar relative flex h-full flex-1 cursor-pointer flex-col items-center justify-end"
                             @mouseenter="hoveredDay = day"
                             @mouseleave="hoveredDay = null"
