@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Redis;
+use App\Events\BookingUpdateEvent_Driver;
 
 class CustomerController extends Controller
 {
@@ -209,6 +210,8 @@ class CustomerController extends Controller
                 $pipeline->del(BookingKeys::getBookingKey($customerState['booking']));
                 $pipeline->del(CustomerKeys::getStateKey($customerID));
                 $pipeline->exec();
+
+                Broadcast::event(new BookingUpdateEvent_Driver($existingBooking->id, 'cancel_trip'));
 
                 // do penalties
 
