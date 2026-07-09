@@ -8,6 +8,7 @@ use Kreait\Laravel\Firebase\Facades\Firebase;
 use Kreait\Firebase\Messaging\CloudMessage;
 use Kreait\Firebase\Messaging\Notification;
 use App\Models\FcmToken;
+use App\Facades\Firestore;
 
 class FirebaseService
 {
@@ -21,29 +22,11 @@ class FirebaseService
             'user_id' => $userID,
             'email' => $email,
         ];
-
-        // $cacheKey = 'firebase_token_verification_' . sha1($sessionToken);
-        // return Cache::remember($cacheKey, now()->addMinutes(10), function () use ($sessionToken) {
-        //     $verifiedToken = Firebase::auth()->verifyIdToken($sessionToken, false);
-        //     $uid = $verifiedToken->claims()->get('sub');
-        //     $user = User::where('user_id', $uid)->first();
-
-        //     if (!$user) {
-        //         $user = User::create([
-        //             'user_id' => $uid,
-        //         ]);
-        //     }
-
-        //     return [
-        //         'user_id' => $uid,
-        //         'role' => $user['role'],
-        //     ];
-        // });
     }
 
     public static function createdExistingUser($userID): User
     {
-        $ridersDocument = Firebase::firestore()->database()->collection('riders')->document($userID);
+        $ridersDocument = Firestore::collection('riders')->document($userID);
         $riderSnapshot = $ridersDocument->snapshot();
 
         if ($riderSnapshot->exists()) {
@@ -58,7 +41,7 @@ class FirebaseService
             ]);
         }
 
-        $usersDocument = Firebase::firestore()->database()->collection('users')->document($userID);
+        $usersDocument = Firestore::collection('users')->document($userID);
         $userSnapshot = $usersDocument->snapshot();
 
         if ($userSnapshot->exists()) {
@@ -100,7 +83,7 @@ class FirebaseService
 
     public static function getRiderData(string $uid): Array
     {
-        $ridersDocument = Firebase::firestore()->database()->collection('riders')->document($uid);
+        $ridersDocument = Firestore::collection('riders')->document($uid);
         $riderSnapshot = $ridersDocument->snapshot();
 
         if ($riderSnapshot->exists()) {

@@ -611,6 +611,61 @@ endTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     
     endTrip.form = endTripForm
 /**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+ * @see app/Http/Controllers/DriverController.php:357
+ * @route '/api/driver/bookings/cancel-trip'
+ */
+export const cancelTrip = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: cancelTrip.url(options),
+    method: 'post',
+})
+
+cancelTrip.definition = {
+    methods: ["post"],
+    url: '/api/driver/bookings/cancel-trip',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+ * @see app/Http/Controllers/DriverController.php:357
+ * @route '/api/driver/bookings/cancel-trip'
+ */
+cancelTrip.url = (options?: RouteQueryOptions) => {
+    return cancelTrip.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+ * @see app/Http/Controllers/DriverController.php:357
+ * @route '/api/driver/bookings/cancel-trip'
+ */
+cancelTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: cancelTrip.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+ * @see app/Http/Controllers/DriverController.php:357
+ * @route '/api/driver/bookings/cancel-trip'
+ */
+    const cancelTripForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: cancelTrip.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+ * @see app/Http/Controllers/DriverController.php:357
+ * @route '/api/driver/bookings/cancel-trip'
+ */
+        cancelTripForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: cancelTrip.url(options),
+            method: 'post',
+        })
+    
+    cancelTrip.form = cancelTripForm
+/**
 * @see \App\Http\Controllers\DriverController::sendMessage
  * @see app/Http/Controllers/DriverController.php:547
  * @route '/api/driver/bookings/send-message'
@@ -665,6 +720,6 @@ sendMessage.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
         })
     
     sendMessage.form = sendMessageForm
-const DriverController = { getBookingHistory, goOnline, goOffline, updateLocation, acceptBooking, declineBooking, driverArrived, startTrip, arrivedDestination, endTrip, sendMessage }
+const DriverController = { getBookingHistory, goOnline, goOffline, updateLocation, acceptBooking, declineBooking, driverArrived, startTrip, arrivedDestination, endTrip, cancelTrip, sendMessage }
 
 export default DriverController

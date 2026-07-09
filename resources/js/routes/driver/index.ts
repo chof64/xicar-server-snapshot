@@ -1479,6 +1479,61 @@ endTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     
     endTrip.form = endTripForm
 /**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+ * @see app/Http/Controllers/DriverController.php:357
+ * @route '/api/driver/bookings/cancel-trip'
+ */
+export const cancelTrip = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: cancelTrip.url(options),
+    method: 'post',
+})
+
+cancelTrip.definition = {
+    methods: ["post"],
+    url: '/api/driver/bookings/cancel-trip',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+ * @see app/Http/Controllers/DriverController.php:357
+ * @route '/api/driver/bookings/cancel-trip'
+ */
+cancelTrip.url = (options?: RouteQueryOptions) => {
+    return cancelTrip.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+ * @see app/Http/Controllers/DriverController.php:357
+ * @route '/api/driver/bookings/cancel-trip'
+ */
+cancelTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: cancelTrip.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+ * @see app/Http/Controllers/DriverController.php:357
+ * @route '/api/driver/bookings/cancel-trip'
+ */
+    const cancelTripForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: cancelTrip.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+ * @see app/Http/Controllers/DriverController.php:357
+ * @route '/api/driver/bookings/cancel-trip'
+ */
+        cancelTripForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: cancelTrip.url(options),
+            method: 'post',
+        })
+    
+    cancelTrip.form = cancelTripForm
+/**
 * @see \App\Http\Controllers\DriverController::sendMessage
  * @see app/Http/Controllers/DriverController.php:547
  * @route '/api/driver/bookings/send-message'
@@ -1556,6 +1611,7 @@ arrived: Object.assign(arrived, arrived),
 startTrip: Object.assign(startTrip, startTrip),
 arrivedDestination: Object.assign(arrivedDestination, arrivedDestination),
 endTrip: Object.assign(endTrip, endTrip),
+cancelTrip: Object.assign(cancelTrip, cancelTrip),
 sendMessage: Object.assign(sendMessage, sendMessage),
 profilePicture: Object.assign(profilePicture, profilePicture),
 }
