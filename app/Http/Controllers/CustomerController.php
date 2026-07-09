@@ -170,10 +170,14 @@ class CustomerController extends Controller
                         Cache::lock(DriverKeys::getLockKey($currentDriverID), 10)->block(3, function () use ($currentDriverID) {
                             $currentDriver = Redis::hgetall(DriverKeys::getStateKey($currentDriverID));
                             if (($currentDriver['status'] ?? null) === 'occupied') {
-                                Redis::hset(DriverKeys::getStateKey($currentDriverID), [
+                                $pipe = Redis::pipeline();
+                                $pipe->hset(DriverKeys::getStateKey($currentDriverID), [
                                     'status' => 'available',
                                     'booking' => '',
                                 ]);
+                                $pipe->expire(DriverKeys::getStateKey($currentDriverID), 600);
+                                $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $currentDriverID);
+                                $pipe->exec();
                             }
                         });
                     } catch (LockTimeoutException $e) {

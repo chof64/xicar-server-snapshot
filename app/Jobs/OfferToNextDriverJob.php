@@ -79,6 +79,7 @@ class OfferToNextDriverJob implements ShouldQueue
                             'status' => 'notified',
                             'booking' => $booking->id,
                         ]);
+                        $pipe->persist(DriverKeys::getStateKey($driverID));
                         $pipe->exec();
 
                         return 'success';

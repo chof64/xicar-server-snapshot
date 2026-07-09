@@ -67,10 +67,10 @@
                     </button>
                 </div>
 
-                <!-- Table Content -->
                 <DataTable
-                    :value="isLoadingBookings ? [{}, {}, {}, {}, {}] : bookings?.data"
-                    class="w-full"
+                    :value="bookings?.data"
+                    class="w-full transition-opacity duration-200"
+                    :class="{ 'opacity-50 pointer-events-none': isLoadingBookings }"
                     tableClass="min-w-full divide-y divide-border"
                 >
                     <template #empty>
@@ -90,9 +90,7 @@
                     <!-- ID Column -->
                     <Column field="id" header="Booking ID">
                         <template #body="slotProps">
-                            <Skeleton v-if="isLoadingBookings" width="4rem" height="1.5rem" />
                             <span
-                                v-else
                                 class="rounded border border-border bg-muted/65 px-1.5 py-0.5 font-mono text-xs font-semibold text-muted-foreground"
                             >
                                 #{{ slotProps.data.id }}
@@ -103,11 +101,7 @@
                     <!-- Customer -->
                     <Column header="Customer">
                         <template #body="slotProps">
-                            <div v-if="isLoadingBookings" class="flex flex-col gap-1.5">
-                                <Skeleton width="7rem" height="0.8rem" />
-                                <Skeleton width="5rem" height="0.6rem" />
-                            </div>
-                            <div v-else class="flex flex-col">
+                            <div class="flex flex-col">
                                 <span class="text-xs font-semibold text-foreground">
                                     {{
                                         slotProps.data.customer
@@ -125,11 +119,7 @@
                     <!-- Driver -->
                     <Column header="Driver">
                         <template #body="slotProps">
-                            <div v-if="isLoadingBookings" class="flex flex-col gap-1.5">
-                                <Skeleton width="7rem" height="0.8rem" />
-                                <Skeleton width="5rem" height="0.6rem" />
-                            </div>
-                            <div v-else-if="slotProps.data.driver" class="flex flex-col">
+                            <div v-if="slotProps.data.driver" class="flex flex-col">
                                 <span class="text-xs font-semibold text-foreground">
                                     {{ slotProps.data.driver.first_name }}
                                     {{ slotProps.data.driver.last_name }}
@@ -151,8 +141,7 @@
                     <!-- Fare -->
                     <Column header="Fare">
                         <template #body="slotProps">
-                            <Skeleton v-if="isLoadingBookings" width="3.5rem" height="1rem" />
-                            <span v-else class="text-xs font-extrabold text-foreground">
+                            <span class="text-xs font-extrabold text-foreground">
                                 ₱{{ Number(slotProps.data.fare).toFixed(2) }}
                             </span>
                         </template>
@@ -161,8 +150,7 @@
                     <!-- Scheduled At -->
                     <Column header="Scheduled Date">
                         <template #body="slotProps">
-                            <Skeleton v-if="isLoadingBookings" width="8rem" height="0.8rem" />
-                            <span v-else class="text-xs text-muted-foreground">
+                            <span class="text-xs text-muted-foreground">
                                 {{ formatDateTime(slotProps.data.scheduled_at) }}
                             </span>
                         </template>
@@ -171,8 +159,7 @@
                     <!-- Status -->
                     <Column header="Status">
                         <template #body="slotProps">
-                            <Skeleton v-if="isLoadingBookings" width="4.5rem" height="1.4rem" class="rounded-full" />
-                            <Badge v-else :severity="severityMap[slotProps.data.status]">
+                            <Badge :severity="severityMap[slotProps.data.status]">
                                 {{ statusMap[slotProps.data.status] }}
                             </Badge>
                         </template>

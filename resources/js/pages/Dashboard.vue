@@ -1,5 +1,5 @@
 <template>
-    <AuthenticatedLayout activeRoute="admin.dashboard">
+    <AuthenticatedLayout>
         <div class="mx-auto flex max-w-7xl flex-col gap-6 p-6">
             <!-- Header section -->
             <div
@@ -294,10 +294,7 @@
                                             getBarPercentage(day.cancelled) +
                                             '%',
                                     }"
-                                    :class="[
-                                        'min-h-[4px] w-full rounded-xs bg-rose-500 transition-all duration-300',
-                                        selectedDay?.date === day.date ? 'ring-2 ring-offset-1 ring-rose-400' : ''
-                                    ]"
+                                    class="min-h-[4px] w-full rounded-xs bg-rose-500 transition-all duration-300"
                                 ></div>
 
                                 <!-- Other bar segment -->
@@ -307,10 +304,7 @@
                                         height:
                                             getBarPercentage(day.other) + '%',
                                     }"
-                                    :class="[
-                                        'min-h-[4px] w-full rounded-xs bg-slate-400 transition-all duration-300',
-                                        selectedDay?.date === day.date ? 'ring-2 ring-offset-1 ring-slate-300' : ''
-                                    ]"
+                                    class="min-h-[4px] w-full rounded-xs bg-slate-400 transition-all duration-300"
                                 ></div>
 
                                 <!-- Completed bar segment -->
@@ -321,21 +315,13 @@
                                             getBarPercentage(day.completed) +
                                             '%',
                                     }"
-                                    :class="[
-                                        'min-h-[4px] w-full rounded-xs bg-emerald-500 transition-all duration-300',
-                                        selectedDay?.date === day.date ? 'ring-2 ring-offset-1 ring-emerald-400' : ''
-                                    ]"
+                                    class="min-h-[4px] w-full rounded-xs bg-emerald-500 transition-all duration-300"
                                 ></div>
                             </div>
 
                             <!-- X-Axis label -->
                             <span
-                                :class="[
-                                    'absolute bottom-0 mt-2 text-[10px] font-medium transition-colors group-hover/bar:text-foreground',
-                                    selectedDay?.date === day.date
-                                        ? 'font-bold text-brand-blue'
-                                        : 'text-muted-foreground'
-                                ]"
+                                class="absolute bottom-0 mt-2 text-[10px] font-medium text-muted-foreground transition-colors group-hover/bar:text-foreground"
                             >
                                 {{ day.label }}
                             </span>
@@ -407,8 +393,22 @@
 
 <script setup>
 import { router, Link } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { ref, computed, onMounted, onUnmounted } from 'vue';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
+
+// Poll every 30s — matches the heartbeat timeout window.
+// Only the `stats` prop is reloaded, not the full page.
+let statsPoller;
+
+onMounted(() => {
+    statsPoller = setInterval(() => {
+        router.reload({ only: ['stats'] });
+    }, 30_000);
+});
+
+onUnmounted(() => {
+    clearInterval(statsPoller);
+});
 
 const props = defineProps({
     stats: {
