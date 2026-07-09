@@ -407,22 +407,8 @@
 
 <script setup>
 import { router, Link } from '@inertiajs/vue3';
-import { ref, computed, onMounted, onUnmounted } from 'vue';
+import { ref, computed } from 'vue';
 import AuthenticatedLayout from '@/layouts/AuthenticatedLayout.vue';
-
-// Poll every 30s — matches the heartbeat timeout window.
-// Only the `stats` prop is reloaded, not the full page.
-let statsPoller;
-
-onMounted(() => {
-    statsPoller = setInterval(() => {
-        router.reload({ only: ['stats'] });
-    }, 30_000);
-});
-
-onUnmounted(() => {
-    clearInterval(statsPoller);
-});
 
 const props = defineProps({
     stats: {

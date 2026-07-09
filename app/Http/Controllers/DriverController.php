@@ -38,7 +38,7 @@ class DriverController extends Controller
             return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($validated, $driverID, $settings) {
                 $driverState = Redis::hgetall(DriverKeys::getStateKey($driverID));
 
-                if (!empty($driverState) && $driverState['last_seen']) {
+                if (! empty($driverState) && $driverState['last_seen']) {
                     return response()->json([
                         'code' => 'Already_Online',
                         'message' => 'Driver is already online.',
@@ -62,14 +62,13 @@ class DriverController extends Controller
                     'last_seen' => now()->timestamp,
                     'booking' => '',
                 ]);
-                $pipe->expire(DriverKeys::getStateKey($driverID), 30);
+                $pipe->expire(DriverKeys::getStateKey($driverID), 600);
                 $pipe->geoadd(
                     DriverKeys::getGeoKey(),
                     $validated['longitude'],
                     $validated['latitude'],
                     $driverID
                 );
-                $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $driverID);
                 $pipe->exec();
 
                 return response()->json([
@@ -112,7 +111,6 @@ class DriverController extends Controller
                 $pipe = Redis::pipeline();
                 $pipe->del(DriverKeys::getStateKey($driverID));
                 $pipe->zrem(DriverKeys::getGeoKey(), $driverID);
-                $pipe->zrem(DriverKeys::getOnlineZSetKey(), $driverID);
                 $pipe->exec();
 
                 return response()->json([
@@ -155,7 +153,7 @@ class DriverController extends Controller
                 ]);
 
                 if ($shouldExpire) {
-                    $pipe->expire(DriverKeys::getStateKey($driverID), 30);
+                    $pipe->expire(DriverKeys::getStateKey($driverID), 600);
                 } else {
                     $pipe->persist(DriverKeys::getStateKey($driverID));
                 }
@@ -166,15 +164,9 @@ class DriverController extends Controller
                     $validated['latitude'],
                     $driverID
                 );
-
-                // Occupied drivers are pinned in the ZSet with a far-future score —
-                // they count as active even in a no-data zone. Available drivers
-                // use now() and naturally age out after 30s with no heartbeat.
-                $zsetScore = $shouldExpire ? now()->timestamp : now()->addHours(24)->timestamp;
-                $pipe->zadd(DriverKeys::getOnlineZSetKey(), $zsetScore, $driverID);
                 $pipe->exec();
 
-                if (!empty($driverState['booking'] && $driverState['status'] === 'occupied')) {
+                if (! empty($driverState['booking'] && $driverState['status'] === 'occupied')) {
                     Broadcast::event(new DriverLocationUpdatedEvent(
                         $driverState['booking'],
                         $validated['latitude'],
@@ -368,7 +360,7 @@ class DriverController extends Controller
         $driverID = $user['user_id'];
 
         try {
-            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) {
+            return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) { 
                 $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
                 if (empty($driver) || $driver['status'] != 'occupied') {
                     return response()->json([
@@ -394,7 +386,7 @@ class DriverController extends Controller
                         'status' => 'cancelled',
                         'cancelled_by' => 'driver',
                     ]);
-                    $booking->payment->update(['status' => 'cancelled']);
+                    $booking->payment->update(['status'=> 'cancelled']);
                 });
 
                 $pipe = Redis::pipeline();
@@ -416,7 +408,7 @@ class DriverController extends Controller
                     'message' => 'The trip has been cancelled.',
                 ], 200);
             });
-        } catch (LockTimeoutException $e) {
+        } catch (LockTimeoutException $e) { 
             return response()->json([
                 'code' => 'Driver_State_Busy',
                 'message' => 'Driver state is currently being updated. Please try again.',
@@ -466,10 +458,8 @@ class DriverController extends Controller
                         'rating' => 5.0,
                         'is_default' => true,
                     ]);
-                    $newAvg = Rating::whereHasMorph(
-                        'rateable',
-                        [Booking::class],
-                        fn($q) => $q->where('driver_id', $driverID)
+                    $newAvg = Rating::whereHasMorph('rateable', [Booking::class],
+                        fn ($q) => $q->where('driver_id', $driverID)
                     )->avg('rating');
                     $driverModel->driverProfile->update(['rating' => round($newAvg, 2)]);
                 });
