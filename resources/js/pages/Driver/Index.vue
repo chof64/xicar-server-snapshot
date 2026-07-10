@@ -116,10 +116,28 @@
                         </template>
                     </Column>
 
+                    <!-- Rejection Reason -->
+                    <Column v-if="params.status === 'rejected'" field="rejected_reason" header="Rejection Reason">
+                        <template #body="slotProps">
+                            <span class="text-xs font-semibold text-red-500 block max-w-[30ch] break-words whitespace-normal">
+                                {{ slotProps.data.rejected_reason || 'No reason provided' }}
+                            </span>
+                        </template>
+                    </Column>
+
+                    <!-- Rejected Date -->
+                    <Column v-if="params.status === 'rejected'" field="rejected_at" header="Rejected Date">
+                        <template #body="slotProps">
+                            <span class="text-xs text-muted-foreground">
+                                {{ formatDateTime(slotProps.data.rejected_at) }}
+                            </span>
+                        </template>
+                    </Column>
+
                     <!-- Suspension Reason -->
                     <Column v-if="params.status === 'suspended'" field="suspension_reason" header="Suspension Reason">
                         <template #body="slotProps">
-                            <span class="text-xs font-semibold text-red-500">
+                            <span class="text-xs font-semibold text-red-500 block max-w-[30ch] break-words whitespace-normal">
                                 {{ slotProps.data.suspension_reason || 'No reason provided' }}
                             </span>
                         </template>

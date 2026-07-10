@@ -104,7 +104,10 @@ class DriverAccountController extends Controller
                 'body' => $driverProfile->body_number,
                 'color' => $driverProfile->vehicle_color,
                 'type' => $driverProfile->vehicle_type,
-                'status' => $driverApplication->status,
+                'status' => $driverApplication?->status,
+                'rejected_reason' => $driverApplication?->status === 'rejected'
+                    ? $driverApplication->rejected_reason
+                    : null,
             ] : null,
         ], 200);
     }

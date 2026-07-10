@@ -28,7 +28,9 @@ class DriverApplicationResource extends JsonResource
             'active_status' => null, // null active status (online status) for now
             'suspension_reason' => $profile ? $profile->suspension_reason : null,
             'suspended_until' => $profile ? $profile->suspended_until : null,
-            'approved_at' => $this->status === 'approved' ? $this->updated_at : null,
+            'approved_at'        => $this->status === 'approved' ? $this->updated_at : null,
+            'rejected_at'        => $this->status === 'rejected' ? $this->updated_at : null,
+            'rejected_reason'    => $this->status === 'rejected' ? $this->rejected_reason : null,
         ];
     }
 }
