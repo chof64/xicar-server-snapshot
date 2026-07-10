@@ -481,12 +481,13 @@ const activeChartView = computed(() => props.filters.chart_view || 'day');
 
 const chartViewDescription = computed(() => {
     if (activeChartView.value === 'year') {
-        return 'Monthly aggregate of completed vs cancelled trips for this year.';
+        return 'Year-by-year aggregate of completed vs cancelled trips.';
     }
     if (activeChartView.value === 'month') {
-        return 'Day-by-day aggregate of completed vs cancelled trips for this month.';
+        return `Monthly aggregate of completed vs cancelled trips for ${new Date().getFullYear()}.`;
     }
-    return 'Quarterly aggregate of completed vs cancelled trips for today.';
+    const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric' }).format(new Date());
+    return `Daily aggregate of completed vs cancelled trips for ${monthName}.`;
 });
 
 const changeChartView = (view) => {
@@ -513,22 +514,12 @@ const changeChartView = (view) => {
 const onBarClick = (day) => {
     if (activeChartView.value === 'day') {
         router.visit(route('admin.bookings.index'), {
-            data: { 
-                date: day.date,
-                quarter: day.quarterIndex 
-            }
-        });
-        return;
-    }
-
-    if (activeChartView.value === 'month') {
-        router.visit(route('admin.bookings.index'), {
             data: { date: day.date }
         });
         return;
     }
 
-    if (activeChartView.value === 'year') {
+    if (activeChartView.value === 'month') {
         const parts = day.date.split('-');
         if (parts.length === 2) {
             router.visit(route('admin.bookings.index'), {
@@ -538,14 +529,18 @@ const onBarClick = (day) => {
                 }
             });
         }
+        return;
+    }
+
+    if (activeChartView.value === 'year') {
+        router.visit(route('admin.bookings.index'), {
+            data: { year: day.date }
+        });
     }
 };
 
 const shouldShowLabel = (idx) => {
-    if (activeChartView.value === 'day') return true;
-    if (activeChartView.value === 'year') return true;
-    // For month view, show every 5th label (1, 6, 11, 16, 21, 26, 31)
-    return idx % 5 === 0 || idx === props.chartData.length - 1;
+    return true;
 };
 
 const maxCount = computed(() => {
@@ -576,11 +571,11 @@ const formatDateLong = (dateString) => {
         return 'N/A';
     }
 
-    if (activeChartView.value === 'day') {
-        return `Today: ${hoveredDay.value?.label || ''}`;
+    if (activeChartView.value === 'year') {
+        return `Year ${dateString}`;
     }
 
-    if (activeChartView.value === 'year') {
+    if (activeChartView.value === 'month') {
         const parts = dateString.split('-');
         if (parts.length === 2) {
             const date = new Date(Number(parts[0]), Number(parts[1]) - 1, 1);

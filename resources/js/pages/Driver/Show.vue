@@ -544,6 +544,31 @@
                             >
                                 <span
                                     class="w-44 shrink-0 text-xs whitespace-nowrap text-muted-foreground"
+                                    >Submitted Date</span
+                                >
+                                <span
+                                    class="text-right text-sm font-medium text-foreground"
+                                    >{{ formatDateTime(app.submitted_at) }}</span
+                                >
+                            </div>
+                            <div
+                                v-if="app.approved_at"
+                                class="flex flex-row items-start justify-between gap-4 border-b border-border/50 px-5 py-3"
+                            >
+                                <span
+                                    class="w-44 shrink-0 text-xs whitespace-nowrap text-muted-foreground"
+                                    >Approved Date</span
+                                >
+                                <span
+                                    class="text-right text-sm font-medium text-foreground"
+                                    >{{ formatDateTime(app.approved_at) }}</span
+                                >
+                            </div>
+                            <div
+                                class="flex flex-row items-start justify-between gap-4 border-b border-border/50 px-5 py-3"
+                            >
+                                <span
+                                    class="w-44 shrink-0 text-xs whitespace-nowrap text-muted-foreground"
                                     >Driver License Number</span
                                 >
                                 <span

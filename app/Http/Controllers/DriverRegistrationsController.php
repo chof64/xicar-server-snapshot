@@ -12,6 +12,8 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Broadcast;
 use App\Events\Account\DriverApplicationEvent;
 use App\Jobs\SendFcmNotificationJob;
+use Illuminate\Support\Facades\Redis;
+use App\RedisKeys\DriverKeys;
 
 class DriverRegistrationsController extends Controller
 {
@@ -134,6 +136,7 @@ class DriverRegistrationsController extends Controller
                 'status' => $application->status,
                 'rejected_reason' => $application->rejected_reason,
                 'submitted_at' => $application->created_at,
+                'approved_at' => $application->status === 'approved' ? $application->updated_at : null,
                 'user' => [
                     'user_id' => $user->user_id,
                     'first_name' => $user->first_name,
@@ -406,5 +409,51 @@ class DriverRegistrationsController extends Controller
         return Inertia::render('Report/Index', [
             'reports' => $reportsCollection,
         ]);
+    }
+
+    public function tracking()
+    {
+        return Inertia::render('Driver/Tracking');
+    }
+
+    public function trackingData()
+    {
+        // Get all active driver IDs from the Redis ZSet
+        $driverIDs = Redis::zrange(DriverKeys::getOnlineZSetKey(), 0, -1);
+
+        if (empty($driverIDs)) {
+            return response()->json([]);
+        }
+
+        $drivers = [];
+
+        // Pipeline to fetch all driver states from Redis
+        $pipe = Redis::pipeline();
+        foreach ($driverIDs as $id) {
+            $pipe->hgetall(DriverKeys::getStateKey($id));
+        }
+        $states = $pipe->exec();
+
+        foreach ($states as $index => $state) {
+            if (empty($state)) {
+                continue;
+            }
+
+            // Expose the driver state details
+            $drivers[] = [
+                'id' => $driverIDs[$index],
+                'latitude' => (float)($state['latitude'] ?? 0.0),
+                'longitude' => (float)($state['longitude'] ?? 0.0),
+                'status' => $state['status'] ?? 'unknown',
+                'name' => $state['name'] ?? 'Online Driver',
+                'rating' => $state['rating'] ?? '5.0',
+                'plate' => $state['plate'] ?? 'N/A',
+                'vehicle_type' => $state['vehicle_type'] ?? 'N/A',
+                'profile_picture' => $state['profile_picture'] ?? '',
+                'customer_name' => $state['customer_name'] ?? '',
+            ];
+        }
+
+        return response()->json($drivers);
     }
 }

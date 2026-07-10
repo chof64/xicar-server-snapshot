@@ -122,6 +122,7 @@ class CustomerController extends Controller
                                 $pipe->hset(DriverKeys::getStateKey($currentDriverID), [
                                     'status' => 'available',
                                     'booking' => '',
+                                    'customer_name' => '',
                                 ]);
                                 $pipe->expire(DriverKeys::getStateKey($currentDriverID), 600);
                                 $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $currentDriverID);
@@ -190,6 +191,7 @@ class CustomerController extends Controller
                                 $pipe->hset(DriverKeys::getStateKey($currentDriverID), [
                                     'status' => 'available',
                                     'booking' => '',
+                                    'customer_name' => '',
                                 ]);
                                 $pipe->expire(DriverKeys::getStateKey($currentDriverID), 600);
                                 $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $currentDriverID);
