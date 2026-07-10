@@ -9,12 +9,13 @@ use App\Http\Controllers\Account\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
+    Route::post('/driver/verify-login', [DriverAccountController::class, 'verifyLogin'])->name('driver.verifyLogin');
+    Route::post('/driver/create-profile', [DriverAccountController::class, 'createProfile'])->name('driver.createProfile');
+    Route::get('/driver/get-profile-card', [DriverAccountController::class, 'getProfileCard'])->name('driver.getProfileCard');
+    
     Route::middleware('role:driver')->group(function () {
         // ── Routes accessible even while suspended ────────────────────────────
-        Route::post('/driver/verify-login', [DriverAccountController::class, 'verifyLogin'])->name('driver.verifyLogin');
-        Route::post('/driver/create-profile', [DriverAccountController::class, 'createProfile'])->name('driver.createProfile');
         Route::post('/driver/appeal', [DriverAccountController::class, 'submitAppeal'])->name('driver.appeal');
-        Route::get('/driver/get-profile-card', [DriverAccountController::class, 'getProfileCard'])->name('driver.getProfileCard');
         Route::get('/driver/get-user-info', [DriverAccountController::class, 'getUserInfo'])->name('driver.getUserInfo');
         Route::get('/driver/suspension-status', [DriverAccountController::class, 'getSuspensionStatus'])->name('driver.suspensionStatus');
 

@@ -32,13 +32,15 @@ class FirebaseService
         if ($riderSnapshot->exists()) {
             $riderData = $riderSnapshot->data();
 
-            return User::create([
-                'user_id' => $userID,
-                'first_name' => $riderData['firstName'],
-                'last_name' => $riderData['lastName'],
-                'phone_number' => $riderData['phone'],
-                'role' => 'driver',
-            ]);
+            return User::firstOrCreate(
+                ['user_id' => $userID],
+                [
+                    'first_name' => $riderData['firstName'] ?? '',
+                    'last_name' => $riderData['lastName'] ?? '',
+                    'phone_number' => $riderData['phone'] ?? null,
+                    'role' => 'customer',
+                ]
+            );
         }
 
         $usersDocument = Firestore::collection('users')->document($userID);
@@ -48,20 +50,25 @@ class FirebaseService
             $userData = $userSnapshot->data();
             [$firstName, $lastName] = static::splitName($userData['fullName']);
 
-            return User::create([
-                'user_id' => $userID,
-                'first_name' => $firstName,
-                'last_name' => $lastName,
-                'phone_number' => $userData['phoneNumber'],
-                'role' => 'customer',
-            ]);
+            return User::firstOrCreate(
+                ['user_id' => $userID],
+                [
+                    'first_name' => $firstName,
+                    'last_name' => $lastName,
+                    'phone_number' => $userData['phoneNumber'] ?? null,
+                    'role' => 'customer',
+                ]
+            );
         }
 
         \Log::warning("FirebaseService: User {$userID} not found. Creating default user");
 
-        return User::create([
-            'user_id' => $userID,
-        ]);
+        return User::firstOrCreate(
+            ['user_id' => $userID],
+            [
+                'role' => 'customer',
+            ]
+        );
     }
 
     private static function splitName($fullName)

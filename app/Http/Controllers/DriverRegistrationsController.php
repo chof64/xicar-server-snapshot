@@ -12,6 +12,7 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Broadcast;
 use App\Events\Account\DriverApplicationEvent;
 use App\Jobs\SendFcmNotificationJob;
+use App\Services\CampaignService;
 
 class DriverRegistrationsController extends Controller
 {
@@ -208,6 +209,12 @@ class DriverRegistrationsController extends Controller
             'status' => $request->status,
             'rejected_reason' => $request->status === 'rejected' ? $request->rejected_reason : null,
         ]);
+
+        if ($request->status === 'approved') {
+            $user = $application->driverProfile->user;
+            $user->update(['role' => 'driver']);
+            CampaignService::redeemDriverApprovalReward($user);
+        }
 
         $message = match($request->status) {
             'approved' => [
