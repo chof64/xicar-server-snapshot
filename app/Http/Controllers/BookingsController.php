@@ -33,7 +33,7 @@ class BookingsController extends Controller
         }
 
         if (!empty($validated['quarter'])) {
-            $quarter = (int)$validated['quarter'];
+            $quarter = (int) $validated['quarter'];
             if ($quarter === 1) {
                 $query->whereTime('created_at', '>=', '00:00:00')
                     ->whereTime('created_at', '<', '06:00:00');
@@ -75,11 +75,11 @@ class BookingsController extends Controller
                         ->where('first_name', 'ilike', "%{$search}%")
                         ->orWhere('last_name', 'ilike', "%{$search}%")
                 )->orWhereHas(
-                    'driver',
-                    fn($sub) => $sub
-                        ->where('first_name', 'ilike', "%{$search}%")
-                        ->orWhere('last_name', 'ilike', "%{$search}%")
-                );
+                        'driver',
+                        fn($sub) => $sub
+                            ->where('first_name', 'ilike', "%{$search}%")
+                            ->orWhere('last_name', 'ilike', "%{$search}%")
+                    );
             });
         }
 
@@ -89,10 +89,10 @@ class BookingsController extends Controller
 
         return Inertia::render('Bookings/Index', [
             'bookings' => $bookings,
-            'filters'  => [
+            'filters' => [
                 'status' => $validated['status'] ?? '',
                 'search' => $validated['search'] ?? '',
-                'date'   => $validated['date'] ?? '',
+                'date' => $validated['date'] ?? '',
             ],
         ]);
     }
