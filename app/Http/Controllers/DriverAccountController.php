@@ -181,7 +181,7 @@ class DriverAccountController extends Controller
 
         $userData = Arr::only($validated, ['first_name', 'middle_name', 'last_name', 'phone_number']);
         $userData['user_id'] = $user->uid;
-        $userData['role'] = 'driver';
+        $userData['role'] = 'customer';
 
         $driver = User::create($userData);
         $rewards = CampaignService::redeemSignupReward($driver);
