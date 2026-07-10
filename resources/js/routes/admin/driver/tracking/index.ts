@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition } from './../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::data
-* @see app/Http/Controllers/DriverRegistrationsController.php:419
+* @see app/Http/Controllers/DriverRegistrationsController.php:322
 * @route '/admin/driver/tracking/data'
 */
 export const data = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ data.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::data
-* @see app/Http/Controllers/DriverRegistrationsController.php:419
+* @see app/Http/Controllers/DriverRegistrationsController.php:322
 * @route '/admin/driver/tracking/data'
 */
 data.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ data.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::data
-* @see app/Http/Controllers/DriverRegistrationsController.php:419
+* @see app/Http/Controllers/DriverRegistrationsController.php:322
 * @route '/admin/driver/tracking/data'
 */
 data.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ data.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::data
-* @see app/Http/Controllers/DriverRegistrationsController.php:419
+* @see app/Http/Controllers/DriverRegistrationsController.php:322
 * @route '/admin/driver/tracking/data'
 */
 data.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ data.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::data
-* @see app/Http/Controllers/DriverRegistrationsController.php:419
+* @see app/Http/Controllers/DriverRegistrationsController.php:322
 * @route '/admin/driver/tracking/data'
 */
 const dataForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -55,7 +55,7 @@ const dataForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::data
-* @see app/Http/Controllers/DriverRegistrationsController.php:419
+* @see app/Http/Controllers/DriverRegistrationsController.php:322
 * @route '/admin/driver/tracking/data'
 */
 dataForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -65,7 +65,7 @@ dataForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::data
-* @see app/Http/Controllers/DriverRegistrationsController.php:419
+* @see app/Http/Controllers/DriverRegistrationsController.php:322
 * @route '/admin/driver/tracking/data'
 */
 dataForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({

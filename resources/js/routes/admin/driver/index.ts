@@ -3,7 +3,7 @@ import registration from './registration'
 import tracking6cfda0 from './tracking'
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::tracking
-* @see app/Http/Controllers/DriverRegistrationsController.php:414
+* @see app/Http/Controllers/DriverRegistrationsController.php:317
 * @route '/admin/driver/tracking'
 */
 export const tracking = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -18,7 +18,7 @@ tracking.definition = {
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::tracking
-* @see app/Http/Controllers/DriverRegistrationsController.php:414
+* @see app/Http/Controllers/DriverRegistrationsController.php:317
 * @route '/admin/driver/tracking'
 */
 tracking.url = (options?: RouteQueryOptions) => {
@@ -27,7 +27,7 @@ tracking.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::tracking
-* @see app/Http/Controllers/DriverRegistrationsController.php:414
+* @see app/Http/Controllers/DriverRegistrationsController.php:317
 * @route '/admin/driver/tracking'
 */
 tracking.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -37,7 +37,7 @@ tracking.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::tracking
-* @see app/Http/Controllers/DriverRegistrationsController.php:414
+* @see app/Http/Controllers/DriverRegistrationsController.php:317
 * @route '/admin/driver/tracking'
 */
 tracking.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -47,7 +47,7 @@ tracking.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::tracking
-* @see app/Http/Controllers/DriverRegistrationsController.php:414
+* @see app/Http/Controllers/DriverRegistrationsController.php:317
 * @route '/admin/driver/tracking'
 */
 const trackingForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -57,7 +57,7 @@ const trackingForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> =
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::tracking
-* @see app/Http/Controllers/DriverRegistrationsController.php:414
+* @see app/Http/Controllers/DriverRegistrationsController.php:317
 * @route '/admin/driver/tracking'
 */
 trackingForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
@@ -67,7 +67,7 @@ trackingForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 
 /**
 * @see \App\Http\Controllers\DriverRegistrationsController::tracking
-* @see app/Http/Controllers/DriverRegistrationsController.php:414
+* @see app/Http/Controllers/DriverRegistrationsController.php:317
 * @route '/admin/driver/tracking'
 */
 trackingForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
