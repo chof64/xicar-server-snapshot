@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Permission\Traits\HasRoles;
+use \Illuminate\Support\Facades\Cache;
 
 class User extends Model
 {
@@ -42,6 +43,15 @@ class User extends Model
             if ($user->role !== 'admin') {
                 $user->credit()->create();
             }
+        });
+
+        static::updated(function (User $user) {
+            Cache::forget($user->user_id);
+        });
+        
+
+        static::deleted(function (User $user) {
+            Cache::forget($user->user_id);
         });
     }
 
