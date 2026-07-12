@@ -147,10 +147,10 @@ const createTooltipContent = (driver) => {
                     <span class="text-slate-400">Vehicle:</span>
                     <span class="text-slate-700 dark:text-slate-300 font-bold">${driver.vehicle_type}</span>
                 </div>
-                ${driver.customer_name ? `
+                ${(driver.status === 'occupied' || driver.customer_name) ? `
                 <div class="flex justify-between items-center gap-4 border-t border-slate-100 dark:border-slate-800 pt-1 mt-0.5">
                     <span class="text-slate-400">Customer:</span>
-                    <span class="text-slate-800 dark:text-slate-200 font-bold">${driver.customer_name}</span>
+                    <span class="text-slate-800 dark:text-slate-200 font-bold">${driver.customer_name || 'Active Passenger'}</span>
                 </div>` : ''}
             </div>
         </div>
