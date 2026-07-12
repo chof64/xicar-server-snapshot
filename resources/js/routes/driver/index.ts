@@ -111,61 +111,6 @@ createProfile.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => (
     
     createProfile.form = createProfileForm
 /**
-* @see \App\Http\Controllers\DriverAccountController::appeal
- * @see app/Http/Controllers/DriverAccountController.php:502
- * @route '/api/driver/appeal'
- */
-export const appeal = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: appeal.url(options),
-    method: 'post',
-})
-
-appeal.definition = {
-    methods: ["post"],
-    url: '/api/driver/appeal',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::appeal
- * @see app/Http/Controllers/DriverAccountController.php:502
- * @route '/api/driver/appeal'
- */
-appeal.url = (options?: RouteQueryOptions) => {
-    return appeal.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::appeal
- * @see app/Http/Controllers/DriverAccountController.php:502
- * @route '/api/driver/appeal'
- */
-appeal.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: appeal.url(options),
-    method: 'post',
-})
-
-    /**
-* @see \App\Http\Controllers\DriverAccountController::appeal
- * @see app/Http/Controllers/DriverAccountController.php:502
- * @route '/api/driver/appeal'
- */
-    const appealForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: appeal.url(options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\DriverAccountController::appeal
- * @see app/Http/Controllers/DriverAccountController.php:502
- * @route '/api/driver/appeal'
- */
-        appealForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: appeal.url(options),
-            method: 'post',
-        })
-    
-    appeal.form = appealForm
-/**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
  * @see app/Http/Controllers/DriverAccountController.php:91
  * @route '/api/driver/get-profile-card'
@@ -867,6 +812,61 @@ getOrcr.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
     
     getOrcr.form = getOrcrForm
+/**
+* @see \App\Http\Controllers\DriverAccountController::appeal
+ * @see app/Http/Controllers/DriverAccountController.php:502
+ * @route '/api/driver/appeal'
+ */
+export const appeal = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: appeal.url(options),
+    method: 'post',
+})
+
+appeal.definition = {
+    methods: ["post"],
+    url: '/api/driver/appeal',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\DriverAccountController::appeal
+ * @see app/Http/Controllers/DriverAccountController.php:502
+ * @route '/api/driver/appeal'
+ */
+appeal.url = (options?: RouteQueryOptions) => {
+    return appeal.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverAccountController::appeal
+ * @see app/Http/Controllers/DriverAccountController.php:502
+ * @route '/api/driver/appeal'
+ */
+appeal.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: appeal.url(options),
+    method: 'post',
+})
+
+    /**
+* @see \App\Http\Controllers\DriverAccountController::appeal
+ * @see app/Http/Controllers/DriverAccountController.php:502
+ * @route '/api/driver/appeal'
+ */
+    const appealForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+        action: appeal.url(options),
+        method: 'post',
+    })
+
+            /**
+* @see \App\Http\Controllers\DriverAccountController::appeal
+ * @see app/Http/Controllers/DriverAccountController.php:502
+ * @route '/api/driver/appeal'
+ */
+        appealForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+            action: appeal.url(options),
+            method: 'post',
+        })
+    
+    appeal.form = appealForm
 /**
 * @see \App\Http\Controllers\DriverController::getBookingHistory
  * @see app/Http/Controllers/DriverController.php:547
@@ -1591,7 +1591,6 @@ sendMessage.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 const driver = {
     verifyLogin: Object.assign(verifyLogin, verifyLogin),
 createProfile: Object.assign(createProfile, createProfile),
-appeal: Object.assign(appeal, appeal),
 getProfileCard: Object.assign(getProfileCard, getProfileCard),
 getUserInfo: Object.assign(getUserInfo, getUserInfo),
 suspensionStatus: Object.assign(suspensionStatus, suspensionStatus),
@@ -1601,6 +1600,7 @@ getLicensePlate: Object.assign(getLicensePlate, getLicensePlate),
 getVehiclePhoto: Object.assign(getVehiclePhoto, getVehiclePhoto),
 getLtfrbFranchise: Object.assign(getLtfrbFranchise, getLtfrbFranchise),
 getOrcr: Object.assign(getOrcr, getOrcr),
+appeal: Object.assign(appeal, appeal),
 getBookingHistory: Object.assign(getBookingHistory, getBookingHistory),
 goOnline: Object.assign(goOnline, goOnline),
 goOffline: Object.assign(goOffline, goOffline),

@@ -10,6 +10,10 @@ use Illuminate\Support\Arr;
 use Kreait\Firebase\Exception\Auth\EmailExists;
 use Kreait\Firebase\Exception\AuthException;
 use Kreait\Firebase\Exception\FirebaseException;
+use Illuminate\Support\Facades\Redis;
+use App\RedisKeys\CustomerKeys;
+use App\RedisKeys\BookingKeys;
+use Illuminate\Support\Facades\URL;
 
 class CustomerAccountController extends Controller
 {
@@ -77,10 +81,43 @@ class CustomerAccountController extends Controller
         $user = User::find($user['user_id']);
         $rewards = CampaignService::redeemLoginReward($user);
 
+        $activeBooking = null;
+        $customerState = Redis::hgetall(CustomerKeys::getStateKey($user->user_id));
+
+        if (!empty($customerState['booking'])) {
+        $bookingID = $customerState['booking'];
+        $bookingState = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
+        if (!empty($bookingState)) {
+            $driver = null;
+            if (!empty($bookingState['driver'])) {
+                $driver = User::with('driverProfile')->find($bookingState['driver']);
+            }
+
+            $activeBooking = [
+                'booking_id' => $bookingID,
+                'status' => $bookingState['status'],
+                'driver_details' => $driver ? [
+                    'first_name' => $driver->first_name,
+                    'last_name' => $driver->last_name,
+                    'rating' => $driver->driverProfile->rating,
+                    'vehicle_type' => $driver->driverProfile->vehicle_type,
+                    'vehicle_color' => $driver->driverProfile->vehicle_color,
+                    'license_plate_number' => $driver->driverProfile->license_plate_number,
+                    'profile_picture_link' => URL::temporarySignedRoute(
+                        'driver.profile-picture.signed',
+                        now()->addHours(2),
+                        ['driverID' => $driver->id]
+                    ),
+                ] : null,
+            ];
+        }
+    }
+
         return response()->json([
             'type' => 'Login_Success',
             'message' => 'Account logged in successfully',
             'rewards' => $rewards,
+            'active_booking' => $activeBooking,
         ], 200);
     }
 }
