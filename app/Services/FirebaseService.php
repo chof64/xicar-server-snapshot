@@ -26,61 +26,12 @@ class FirebaseService
 
     public static function createdExistingUser($userID): User
     {
-        $ridersDocument = Firestore::collection('riders')->document($userID);
-        $riderSnapshot = $ridersDocument->snapshot();
-
-        if ($riderSnapshot->exists()) {
-            $riderData = $riderSnapshot->data();
-
-            return User::firstOrCreate(
-                ['user_id' => $userID],
-                [
-                    'first_name' => $riderData['firstName'] ?? '',
-                    'last_name' => $riderData['lastName'] ?? '',
-                    'phone_number' => $riderData['phone'] ?? null,
-                    'role' => 'customer',
-                ]
-            );
-        }
-
-        $usersDocument = Firestore::collection('users')->document($userID);
-        $userSnapshot = $usersDocument->snapshot();
-
-        if ($userSnapshot->exists()) {
-            $userData = $userSnapshot->data();
-            [$firstName, $lastName] = static::splitName($userData['fullName']);
-
-            return User::firstOrCreate(
-                ['user_id' => $userID],
-                [
-                    'first_name' => $firstName,
-                    'last_name' => $lastName,
-                    'phone_number' => $userData['phoneNumber'] ?? null,
-                    'role' => 'customer',
-                ]
-            );
-        }
-
-        \Log::warning("FirebaseService: User {$userID} not found. Creating default user");
-
         return User::firstOrCreate(
             ['user_id' => $userID],
             [
                 'role' => 'customer',
             ]
         );
-    }
-
-    private static function splitName($fullName)
-    {
-        $parts = explode(' ', trim($fullName));
-        if (count($parts) === 1) {
-            return [$parts[0], ''];
-        }
-        $lastName = array_pop($parts);
-        $firstName = implode(' ', $parts);
-
-        return [$firstName, $lastName];
     }
 
     public static function getUser(string $email)
