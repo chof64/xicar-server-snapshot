@@ -40,7 +40,7 @@ class DriverAccountController extends Controller
             $driverApplication = $driverProfile->driverApplication;
             if (!$driverApplication) {
                 $driverApplication = $driverProfile->driverApplication()->create();
-            } elseif ($isUpdate && $driverApplication->status === 'approved') {
+            } elseif ($isUpdate) {
                 $driverApplication->update(['status' => 're-approval']);
             }
 
@@ -184,7 +184,7 @@ class DriverAccountController extends Controller
 
         $userData = Arr::only($validated, ['first_name', 'middle_name', 'last_name', 'phone_number']);
         $userData['user_id'] = $user->uid;
-        $userData['role'] = 'driver';
+        $userData['role'] = 'customer';
 
         $driver = User::create($userData);
         $rewards = CampaignService::redeemSignupReward($driver);

@@ -5,15 +5,15 @@ import profilePicture from './profile-picture'
 * @see app/Http/Controllers/DriverAccountController.php:199
 * @route '/api/driver/verify-login'
 */
-export const verifyLogin = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+export const verifyLogin = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: verifyLogin.url(options),
-    method: 'get',
+    method: 'post',
 })
 
 verifyLogin.definition = {
-    methods: ["get","head"],
+    methods: ["post"],
     url: '/api/driver/verify-login',
-} satisfies RouteDefinition<["get","head"]>
+} satisfies RouteDefinition<["post"]>
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::verifyLogin
@@ -29,9 +29,9 @@ verifyLogin.url = (options?: RouteQueryOptions) => {
 * @see app/Http/Controllers/DriverAccountController.php:199
 * @route '/api/driver/verify-login'
 */
-verifyLogin.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+verifyLogin.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: verifyLogin.url(options),
-    method: 'get',
+    method: 'post',
 })
 
 /**
@@ -39,19 +39,9 @@ verifyLogin.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 * @see app/Http/Controllers/DriverAccountController.php:199
 * @route '/api/driver/verify-login'
 */
-verifyLogin.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: verifyLogin.url(options),
-    method: 'head',
-})
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::verifyLogin
-* @see app/Http/Controllers/DriverAccountController.php:199
-* @route '/api/driver/verify-login'
-*/
-const verifyLoginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+const verifyLoginForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: verifyLogin.url(options),
-    method: 'get',
+    method: 'post',
 })
 
 /**
@@ -59,24 +49,9 @@ const verifyLoginForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'
 * @see app/Http/Controllers/DriverAccountController.php:199
 * @route '/api/driver/verify-login'
 */
-verifyLoginForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
+verifyLoginForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
     action: verifyLogin.url(options),
-    method: 'get',
-})
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::verifyLogin
-* @see app/Http/Controllers/DriverAccountController.php:199
-* @route '/api/driver/verify-login'
-*/
-verifyLoginForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-    action: verifyLogin.url({
-        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-            _method: 'HEAD',
-            ...(options?.query ?? options?.mergeQuery ?? {}),
-        }
-    }),
-    method: 'get',
+    method: 'post',
 })
 
 verifyLogin.form = verifyLoginForm
@@ -136,62 +111,6 @@ createProfileForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'pos
 })
 
 createProfile.form = createProfileForm
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::appeal
-* @see app/Http/Controllers/DriverAccountController.php:505
-* @route '/api/driver/appeal'
-*/
-export const appeal = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: appeal.url(options),
-    method: 'post',
-})
-
-appeal.definition = {
-    methods: ["post"],
-    url: '/api/driver/appeal',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::appeal
-* @see app/Http/Controllers/DriverAccountController.php:505
-* @route '/api/driver/appeal'
-*/
-appeal.url = (options?: RouteQueryOptions) => {
-    return appeal.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::appeal
-* @see app/Http/Controllers/DriverAccountController.php:505
-* @route '/api/driver/appeal'
-*/
-appeal.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: appeal.url(options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::appeal
-* @see app/Http/Controllers/DriverAccountController.php:505
-* @route '/api/driver/appeal'
-*/
-const appealForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: appeal.url(options),
-    method: 'post',
-})
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::appeal
-* @see app/Http/Controllers/DriverAccountController.php:505
-* @route '/api/driver/appeal'
-*/
-appealForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-    action: appeal.url(options),
-    method: 'post',
-})
-
-appeal.form = appealForm
 
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfileCard
@@ -923,6 +842,62 @@ getOrcrForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => 
 getOrcr.form = getOrcrForm
 
 /**
+* @see \App\Http\Controllers\DriverAccountController::appeal
+* @see app/Http/Controllers/DriverAccountController.php:505
+* @route '/api/driver/appeal'
+*/
+export const appeal = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: appeal.url(options),
+    method: 'post',
+})
+
+appeal.definition = {
+    methods: ["post"],
+    url: '/api/driver/appeal',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\DriverAccountController::appeal
+* @see app/Http/Controllers/DriverAccountController.php:505
+* @route '/api/driver/appeal'
+*/
+appeal.url = (options?: RouteQueryOptions) => {
+    return appeal.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverAccountController::appeal
+* @see app/Http/Controllers/DriverAccountController.php:505
+* @route '/api/driver/appeal'
+*/
+appeal.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: appeal.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\DriverAccountController::appeal
+* @see app/Http/Controllers/DriverAccountController.php:505
+* @route '/api/driver/appeal'
+*/
+const appealForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: appeal.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\DriverAccountController::appeal
+* @see app/Http/Controllers/DriverAccountController.php:505
+* @route '/api/driver/appeal'
+*/
+appealForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: appeal.url(options),
+    method: 'post',
+})
+
+appeal.form = appealForm
+
+/**
 * @see \App\Http\Controllers\DriverController::getBookingHistory
 * @see app/Http/Controllers/DriverController.php:586
 * @route '/api/driver/bookings/get-history'
@@ -1544,6 +1519,62 @@ endTripForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 endTrip.form = endTripForm
 
 /**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+* @see app/Http/Controllers/DriverController.php:403
+* @route '/api/driver/bookings/cancel-trip'
+*/
+export const cancelTrip = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: cancelTrip.url(options),
+    method: 'post',
+})
+
+cancelTrip.definition = {
+    methods: ["post"],
+    url: '/api/driver/bookings/cancel-trip',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+* @see app/Http/Controllers/DriverController.php:403
+* @route '/api/driver/bookings/cancel-trip'
+*/
+cancelTrip.url = (options?: RouteQueryOptions) => {
+    return cancelTrip.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+* @see app/Http/Controllers/DriverController.php:403
+* @route '/api/driver/bookings/cancel-trip'
+*/
+cancelTrip.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: cancelTrip.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+* @see app/Http/Controllers/DriverController.php:403
+* @route '/api/driver/bookings/cancel-trip'
+*/
+const cancelTripForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: cancelTrip.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\DriverController::cancelTrip
+* @see app/Http/Controllers/DriverController.php:403
+* @route '/api/driver/bookings/cancel-trip'
+*/
+cancelTripForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
+    action: cancelTrip.url(options),
+    method: 'post',
+})
+
+cancelTrip.form = cancelTripForm
+
+/**
 * @see \App\Http\Controllers\DriverController::sendMessage
 * @see app/Http/Controllers/DriverController.php:599
 * @route '/api/driver/bookings/send-message'
@@ -1602,7 +1633,6 @@ sendMessage.form = sendMessageForm
 const driver = {
     verifyLogin: Object.assign(verifyLogin, verifyLogin),
     createProfile: Object.assign(createProfile, createProfile),
-    appeal: Object.assign(appeal, appeal),
     getProfileCard: Object.assign(getProfileCard, getProfileCard),
     getUserInfo: Object.assign(getUserInfo, getUserInfo),
     suspensionStatus: Object.assign(suspensionStatus, suspensionStatus),
@@ -1612,6 +1642,7 @@ const driver = {
     getVehiclePhoto: Object.assign(getVehiclePhoto, getVehiclePhoto),
     getLtfrbFranchise: Object.assign(getLtfrbFranchise, getLtfrbFranchise),
     getOrcr: Object.assign(getOrcr, getOrcr),
+    appeal: Object.assign(appeal, appeal),
     getBookingHistory: Object.assign(getBookingHistory, getBookingHistory),
     goOnline: Object.assign(goOnline, goOnline),
     goOffline: Object.assign(goOffline, goOffline),
@@ -1622,6 +1653,7 @@ const driver = {
     startTrip: Object.assign(startTrip, startTrip),
     arrivedDestination: Object.assign(arrivedDestination, arrivedDestination),
     endTrip: Object.assign(endTrip, endTrip),
+    cancelTrip: Object.assign(cancelTrip, cancelTrip),
     sendMessage: Object.assign(sendMessage, sendMessage),
     profilePicture: Object.assign(profilePicture, profilePicture),
 }

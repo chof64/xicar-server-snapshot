@@ -132,7 +132,7 @@ class DriverController extends Controller
                     ], 409);
                 }
 
-                if ($driverState['status'] != 'available') {
+                if ($driverState['status'] !== 'available') {
                     return response()->json([
                         'code' => 'Driver_Busy',
                         'message' => 'Driver is still busy. Cannot go offline',
@@ -230,7 +230,7 @@ class DriverController extends Controller
         try {
             return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($bookingID, $driverID) {
                 $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
-                if (empty($driver) || $driver['status'] != 'notified') {
+                if (empty($driver) || $driver['status'] !== 'notified') {
                     return response()->json([
                         'code' => 'Invalid_Driver',
                         'message' => 'The current driver is at invalid state',
@@ -238,7 +238,7 @@ class DriverController extends Controller
                 }
 
                 $state = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
-                if (empty($state) || $state['current_driver'] != $driverID || $state['status'] != 'offered') {
+                if (empty($state) || $state['current_driver'] !== $driverID || $state['status'] != 'offered') {
                     return response()->json([
                         'code' => 'Invalid_Booking',
                         'message' => 'The requested booking is at invalid state',
@@ -306,7 +306,7 @@ class DriverController extends Controller
         try {
             return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID, $bookingID) {
                 $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
-                if (empty($driver) || $driver['status'] != 'notified') {
+                if (empty($driver) || $driver['status'] !== 'notified') {
                     return response()->json([
                         'code' => 'Invalid_Driver',
                         'message' => 'The current driver is at invalid state',
@@ -364,7 +364,7 @@ class DriverController extends Controller
         try {
             return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) {
                 $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
-                if (empty($driver) || $driver['status'] != 'occupied') {
+                if (empty($driver) || $driver['status'] !== 'occupied') {
                     return response()->json([
                         'code' => 'Invalid_Driver',
                         'message' => 'The current driver is at invalid state',
@@ -374,7 +374,7 @@ class DriverController extends Controller
                 $bookingID = $driver['booking'];
 
                 $state = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
-                if (empty($state) || $state['status'] != 'on_the_way') {
+                if (empty($state) || $state['status'] !== 'on_the_way') {
                     return response()->json([
                         'code' => 'Invalid_Booking',
                         'message' => 'The current booking is at invalid state',
@@ -408,7 +408,7 @@ class DriverController extends Controller
         try {
             return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) { 
                 $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
-                if (empty($driver) || $driver['status'] != 'occupied') {
+                if (empty($driver) || $driver['status'] !== 'occupied') {
                     return response()->json([
                         'code' => 'Invalid_Driver',
                         'message' => 'The current driver is at invalid state',
@@ -450,7 +450,7 @@ class DriverController extends Controller
                 $pipe->expire(CustomerKeys::getStateKey($booking->customer_id), 600);
                 $pipe->exec();
 
-                Broadcast::event(new BookingUpdateEvent($bookingID, 'trip_ended'));
+                Broadcast::event(new BookingUpdateEvent($bookingID, 'trip_cancelled'));
 
                 return response()->json([
                     'code' => 'Trip_Cancelled',
@@ -473,7 +473,7 @@ class DriverController extends Controller
         try {
             return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID, $settings) {
                 $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
-                if (empty($driver) || $driver['status'] != 'occupied') {
+                if (empty($driver) || $driver['status'] !== 'occupied') {
                     return response()->json([
                         'code' => 'Invalid_Driver',
                         'message' => 'The current driver is at invalid state',
@@ -483,7 +483,7 @@ class DriverController extends Controller
                 $bookingID = $driver['booking'];
 
                 $state = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
-                if (empty($state) || $state['status'] != 'trip_started') {
+                if (empty($state) || $state['status'] !== 'trip_started') {
                     return response()->json([
                         'code' => 'Invalid_Booking',
                         'message' => 'The current booking is at invalid state',
@@ -551,7 +551,7 @@ class DriverController extends Controller
         try {
             return Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($driverID) {
                 $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
-                if (empty($driver) || $driver['status'] != 'occupied') {
+                if (empty($driver) || $driver['status'] !== 'occupied') {
                     return response()->json([
                         'code' => 'Invalid_Driver',
                         'message' => 'The current driver is at invalid state',
@@ -561,7 +561,7 @@ class DriverController extends Controller
                 $bookingID = $driver['booking'];
 
                 $state = Redis::hgetall(BookingKeys::getBookingKey($bookingID));
-                if (empty($state) || $state['status'] != 'on_the_way') {
+                if (empty($state) || $state['status'] !== 'on_the_way') {
                     return response()->json([
                         'code' => 'Invalid_Booking',
                         'message' => 'The current booking is at invalid state',

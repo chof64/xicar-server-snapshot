@@ -33,6 +33,17 @@ class CampaignService
         return $results;
     }
 
+    public static function redeemDriverApprovalReward(User $user)
+    {
+        $results = [];
+        $eligibleCampaigns = CreditCampaign::active()->forRole($user->role)->forTrigger('driver_approval')->get();
+        foreach ($eligibleCampaigns as $campaign) {
+            $results[] = static::redeem($user, $campaign);
+        }
+        
+        return $results;
+    }
+
     public static function redeem(User $user, CreditCampaign $campaign)
     {
         $userID = $user['user_id'];
@@ -51,7 +62,7 @@ class CampaignService
                     ];
                 }
 
-                if ($campaign->target_role != 'all' && $campaign->target_role !== $user->role) {
+                if ($campaign->target_role !== 'all' && $campaign->target_role !== $user->role) {
                     return [
                         'result' => 'fail',
                         'message' => 'Cannot redeem this campaign',

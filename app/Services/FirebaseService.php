@@ -8,6 +8,7 @@ use Kreait\Laravel\Firebase\Facades\Firebase;
 use Kreait\Firebase\Messaging\CloudMessage;
 use Kreait\Firebase\Messaging\Notification;
 use App\Models\FcmToken;
+use App\Facades\Firestore;
 
 class FirebaseService
 {
@@ -21,76 +22,16 @@ class FirebaseService
             'user_id' => $userID,
             'email' => $email,
         ];
-
-        // $cacheKey = 'firebase_token_verification_' . sha1($sessionToken);
-        // return Cache::remember($cacheKey, now()->addMinutes(10), function () use ($sessionToken) {
-        //     $verifiedToken = Firebase::auth()->verifyIdToken($sessionToken, false);
-        //     $uid = $verifiedToken->claims()->get('sub');
-        //     $user = User::where('user_id', $uid)->first();
-
-        //     if (!$user) {
-        //         $user = User::create([
-        //             'user_id' => $uid,
-        //         ]);
-        //     }
-
-        //     return [
-        //         'user_id' => $uid,
-        //         'role' => $user['role'],
-        //     ];
-        // });
     }
 
     public static function createdExistingUser($userID): User
     {
-        $ridersDocument = Firebase::firestore()->database()->collection('riders')->document($userID);
-        $riderSnapshot = $ridersDocument->snapshot();
-
-        if ($riderSnapshot->exists()) {
-            $riderData = $riderSnapshot->data();
-
-            return User::create([
-                'user_id' => $userID,
-                'first_name' => $riderData['firstName'],
-                'last_name' => $riderData['lastName'],
-                'phone_number' => $riderData['phone'],
-                'role' => 'driver',
-            ]);
-        }
-
-        $usersDocument = Firebase::firestore()->database()->collection('users')->document($userID);
-        $userSnapshot = $usersDocument->snapshot();
-
-        if ($userSnapshot->exists()) {
-            $userData = $userSnapshot->data();
-            [$firstName, $lastName] = static::splitName($userData['fullName']);
-
-            return User::create([
-                'user_id' => $userID,
-                'first_name' => $firstName,
-                'last_name' => $lastName,
-                'phone_number' => $userData['phoneNumber'],
+        return User::firstOrCreate(
+            ['user_id' => $userID],
+            [
                 'role' => 'customer',
-            ]);
-        }
-
-        \Log::warning("FirebaseService: User {$userID} not found. Creating default user");
-
-        return User::create([
-            'user_id' => $userID,
-        ]);
-    }
-
-    private static function splitName($fullName)
-    {
-        $parts = explode(' ', trim($fullName));
-        if (count($parts) === 1) {
-            return [$parts[0], ''];
-        }
-        $lastName = array_pop($parts);
-        $firstName = implode(' ', $parts);
-
-        return [$firstName, $lastName];
+            ]
+        );
     }
 
     public static function getUser(string $email)
@@ -100,7 +41,7 @@ class FirebaseService
 
     public static function getRiderData(string $uid): Array
     {
-        $ridersDocument = Firebase::firestore()->database()->collection('riders')->document($uid);
+        $ridersDocument = Firestore::collection('riders')->document($uid);
         $riderSnapshot = $ridersDocument->snapshot();
 
         if ($riderSnapshot->exists()) {

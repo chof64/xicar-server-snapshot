@@ -14,16 +14,16 @@ class SystemSeeder extends Seeder
     public function run(): void
     {
 
-        CreditCampaign::firstOrCreate(
+        CreditCampaign::updateOrCreate(
             [
                 'name' => 'Beta Test Reward',
                 'target_role' => 'driver',
             ],
             [
                 'amount' => 1500.00,
-                'trigger_type' => 'signup',
-                'starts_at' => now(),
-                'ends_at' => now()->addDays(14),
+                'trigger_type' => 'driver_approval',
+                'starts_at' => '2026-07-01 00:00:00',
+                'ends_at' => '2026-07-31 23:59:59',
             ]
         );
 

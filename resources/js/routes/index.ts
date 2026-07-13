@@ -219,7 +219,7 @@ logout.form = logoutForm
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::createUserAccount
-* @see app/Http/Controllers/CustomerAccountController.php:16
+* @see app/Http/Controllers/CustomerAccountController.php:20
 * @route '/api/create-user-account'
 */
 export const createUserAccount = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -234,7 +234,7 @@ createUserAccount.definition = {
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::createUserAccount
-* @see app/Http/Controllers/CustomerAccountController.php:16
+* @see app/Http/Controllers/CustomerAccountController.php:20
 * @route '/api/create-user-account'
 */
 createUserAccount.url = (options?: RouteQueryOptions) => {
@@ -243,7 +243,7 @@ createUserAccount.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::createUserAccount
-* @see app/Http/Controllers/CustomerAccountController.php:16
+* @see app/Http/Controllers/CustomerAccountController.php:20
 * @route '/api/create-user-account'
 */
 createUserAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -253,7 +253,7 @@ createUserAccount.post = (options?: RouteQueryOptions): RouteDefinition<'post'> 
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::createUserAccount
-* @see app/Http/Controllers/CustomerAccountController.php:16
+* @see app/Http/Controllers/CustomerAccountController.php:20
 * @route '/api/create-user-account'
 */
 const createUserAccountForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -263,7 +263,7 @@ const createUserAccountForm = (options?: RouteQueryOptions): RouteFormDefinition
 
 /**
 * @see \App\Http\Controllers\CustomerAccountController::createUserAccount
-* @see app/Http/Controllers/CustomerAccountController.php:16
+* @see app/Http/Controllers/CustomerAccountController.php:20
 * @route '/api/create-user-account'
 */
 createUserAccountForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

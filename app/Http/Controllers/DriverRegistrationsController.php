@@ -15,6 +15,7 @@ use App\Events\Account\DriverApplicationEvent;
 use App\Jobs\SendFcmNotificationJob;
 use Illuminate\Support\Facades\Redis;
 use App\RedisKeys\DriverKeys;
+use App\Services\CampaignService;
 
 class DriverRegistrationsController extends Controller
 {
@@ -66,14 +67,14 @@ class DriverRegistrationsController extends Controller
         $application = DriverApplication::whereHas('driverProfile', function ($query) use ($uid) {
             $query->where('user_id', $uid);
         })->with([
-            'driverProfile.user',
-            'driverProfile.profilePictureAttachment',
-            'driverProfile.driverLicenseAttachment',
-            'driverProfile.licensePlateAttachment',
-            'driverProfile.vehiclePhotoAttachment',
-            'driverProfile.ltfrbFranchiseAttachment',
-            'driverProfile.orcrAttachment',
-        ])->firstOrFail();
+                    'driverProfile.user',
+                    'driverProfile.profilePictureAttachment',
+                    'driverProfile.driverLicenseAttachment',
+                    'driverProfile.licensePlateAttachment',
+                    'driverProfile.vehiclePhotoAttachment',
+                    'driverProfile.ltfrbFranchiseAttachment',
+                    'driverProfile.orcrAttachment',
+                ])->firstOrFail();
 
         return Inertia::render('Driver/Show', [
             'driverApplication' => (new DriverApplicationDetailResource($application))->resolve(),
@@ -115,7 +116,13 @@ class DriverRegistrationsController extends Controller
             'rejected_reason' => $request->status === 'rejected' ? $request->rejected_reason : null,
         ]);
 
-        $message = match($request->status) {
+        if ($request->status === 'approved') {
+            $user = $application->driverProfile->user;
+            $user->update(['role' => 'driver']);
+            CampaignService::redeemDriverApprovalReward($user);
+        }
+
+        $message = match ($request->status) {
             'approved' => [
                 'title' => 'Application Approved',
                 'body' => 'Your driver application has been approved! You can now go online and start accepting bookings.',
@@ -345,8 +352,8 @@ class DriverRegistrationsController extends Controller
             // Expose the driver state details
             $drivers[] = [
                 'id' => $driverIDs[$index],
-                'latitude' => (float)($state['latitude'] ?? 0.0),
-                'longitude' => (float)($state['longitude'] ?? 0.0),
+                'latitude' => (float) ($state['latitude'] ?? 0.0),
+                'longitude' => (float) ($state['longitude'] ?? 0.0),
                 'status' => $state['status'] ?? 'unknown',
                 'name' => $state['name'] ?? 'Online Driver',
                 'rating' => $state['rating'] ?? '5.0',

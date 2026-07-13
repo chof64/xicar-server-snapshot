@@ -31,16 +31,11 @@ class ForgotPasswordController extends Controller
 
         $user = User::find($uid);
         if (!$user) {
-            $user = FirebaseService::getRiderData($uid);
-        }
-
-        if (empty($user)) {
             \Log::error("Missing Data Error on id: {$uid}");
             return response()->json([
                 'type' => 'System_Error',
             ], 500);
         }
-
         $success = M360::sendOTP($user['phone_number'], 'forgotPassword');
 
         if (!$success) {
@@ -77,10 +72,6 @@ class ForgotPasswordController extends Controller
 
         $user = User::find($uid);
         if (!$user) {
-            $user = FirebaseService::getRiderData($uid);
-        }
-
-        if (empty($user)) {
             \Log::error("Missing Data Error on id: {$uid}");
             return response()->json([
                 'type' => 'System_Error',

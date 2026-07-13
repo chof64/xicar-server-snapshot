@@ -9,21 +9,24 @@ use App\Http\Controllers\Account\AuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
+    Route::post('/driver/verify-login', [DriverAccountController::class, 'verifyLogin'])->name('driver.verifyLogin');
+    Route::post('/driver/create-profile', [DriverAccountController::class, 'createProfile'])->name('driver.createProfile');
+    Route::get('/driver/get-profile-card', [DriverAccountController::class, 'getProfileCard'])->name('driver.getProfileCard');
+
+    
+    Route::get('/driver/get-user-info', [DriverAccountController::class, 'getUserInfo'])->name('driver.getUserInfo');
+    Route::get('/driver/suspension-status', [DriverAccountController::class, 'getSuspensionStatus'])->name('driver.suspensionStatus');
+
+    Route::get('/driver/get-profile-picture', [DriverAccountController::class, 'getProfilePicture'])->name('driver.getProfilePicture');
+    Route::get('/driver/get-driver-license', [DriverAccountController::class, 'getDriverLicense'])->name('driver.getDriverLicense');
+    Route::get('/driver/get-license-plate', [DriverAccountController::class, 'getLicensePlate'])->name('driver.getLicensePlate');
+    Route::get('/driver/get-vehicle-photo', [DriverAccountController::class, 'getVehiclePhoto'])->name('driver.getVehiclePhoto');
+    Route::get('/driver/get-ltfrb-franchise', [DriverAccountController::class, 'getLtfrbFranchise'])->name('driver.getLtfrbFranchise');
+    Route::get('/driver/get-orcr', [DriverAccountController::class, 'getorcr'])->name('driver.getOrcr');
+    
     Route::middleware('role:driver')->group(function () {
         // ── Routes accessible even while suspended ────────────────────────────
-        Route::get('/driver/verify-login', [DriverAccountController::class, 'verifyLogin'])->name('driver.verifyLogin');
-        Route::post('/driver/create-profile', [DriverAccountController::class, 'createProfile'])->name('driver.createProfile');
         Route::post('/driver/appeal', [DriverAccountController::class, 'submitAppeal'])->name('driver.appeal');
-        Route::get('/driver/get-profile-card', [DriverAccountController::class, 'getProfileCard'])->name('driver.getProfileCard');
-        Route::get('/driver/get-user-info', [DriverAccountController::class, 'getUserInfo'])->name('driver.getUserInfo');
-        Route::get('/driver/suspension-status', [DriverAccountController::class, 'getSuspensionStatus'])->name('driver.suspensionStatus');
-
-        Route::get('/driver/get-profile-picture', [DriverAccountController::class, 'getProfilePicture'])->name('driver.getProfilePicture');
-        Route::get('/driver/get-driver-license', [DriverAccountController::class, 'getDriverLicense'])->name('driver.getDriverLicense');
-        Route::get('/driver/get-license-plate', [DriverAccountController::class, 'getLicensePlate'])->name('driver.getLicensePlate');
-        Route::get('/driver/get-vehicle-photo', [DriverAccountController::class, 'getVehiclePhoto'])->name('driver.getVehiclePhoto');
-        Route::get('/driver/get-ltfrb-franchise', [DriverAccountController::class, 'getLtfrbFranchise'])->name('driver.getLtfrbFranchise');
-        Route::get('/driver/get-orcr', [DriverAccountController::class, 'getorcr'])->name('driver.getOrcr');
 
         Route::get('/driver/bookings/get-history', [DriverController::class, 'getBookingHistory'])->name('driver.getBookingHistory');
 
@@ -39,12 +42,15 @@ Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
             Route::post('/driver/bookings/start-trip', [DriverController::class, 'startTrip'])->name('driver.startTrip');
             Route::post('/driver/bookings/arrived-destination', [DriverController::class, 'arrivedDestination'])->name('driver.arrivedDestination');
             Route::post('/driver/bookings/end-trip', [DriverController::class, 'endTrip'])->name('driver.endTrip');
+            Route::post('/driver/bookings/cancel-trip', [DriverController::class, 'cancelTrip'])->name('driver.cancelTrip');
             Route::post('/driver/bookings/send-message', [DriverController::class, 'sendMessage'])->name('driver.sendMessage');
         });
     });
 
     Route::middleware('role:customer')->group(function () {
-        Route::get('/customer/verify-login', [CustomerAccountController::class, 'verifyLogin'])->name('customer.verifyLogin');
+        Route::get('/customer/get-user-info', [CustomerAccountController::class, 'getUserInfo'])->name('customer.getUserInfo');
+        Route::post('/customer/update-profile', [CustomerAccountController::class, 'updateCustomerProfile'])->name('customer.updateProfile');
+        Route::post('/customer/verify-login', [CustomerAccountController::class, 'verifyLogin'])->name('customer.verifyLogin');
 
         Route::post('/customer/create-booking', [CustomerController::class, 'createBooking'])->name('customer.createBooking');
         Route::post('/customer/cancel-booking', [CustomerController::class, 'cancelBooking'])->name('customer.cancelBooking');
