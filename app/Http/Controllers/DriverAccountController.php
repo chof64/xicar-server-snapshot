@@ -40,7 +40,7 @@ class DriverAccountController extends Controller
             $driverApplication = $driverProfile->driverApplication;
             if (!$driverApplication) {
                 $driverApplication = $driverProfile->driverApplication()->create();
-            } elseif ($isUpdate && $driverApplication->status === 'approved') {
+            } elseif ($isUpdate) {
                 $driverApplication->update(['status' => 're-approval']);
             }
 
