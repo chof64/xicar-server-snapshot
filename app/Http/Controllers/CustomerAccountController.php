@@ -82,7 +82,7 @@ class CustomerAccountController extends Controller
 
         $validated = $request->validate([
             'first_name' => ['required', 'string'],
-            'middle_name' => ['required', 'string'],
+            'middle_name' => ['nullable', 'string'],
             'last_name' => ['required', 'string'],
             'phone_number' => ['required', 'regex:/^(09|\+639)\d{9}$/'],
         ]);
