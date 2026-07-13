@@ -48,6 +48,7 @@ Route::middleware(['firebase.auth', 'maintenance'])->group(function () {
     });
 
     Route::middleware('role:customer')->group(function () {
+        Route::get('/customer/get-user-info', [CustomerAccountController::class, 'getUserInfo'])->name('customer.getUserInfo');
         Route::post('/customer/update-profile', [CustomerAccountController::class, 'updateCustomerProfile'])->name('customer.updateProfile');
         Route::post('/customer/verify-login', [CustomerAccountController::class, 'verifyLogin'])->name('customer.verifyLogin');
 

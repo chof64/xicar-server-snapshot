@@ -153,4 +153,20 @@ class CustomerAccountController extends Controller
             'active_booking' => $activeBooking,
         ], 200);
     }
+
+    public function getUserInfo(Request $request)
+    {
+        $validated = $request->validate([
+            'phone_number' => ['required', 'string'],
+        ]);
+
+        $user = $request->user();
+        $user = User::find($user['user_id']);
+
+        return response()->json([
+            'first_name' => $user->user_name,
+            'last_name' => $user->last_name,
+            'phone_number' => $user->phone_number,
+        ], 200);
+    }
 }
