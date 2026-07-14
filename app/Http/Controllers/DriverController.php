@@ -54,22 +54,13 @@ class DriverController extends Controller
                     ], 403);
                 }
 
-                $driverData = User::with([
-                    'driverProfile.profilePictureAttachment',
-                    'driverProfile.driverServiceTypes.serviceType'
-                ])->find($driverID);
+                $driverData = User::with('driverProfile.profilePictureAttachment')->find($driverID);
 
                 $profile = $driverData->driverProfile;
                 $name = $driverData->first_name . ' ' . $driverData->last_name;
                 $rating = $profile ? (string) ($profile->rating ?? 5.0) : '5.0';
                 $plate = $profile ? (string) ($profile->license_plate_number ?? 'N/A') : 'N/A';
-
-                $vehicleType = 'N/A';
-                if ($profile && $profile->driverServiceTypes->isNotEmpty()) {
-                    $vehicleType = $profile->driverServiceTypes->map(function ($dst) {
-                        return $dst->serviceType ? $dst->serviceType->name : '';
-                    })->filter()->implode(', ') ?: 'N/A';
-                }
+                $vehicleType = $profile ? ($profile->vehicle_type ?? 'N/A') : 'N/A';
 
                 $profilePictureUrl = '';
                 if ($profile && $profile->profilePictureAttachment) {
