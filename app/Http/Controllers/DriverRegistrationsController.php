@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\DriverApplicationDetailResource;
 use App\Http\Resources\DriverApplicationResource;
 use App\Models\Attachment;
 use App\Models\DriverApplication;
@@ -12,6 +13,8 @@ use Inertia\Inertia;
 use Illuminate\Support\Facades\Broadcast;
 use App\Events\Account\DriverApplicationEvent;
 use App\Jobs\SendFcmNotificationJob;
+use Illuminate\Support\Facades\Redis;
+use App\RedisKeys\DriverKeys;
 use App\Services\CampaignService;
 
 class DriverRegistrationsController extends Controller
@@ -73,105 +76,8 @@ class DriverRegistrationsController extends Controller
                     'driverProfile.orcrAttachment',
                 ])->firstOrFail();
 
-        $profile = $application->driverProfile;
-        $user = $profile->user;
-        $appeal = \App\Models\Appeal::where('user_id', $uid)->where('status', 'pending')->first();
-
-        $suspensions = $profile->suspensionHistories()->orderBy('created_at', 'desc')->get()->map(function ($history) {
-            return [
-                'id' => $history->id,
-                'reason' => $history->reason,
-                'duration_days' => $history->duration_days,
-                'suspended_until' => $history->suspended_until,
-                'created_at' => $history->created_at,
-            ];
-        });
-
-        $reports = \App\Models\Report::where('reportable_type', \App\Models\Booking::class)
-            ->whereHasMorph('reportable', [\App\Models\Booking::class], function ($query) use ($uid) {
-                $query->where('driver_id', $uid);
-            })
-            ->get()
-            ->map(function ($report) {
-                $reporter = User::find($report->reporter_id);
-                return [
-                    'id' => $report->id,
-                    'reporter_name' => $reporter ? "{$reporter->first_name} {$reporter->last_name}" : 'Anonymous Customer',
-                    'report_type' => $report->report_type,
-                    'description' => $report->description,
-                    'status' => $report->status,
-                    'created_at' => $report->created_at,
-                ];
-            });
-
-        $ratings = \App\Models\Rating::whereHasMorph('rateable', [\App\Models\Booking::class], function ($query) use ($uid) {
-            $query->where('driver_id', $uid);
-        })->get()->map(function ($rating) {
-            $customer = User::find($rating->user_id);
-            return [
-                'id' => $rating->id,
-                'customer_name' => $customer ? "{$customer->first_name} {$customer->last_name}" : 'Anonymous Customer',
-                'rating' => $rating->rating,
-                'review' => $rating->review,
-                'created_at' => $rating->created_at,
-            ];
-        });
-
         return Inertia::render('Driver/Show', [
-            'driverApplication' => [
-                'uid' => $user->user_id,
-                'id' => $user->user_id, // keep id mapping to user_id for compatibility
-                'appeal' => $appeal ? [
-                    'id' => $appeal->id,
-                    'message' => $appeal->message,
-                    'status' => $appeal->status,
-                    'submitted_at' => $appeal->created_at,
-                ] : null,
-                'suspension_history' => $suspensions,
-                'reports' => $reports,
-                'ratings' => $ratings,
-                'application_status' => $application->status, // driver application status
-                'active_status' => null, // null active status (online status) for now
-                'status' => $application->status,
-                'rejected_reason' => $application->rejected_reason,
-                'submitted_at' => $application->created_at,
-                'user' => [
-                    'user_id' => $user->user_id,
-                    'first_name' => $user->first_name,
-                    'middle_name' => $user->middle_name,
-                    'last_name' => $user->last_name,
-                    'phone_number' => $user->phone_number,
-                    'role' => $user->role,
-                    'status' => ($profile->suspended_until && \Carbon\Carbon::parse($profile->suspended_until)->isFuture()) ? 'suspended' : $user->status,
-                    'registered_at' => $user->created_at,
-                ],
-                'driver_profile' => [
-                    'driver_license_number' => $profile->driver_license_number,
-                    'ltfrb_case_number' => $profile->ltfrb_case_number,
-                    'home_address' => $profile->home_address,
-                    'city' => $profile->city,
-                    'province' => $profile->province,
-                    'zip_code' => $profile->zip_code,
-                    'vehicle_type' => $profile->vehicle_type,
-                    'license_plate_number' => $profile->license_plate_number,
-                    'vehicle_color' => $profile->vehicle_color,
-                    'body_number' => $profile->body_number,
-                    'vehicle_registration_date' => $profile->vehicle_registration_date,
-                    'rating' => $profile->rating,
-
-                    // Suspension info
-                    'suspended_until' => $profile->suspended_until,
-                    'suspension_reason' => $profile->suspension_reason,
-
-                    // Attachments URLs
-                    'profile_picture_url' => $profile->profilePictureAttachment?->url,
-                    'driver_license_url' => $profile->driverLicenseAttachment?->url,
-                    'license_plate_url' => $profile->licensePlateAttachment?->url,
-                    'vehicle_photo_url' => $profile->vehiclePhotoAttachment?->url,
-                    'ltfrb_franchise_url' => $profile->ltfrbFranchiseAttachment?->url,
-                    'orcr_url' => $profile->orcrAttachment?->url,
-                ],
-            ],
+            'driverApplication' => (new DriverApplicationDetailResource($application))->resolve(),
         ]);
     }
 
@@ -216,7 +122,7 @@ class DriverRegistrationsController extends Controller
             CampaignService::redeemDriverApprovalReward($user);
         }
 
-        $message = match($request->status) {
+        $message = match ($request->status) {
             'approved' => [
                 'title' => 'Application Approved',
                 'body' => 'Your driver application has been approved! You can now go online and start accepting bookings.',
@@ -413,5 +319,51 @@ class DriverRegistrationsController extends Controller
         return Inertia::render('Report/Index', [
             'reports' => $reportsCollection,
         ]);
+    }
+
+    public function tracking()
+    {
+        return Inertia::render('Driver/Tracking');
+    }
+
+    public function trackingData()
+    {
+        // Get all active driver IDs from the Redis ZSet
+        $driverIDs = Redis::zrange(DriverKeys::getOnlineZSetKey(), 0, -1);
+
+        if (empty($driverIDs)) {
+            return response()->json([]);
+        }
+
+        $drivers = [];
+
+        // Pipeline to fetch all driver states from Redis
+        $pipe = Redis::pipeline();
+        foreach ($driverIDs as $id) {
+            $pipe->hgetall(DriverKeys::getStateKey($id));
+        }
+        $states = $pipe->exec();
+
+        foreach ($states as $index => $state) {
+            if (empty($state)) {
+                continue;
+            }
+
+            // Expose the driver state details
+            $drivers[] = [
+                'id' => $driverIDs[$index],
+                'latitude' => (float) ($state['latitude'] ?? 0.0),
+                'longitude' => (float) ($state['longitude'] ?? 0.0),
+                'status' => $state['status'] ?? 'unknown',
+                'name' => $state['name'] ?? 'Online Driver',
+                'rating' => $state['rating'] ?? '5.0',
+                'plate' => $state['plate'] ?? 'N/A',
+                'vehicle_type' => $state['vehicle_type'] ?? 'N/A',
+                'profile_picture' => $state['profile_picture'] ?? '',
+                'customer_name' => $state['customer_name'] ?? '',
+            ];
+        }
+
+        return response()->json($drivers);
     }
 }

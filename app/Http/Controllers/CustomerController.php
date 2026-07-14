@@ -130,6 +130,7 @@ class CustomerController extends Controller
                                 Redis::hset(DriverKeys::getStateKey($currentDriverID), [
                                     'status' => 'available',
                                     'booking' => '',
+                                    'customer_name' => '',
                                 ]);
                             } elseif (($currentDriver['status'] ?? null) === 'occupied') {
                                 throw new \Exception('Driver state changed');
@@ -213,6 +214,7 @@ class CustomerController extends Controller
                                 $pipe->hset(DriverKeys::getStateKey($currentDriverID), [
                                     'status' => 'available',
                                     'booking' => '',
+                                    'customer_name' => '',
                                 ]);
                                 $pipe->expire(DriverKeys::getStateKey($currentDriverID), 600);
                                 $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $currentDriverID);

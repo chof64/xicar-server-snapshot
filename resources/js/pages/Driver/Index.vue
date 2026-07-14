@@ -20,6 +20,7 @@
                     <div class="flex flex-row items-center gap-4 flex-1">
                         <InputGroup class="max-w-xl">
                             <Select
+                                v-if="params.status !== 'suspended'"
                                 v-model="params.status"
                                 :options="statusOptions"
                                 optionLabel="label"
@@ -98,7 +99,7 @@
                     </Column>
 
                     <!-- Date Submitted -->
-                    <Column field="submitted_at" header="Submitted Date">
+                    <Column v-if="params.status !== 'approved' && params.status !== 'suspended'" field="submitted_at" header="Submitted Date">
                         <template #body="slotProps">
                             <span class="text-xs text-muted-foreground">
                                 {{ formatDateTime(slotProps.data.submitted_at) }}
@@ -106,8 +107,53 @@
                         </template>
                     </Column>
 
+                    <!-- Approved Date -->
+                    <Column v-if="params.status === 'approved'" field="approved_at" header="Approved Date">
+                        <template #body="slotProps">
+                            <span class="text-xs text-muted-foreground">
+                                {{ formatDateTime(slotProps.data.approved_at) }}
+                            </span>
+                        </template>
+                    </Column>
+
+                    <!-- Rejection Reason -->
+                    <Column v-if="params.status === 'rejected'" field="rejected_reason" header="Rejection Reason">
+                        <template #body="slotProps">
+                            <span class="text-xs font-semibold text-red-500 block max-w-[30ch] break-words whitespace-normal">
+                                {{ slotProps.data.rejected_reason || 'No reason provided' }}
+                            </span>
+                        </template>
+                    </Column>
+
+                    <!-- Rejected Date -->
+                    <Column v-if="params.status === 'rejected'" field="rejected_at" header="Rejected Date">
+                        <template #body="slotProps">
+                            <span class="text-xs text-muted-foreground">
+                                {{ formatDateTime(slotProps.data.rejected_at) }}
+                            </span>
+                        </template>
+                    </Column>
+
+                    <!-- Suspension Reason -->
+                    <Column v-if="params.status === 'suspended'" field="suspension_reason" header="Suspension Reason">
+                        <template #body="slotProps">
+                            <span class="text-xs font-semibold text-red-500 block max-w-[30ch] break-words whitespace-normal">
+                                {{ slotProps.data.suspension_reason || 'No reason provided' }}
+                            </span>
+                        </template>
+                    </Column>
+
+                    <!-- Suspended Until -->
+                    <Column v-if="params.status === 'suspended'" field="suspended_until" header="Suspended Until">
+                        <template #body="slotProps">
+                            <span class="text-xs text-muted-foreground">
+                                {{ formatDateTime(slotProps.data.suspended_until) }}
+                            </span>
+                        </template>
+                    </Column>
+
                     <!-- Registration Status Badge -->
-                    <Column field="status" header="Status">
+                    <Column v-if="params.status !== 'suspended'" field="status" header="Status">
                         <template #body="slotProps">
                             <Badge :severity="severityMap[slotProps.data.status]">
                                 {{ statusMap[slotProps.data.status] }}
@@ -259,12 +305,10 @@ const activeRejectUid = ref(null);
 const isSubmittingReject = ref(false);
 
 const statusOptions = [
-    { label: 'Pending Registrations', value: 'pending' },
-    { label: 'Re-Approval Required', value: 're-approval' },
-    { label: 'Approved Active Drivers', value: 'approved' },
-    { label: 'Rejected Applications', value: 'rejected' },
-    { label: 'Suspended Drivers', value: 'suspended' },
-    { label: 'All Drivers', value: 'all' },
+    { label: 'Pending', value: 'pending' },
+    { label: 'Re-Approval', value: 're-approval' },
+    { label: 'Approved', value: 'approved' },
+    { label: 'Rejected', value: 'rejected' },
 ];
 
 const params = ref({

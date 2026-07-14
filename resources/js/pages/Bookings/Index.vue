@@ -49,14 +49,14 @@
 
                 <!-- Active Date Filter Banner -->
                 <div
-                    v-if="selectedDay || params.date"
+                    v-if="params.date || params.month || params.year"
                     id="bookings-table"
                     class="flex items-center justify-between border-b border-brand-blue/20 bg-brand-blue/5 px-5 py-2.5"
                 >
                     <div class="flex items-center gap-2 text-xs">
                         <i class="pi pi-calendar text-brand-blue" />
                         <span class="font-semibold text-foreground">Showing trips for:</span>
-                        <span class="font-bold text-brand-blue">{{ formatDateLong(params.date) }}</span>
+                        <span class="font-bold text-brand-blue">{{ activeFilterText }}</span>
                     </div>
                     <button
                         class="flex items-center gap-1 rounded-md px-2 py-1 text-xs text-muted-foreground transition hover:bg-border hover:text-foreground cursor-pointer"
@@ -283,8 +283,27 @@ const formatDateLong = (dateString) => {
     }).format(new Date(dateString));
 };
 
+const activeFilterText = computed(() => {
+    if (params.value.date) {
+        return formatDateLong(params.value.date);
+    }
+    if (params.value.month && params.value.year) {
+        const date = new Date(Number(params.value.year), Number(params.value.month) - 1, 1);
+        return new Intl.DateTimeFormat('en-US', {
+            month: 'long',
+            year: 'numeric',
+        }).format(date);
+    }
+    if (params.value.year) {
+        return `Year ${params.value.year}`;
+    }
+    return '';
+});
+
 const clearDateFilter = () => {
     params.value.date = '';
+    params.value.month = '';
+    params.value.year = '';
     fetchData();
 };
 
@@ -302,6 +321,8 @@ const params = ref({
     search: props.filters.search || '',
     status: props.filters.status || '',
     date: props.filters.date || '',
+    month: props.filters.month || '',
+    year: props.filters.year || '',
 });
 
 const onSearch = () => {

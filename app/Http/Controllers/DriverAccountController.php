@@ -40,7 +40,7 @@ class DriverAccountController extends Controller
             $driverApplication = $driverProfile->driverApplication;
             if (!$driverApplication) {
                 $driverApplication = $driverProfile->driverApplication()->create();
-            } elseif ($isUpdate && $driverApplication->status === 'approved') {
+            } elseif ($isUpdate) {
                 $driverApplication->update(['status' => 're-approval']);
             }
 
@@ -104,7 +104,10 @@ class DriverAccountController extends Controller
                 'body' => $driverProfile->body_number,
                 'color' => $driverProfile->vehicle_color,
                 'type' => $driverProfile->vehicle_type,
-                'status' => $driverApplication->status,
+                'status' => $driverApplication?->status,
+                'rejected_reason' => $driverApplication?->status === 'rejected'
+                    ? $driverApplication->rejected_reason
+                    : null,
             ] : null,
         ], 200);
     }

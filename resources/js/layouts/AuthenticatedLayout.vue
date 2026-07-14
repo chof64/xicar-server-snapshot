@@ -206,10 +206,15 @@ const menus = ref([
                 routeParams: { status: 'pending' },
             },
             {
-                label: 'Active Drivers',
-                icon: 'pi pi-car',
+                label: 'Suspended Drivers',
+                icon: 'pi pi-ban',
                 routeName: 'admin.driver.registration.index',
-                routeParams: { status: 'approved' },
+                routeParams: { status: 'suspended' },
+            },
+            {
+                label: 'Driver Live Tracking',
+                icon: 'pi pi-car',
+                routeName: 'admin.driver.tracking',
             },
             {
                 label: 'Reports',

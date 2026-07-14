@@ -54,6 +54,21 @@ class DriverController extends Controller
                     ], 403);
                 }
 
+                $driverData = User::with('driverProfile.profilePictureAttachment')->find($driverID);
+
+                $profile = $driverData->driverProfile;
+                $name = $driverData->first_name . ' ' . $driverData->last_name;
+                $rating = $profile ? (string) ($profile->rating ?? 5.0) : '5.0';
+                $plate = $profile ? (string) ($profile->license_plate_number ?? 'N/A') : 'N/A';
+                $vehicleType = $profile ? ($profile->vehicle_type ?? 'N/A') : 'N/A';
+
+                $profilePictureUrl = '';
+                if ($profile && $profile->profilePictureAttachment) {
+                    $profilePictureUrl = route('admin.driver.registration.attachment', ['id' => $profile->profilePictureAttachment->id]);
+                } else {
+                    $profilePictureUrl = "https://ui-avatars.com/api/?name=" . urlencode($name) . "&background=0D8ABC&color=fff";
+                }
+
                 $pipe = Redis::pipeline();
                 $pipe->hset(DriverKeys::getStateKey($driverID), [
                     'status' => 'available',
@@ -61,6 +76,12 @@ class DriverController extends Controller
                     'longitude' => $validated['longitude'],
                     'last_seen' => now()->timestamp,
                     'booking' => '',
+                    'name' => $name,
+                    'rating' => $rating,
+                    'plate' => $plate,
+                    'vehicle_type' => $vehicleType,
+                    'profile_picture' => $profilePictureUrl,
+                    'customer_name' => '',
                 ]);
                 $pipe->expire(DriverKeys::getStateKey($driverID), 600);
                 $pipe->geoadd(
@@ -215,11 +236,16 @@ class DriverController extends Controller
                     ], 404);
                 }
 
-                $booking = Booking::find($bookingID);
+                $booking = Booking::with('customer')->find($bookingID);
                 $booking->update([
                     'status' => 'in_progress',
                     'driver_id' => $driverID,
                 ]);
+
+                $customerName = '';
+                if ($booking->customer) {
+                    $customerName = $booking->customer->first_name . ' ' . $booking->customer->last_name;
+                }
 
                 $driverData = User::with('driverProfile')->find($driverID);
 
@@ -227,6 +253,7 @@ class DriverController extends Controller
                 $pipe->hset(DriverKeys::getStateKey($driverID), [
                     'status' => 'occupied',
                     'booking' => $bookingID,
+                    'customer_name' => $customerName,
                 ]);
                 $pipe->persist(DriverKeys::getStateKey($driverID));
                 $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->addHours(24)->timestamp, $driverID);
@@ -298,6 +325,7 @@ class DriverController extends Controller
                 $pipe->hset(DriverKeys::getStateKey($driverID), [
                     'status' => 'available',
                     'booking' => '',
+                    'customer_name' => '',
                 ]);
                 $pipe->expire(DriverKeys::getStateKey($driverID), 600);
                 $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $driverID);
@@ -406,6 +434,7 @@ class DriverController extends Controller
                 $pipe->hset(DriverKeys::getStateKey($driverID), [
                     'status' => 'available',
                     'booking' => '',
+                    'customer_name' => '',
                 ]);
                 $pipe->expire(DriverKeys::getStateKey($driverID), 600);
                 $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $driverID);
@@ -483,6 +512,7 @@ class DriverController extends Controller
                 $pipe->hset(DriverKeys::getStateKey($driverID), [
                     'status' => 'available',
                     'booking' => '',
+                    'customer_name' => '',
                 ]);
                 $pipe->expire(DriverKeys::getStateKey($driverID), 600);
                 $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $driverID);

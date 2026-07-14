@@ -41,6 +41,7 @@ class DriverResponseTimeoutJob implements ShouldQueue
                 $pipe->hset(DriverKeys::getStateKey($this->driverID), [
                     'status' => 'available',
                     'booking' => '',
+                    'customer_name' => '',
                 ]);
                 $pipe->expire(DriverKeys::getStateKey($this->driverID), 600);
                 $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $this->driverID);

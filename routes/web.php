@@ -19,6 +19,8 @@ Route::post('/admin/driver/registration/{uid}/suspend', [DriverRegistrationsCont
 Route::post('/admin/driver/registration/{uid}/unsuspend', [DriverRegistrationsController::class, 'unsuspend'])->name('admin.driver.registration.unsuspend');
 Route::post('/admin/driver/registration/{uid}/appeal/resolve', [DriverRegistrationsController::class, 'resolveAppeal'])->name('admin.driver.registration.appeal.resolve');
 Route::get('/admin/reports', [DriverRegistrationsController::class, 'reportsIndex'])->name('admin.reports.index');
+Route::get('/admin/driver/tracking', [DriverRegistrationsController::class, 'tracking'])->name('admin.driver.tracking');
+Route::get('/admin/driver/tracking/data', [DriverRegistrationsController::class, 'trackingData'])->name('admin.driver.tracking.data');
 
 Route::middleware('firebase.auth')->group(function () {
     Route::get('/test/auth-test', [MiddlewareTestController::class, 'authIndex'])->name('test.auth.index');
