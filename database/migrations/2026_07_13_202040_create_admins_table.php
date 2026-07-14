@@ -11,11 +11,12 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('driver_applications', function (Blueprint $table) {
+        Schema::create('admins', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('driver_profile_id');
-            $table->enum('status', ['pending', 're-approval', 'approved', 'rejected'])->default('pending');
-            $table->mediumText('rejected_reason')->nullable();
+            $table->string('username')->unique();
+            $table->string('password');
+            $table->unsignedBigInteger('token_version');
+            $table->enum('status', ['active', 'disabled'])->default('active');
             $table->timestamps();
             $table->softDeletes();
         });
@@ -26,6 +27,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('driver_applications');
+        Schema::dropIfExists('admins');
     }
 };

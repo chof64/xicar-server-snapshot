@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 
 class M360
 {
-    public static function sendOTP(string $phoneNumber, string $type): bool
+    public function sendOTP(string $phoneNumber, string $type)
     {
         $secretKey = config('m360.secret');
         $requestID = config('m360.request');
@@ -19,7 +19,7 @@ class M360
             return false;
         }
 
-        $otp = rand(100000, 999999);
+        $otp = random_int(100000, 999999);
         $message = "Your Xicar OTP is: {$otp}. Do not share it to others.";
 
         Cache::put("otp/{$type}/{$phoneNumber}", hash('sha256', $otp), now()->addMinutes(5));
@@ -43,15 +43,13 @@ class M360
                 return true;
             }
 
-            Log::error('M360 API Error: ' . $response->body());
-            return false;
+            throw new \Exception('M360 API Error: ' . $response->body());
         } catch (\Exception $e) {
-            Log::error('M360 Exception: ' . $e->getMessage());
-            return false;
+            throw new \Exception('M360 Exception: ' . $e->getMessage());
         }
     }
 
-    public static function verifyOTP(string $phoneNumber, string $submittedOtp, string $type): bool
+    public function verifyOTP(string $phoneNumber, string $submittedOtp, string $type): bool
     {
         $cacheKey = "otp/{$type}/{$phoneNumber}";
         $storedOtp = Cache::get($cacheKey);

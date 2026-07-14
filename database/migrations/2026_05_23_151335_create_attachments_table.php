@@ -14,7 +14,8 @@ return new class extends Migration
         Schema::create('attachments', function (Blueprint $table) {
             $table->id();
             $table->morphs('attachmentable');
-            $table->string('filename');
+            $table->string('type');
+            $table->enum('visibility', ['public', 'private']);
             $table->string('file_path');
             $table->softDeletes();
         });

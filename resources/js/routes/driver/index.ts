@@ -1,60 +1,4 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
-import profilePicture from './profile-picture'
-/**
-* @see \App\Http\Controllers\DriverAccountController::verifyLogin
- * @see app/Http/Controllers/DriverAccountController.php:196
- * @route '/api/driver/verify-login'
- */
-export const verifyLogin = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: verifyLogin.url(options),
-    method: 'post',
-})
-
-verifyLogin.definition = {
-    methods: ["post"],
-    url: '/api/driver/verify-login',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::verifyLogin
- * @see app/Http/Controllers/DriverAccountController.php:196
- * @route '/api/driver/verify-login'
- */
-verifyLogin.url = (options?: RouteQueryOptions) => {
-    return verifyLogin.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::verifyLogin
- * @see app/Http/Controllers/DriverAccountController.php:196
- * @route '/api/driver/verify-login'
- */
-verifyLogin.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: verifyLogin.url(options),
-    method: 'post',
-})
-
-    /**
-* @see \App\Http\Controllers\DriverAccountController::verifyLogin
- * @see app/Http/Controllers/DriverAccountController.php:196
- * @route '/api/driver/verify-login'
- */
-    const verifyLoginForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: verifyLogin.url(options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\DriverAccountController::verifyLogin
- * @see app/Http/Controllers/DriverAccountController.php:196
- * @route '/api/driver/verify-login'
- */
-        verifyLoginForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: verifyLogin.url(options),
-            method: 'post',
-        })
-    
-    verifyLogin.form = verifyLoginForm
 /**
 * @see \App\Http\Controllers\DriverAccountController::createProfile
  * @see app/Http/Controllers/DriverAccountController.php:23
@@ -266,84 +210,6 @@ getUserInfo.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
     
     getUserInfo.form = getUserInfoForm
-/**
-* @see \App\Http\Controllers\DriverAccountController::suspensionStatus
- * @see app/Http/Controllers/DriverAccountController.php:234
- * @route '/api/driver/suspension-status'
- */
-export const suspensionStatus = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: suspensionStatus.url(options),
-    method: 'get',
-})
-
-suspensionStatus.definition = {
-    methods: ["get","head"],
-    url: '/api/driver/suspension-status',
-} satisfies RouteDefinition<["get","head"]>
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::suspensionStatus
- * @see app/Http/Controllers/DriverAccountController.php:234
- * @route '/api/driver/suspension-status'
- */
-suspensionStatus.url = (options?: RouteQueryOptions) => {
-    return suspensionStatus.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::suspensionStatus
- * @see app/Http/Controllers/DriverAccountController.php:234
- * @route '/api/driver/suspension-status'
- */
-suspensionStatus.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: suspensionStatus.url(options),
-    method: 'get',
-})
-/**
-* @see \App\Http\Controllers\DriverAccountController::suspensionStatus
- * @see app/Http/Controllers/DriverAccountController.php:234
- * @route '/api/driver/suspension-status'
- */
-suspensionStatus.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: suspensionStatus.url(options),
-    method: 'head',
-})
-
-    /**
-* @see \App\Http\Controllers\DriverAccountController::suspensionStatus
- * @see app/Http/Controllers/DriverAccountController.php:234
- * @route '/api/driver/suspension-status'
- */
-    const suspensionStatusForm = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-        action: suspensionStatus.url(options),
-        method: 'get',
-    })
-
-            /**
-* @see \App\Http\Controllers\DriverAccountController::suspensionStatus
- * @see app/Http/Controllers/DriverAccountController.php:234
- * @route '/api/driver/suspension-status'
- */
-        suspensionStatusForm.get = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: suspensionStatus.url(options),
-            method: 'get',
-        })
-            /**
-* @see \App\Http\Controllers\DriverAccountController::suspensionStatus
- * @see app/Http/Controllers/DriverAccountController.php:234
- * @route '/api/driver/suspension-status'
- */
-        suspensionStatusForm.head = (options?: RouteQueryOptions): RouteFormDefinition<'get'> => ({
-            action: suspensionStatus.url({
-                        [options?.mergeQuery ? 'mergeQuery' : 'query']: {
-                            _method: 'HEAD',
-                            ...(options?.query ?? options?.mergeQuery ?? {}),
-                        }
-                    }),
-            method: 'get',
-        })
-    
-    suspensionStatus.form = suspensionStatusForm
 /**
 * @see \App\Http\Controllers\DriverAccountController::getProfilePicture
  * @see app/Http/Controllers/DriverAccountController.php:268
@@ -812,61 +678,6 @@ getOrcr.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
         })
     
     getOrcr.form = getOrcrForm
-/**
-* @see \App\Http\Controllers\DriverAccountController::appeal
- * @see app/Http/Controllers/DriverAccountController.php:502
- * @route '/api/driver/appeal'
- */
-export const appeal = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: appeal.url(options),
-    method: 'post',
-})
-
-appeal.definition = {
-    methods: ["post"],
-    url: '/api/driver/appeal',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::appeal
- * @see app/Http/Controllers/DriverAccountController.php:502
- * @route '/api/driver/appeal'
- */
-appeal.url = (options?: RouteQueryOptions) => {
-    return appeal.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\DriverAccountController::appeal
- * @see app/Http/Controllers/DriverAccountController.php:502
- * @route '/api/driver/appeal'
- */
-appeal.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: appeal.url(options),
-    method: 'post',
-})
-
-    /**
-* @see \App\Http\Controllers\DriverAccountController::appeal
- * @see app/Http/Controllers/DriverAccountController.php:502
- * @route '/api/driver/appeal'
- */
-    const appealForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: appeal.url(options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\DriverAccountController::appeal
- * @see app/Http/Controllers/DriverAccountController.php:502
- * @route '/api/driver/appeal'
- */
-        appealForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: appeal.url(options),
-            method: 'post',
-        })
-    
-    appeal.form = appealForm
 /**
 * @see \App\Http\Controllers\DriverController::getBookingHistory
  * @see app/Http/Controllers/DriverController.php:547
@@ -1589,18 +1400,15 @@ sendMessage.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     
     sendMessage.form = sendMessageForm
 const driver = {
-    verifyLogin: Object.assign(verifyLogin, verifyLogin),
-createProfile: Object.assign(createProfile, createProfile),
+    createProfile: Object.assign(createProfile, createProfile),
 getProfileCard: Object.assign(getProfileCard, getProfileCard),
 getUserInfo: Object.assign(getUserInfo, getUserInfo),
-suspensionStatus: Object.assign(suspensionStatus, suspensionStatus),
 getProfilePicture: Object.assign(getProfilePicture, getProfilePicture),
 getDriverLicense: Object.assign(getDriverLicense, getDriverLicense),
 getLicensePlate: Object.assign(getLicensePlate, getLicensePlate),
 getVehiclePhoto: Object.assign(getVehiclePhoto, getVehiclePhoto),
 getLtfrbFranchise: Object.assign(getLtfrbFranchise, getLtfrbFranchise),
 getOrcr: Object.assign(getOrcr, getOrcr),
-appeal: Object.assign(appeal, appeal),
 getBookingHistory: Object.assign(getBookingHistory, getBookingHistory),
 goOnline: Object.assign(goOnline, goOnline),
 goOffline: Object.assign(goOffline, goOffline),
@@ -1613,7 +1421,6 @@ arrivedDestination: Object.assign(arrivedDestination, arrivedDestination),
 endTrip: Object.assign(endTrip, endTrip),
 cancelTrip: Object.assign(cancelTrip, cancelTrip),
 sendMessage: Object.assign(sendMessage, sendMessage),
-profilePicture: Object.assign(profilePicture, profilePicture),
 }
 
 export default driver

@@ -1,60 +1,5 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, type RouteFormDefinition, applyUrlDefaults } from './../../wayfinder'
 /**
-* @see \App\Http\Controllers\CustomerAccountController::verifyLogin
- * @see app/Http/Controllers/CustomerAccountController.php:74
- * @route '/api/customer/verify-login'
- */
-export const verifyLogin = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: verifyLogin.url(options),
-    method: 'post',
-})
-
-verifyLogin.definition = {
-    methods: ["post"],
-    url: '/api/customer/verify-login',
-} satisfies RouteDefinition<["post"]>
-
-/**
-* @see \App\Http\Controllers\CustomerAccountController::verifyLogin
- * @see app/Http/Controllers/CustomerAccountController.php:74
- * @route '/api/customer/verify-login'
- */
-verifyLogin.url = (options?: RouteQueryOptions) => {
-    return verifyLogin.definition.url + queryParams(options)
-}
-
-/**
-* @see \App\Http\Controllers\CustomerAccountController::verifyLogin
- * @see app/Http/Controllers/CustomerAccountController.php:74
- * @route '/api/customer/verify-login'
- */
-verifyLogin.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: verifyLogin.url(options),
-    method: 'post',
-})
-
-    /**
-* @see \App\Http\Controllers\CustomerAccountController::verifyLogin
- * @see app/Http/Controllers/CustomerAccountController.php:74
- * @route '/api/customer/verify-login'
- */
-    const verifyLoginForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-        action: verifyLogin.url(options),
-        method: 'post',
-    })
-
-            /**
-* @see \App\Http\Controllers\CustomerAccountController::verifyLogin
- * @see app/Http/Controllers/CustomerAccountController.php:74
- * @route '/api/customer/verify-login'
- */
-        verifyLoginForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
-            action: verifyLogin.url(options),
-            method: 'post',
-        })
-    
-    verifyLogin.form = verifyLoginForm
-/**
 * @see \App\Http\Controllers\CustomerController::createBooking
  * @see app/Http/Controllers/CustomerController.php:27
  * @route '/api/customer/create-booking'
@@ -482,8 +427,7 @@ submitBookingRating.post = (args: { bookingID: string | number } | [bookingID: s
     
     submitBookingRating.form = submitBookingRatingForm
 const customer = {
-    verifyLogin: Object.assign(verifyLogin, verifyLogin),
-createBooking: Object.assign(createBooking, createBooking),
+    createBooking: Object.assign(createBooking, createBooking),
 cancelBooking: Object.assign(cancelBooking, cancelBooking),
 cancelTrip: Object.assign(cancelTrip, cancelTrip),
 getHistory: Object.assign(getHistory, getHistory),

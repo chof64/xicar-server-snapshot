@@ -12,13 +12,10 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
-            $table->string('user_id')->primary();
-            $table->enum('role', ['customer', 'driver', 'admin'])->default('customer');
-            $table->string('first_name')->nullable();
-            $table->string('middle_name')->nullable();
-            $table->string('last_name')->nullable();
-            $table->string('phone_number')->nullable();
-            $table->enum('status', ['active', 'unverified', 'suspended', 'banned'])->default('active');
+            $table->uuid('id')->primary();
+            $table->string('phone_number');
+            $table->enum('status', ['active', 'banned'])->default('active');
+            $table->unsignedBigInteger('token_version')->default(1);
             $table->timestamps();
             $table->softDeletes();
         });

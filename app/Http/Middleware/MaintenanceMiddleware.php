@@ -22,11 +22,6 @@ class MaintenanceMiddleware
             return $next($request);
         }
 
-        $user = $request->user();
-        if ($user && ($user['role'] ?? null) === 'admin') {
-            return $next($request);
-        }
-
         return response()->json([
             'code' => 'Maintenance',
             'message' => 'The server is currently under maintenance. Please try again later.',

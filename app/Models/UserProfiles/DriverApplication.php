@@ -12,7 +12,7 @@ class DriverApplication extends Model
 
     protected $fillable = [
         'status',
-        'rejected_reason',
+        'comment',
     ];
 
     protected $attributes = [

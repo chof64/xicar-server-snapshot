@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\UserAccountRequest;
-use App\Models\User;
+use App\Models\Auth\User;
 use App\Services\CampaignService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;

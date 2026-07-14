@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('fcm_tokens', function (Blueprint $table) {
             $table->id();
-            $table->string('user_id');
+            $table->uuid('user_id');
             $table->string('token');
             $table->timestamp('created_at')->useCurrent();
 

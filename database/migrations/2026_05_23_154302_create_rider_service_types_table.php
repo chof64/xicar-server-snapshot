@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('driver_service_types', function (Blueprint $table) {
+        Schema::create('rider_service_types', function (Blueprint $table) {
             $table->id();
             $table->string('name');
             $table->decimal('base_cost', 12, 2);
@@ -28,6 +28,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('driver_service_types');
+        Schema::dropIfExists('rider_service_types');
     }
 };

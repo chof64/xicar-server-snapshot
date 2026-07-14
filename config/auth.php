@@ -1,6 +1,7 @@
 <?php
 
-use App\Models\User;
+use App\Models\Auth\User;
+use App\Models\Auth\Admin;
 
 return [
 
@@ -38,9 +39,13 @@ return [
     */
 
     'guards' => [
-        'web' => [
-            'driver' => 'session',
-            'provider' => 'users',
+        'api' => [
+            'driver' => 'jwt',
+            'provider' => User::class,
+        ],
+        'admin' => [
+            'driver' => 'jwt',
+            'provider' => Admin::class,
         ],
     ],
 

@@ -16,7 +16,7 @@ return new class extends Migration
             $table->morphs('paymentable');
             $table->decimal('amount', 14, 2);
             $table->enum('payment_method', ['cash', 'wallet', 'gcash'])->default('cash');
-            $table->enum('status', ['pending', 'completed', 'canceled'])->default('pending');
+            $table->enum('status', ['pending', 'completed', 'cancelled'])->default('pending');
             $table->timestamps();
         });
     }

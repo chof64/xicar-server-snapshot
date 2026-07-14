@@ -11,12 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('appeals', function (Blueprint $table) {
+        Schema::create('rider_applications', function (Blueprint $table) {
             $table->id();
-            $table->string('user_id');
-            $table->text('message');
-            $table->string('status')->default('pending');
+            $table->unsignedBigInteger('driver_profile_id');
+            $table->enum('status', ['pending', 're-approval', 'approved', 'rejected'])->default('pending');
+            $table->mediumText('comment')->nullable();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
@@ -25,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('appeals');
+        Schema::dropIfExists('rider_applications');
     }
 };
