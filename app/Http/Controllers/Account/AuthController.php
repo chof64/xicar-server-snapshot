@@ -48,7 +48,7 @@ class AuthController extends Controller
         if (!$success) {
             return response()->json([
                 'type' => 'OTP_Error',
-                'message' => 'The otp for the given number is incorrect or has exired',
+                'message' => 'The otp for the given number is incorrect or has expired',
             ], 422);
         }
 
@@ -60,8 +60,7 @@ class AuthController extends Controller
                 'message' => 'Your account has been permanently banned.',
             ], 403);
         }
-
-        $user->increment('token_version');
+        
         $token = auth('api')->login($user);
 
         return response()->json([

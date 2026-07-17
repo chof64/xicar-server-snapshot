@@ -14,85 +14,15 @@ use Illuminate\Support\Facades\Redis;
 use App\RedisKeys\CustomerKeys;
 use App\RedisKeys\BookingKeys;
 use Illuminate\Support\Facades\URL;
+use App\Http\Requests\CustomerProfileRequest;
 
 class CustomerAccountController extends Controller
 {
-    public function createUserAccount(UserAccountRequest $request)
+    public function updateCustomerProfile(CustomerProfileRequest $request) 
     {
+        $user = auth('api')->user();
         $validated = $request->validated();
-
-        $auth = app('firebase.auth');
-
-        try {
-            $user = $auth->createUser([
-                'email' => $validated['email'],
-                'emailVerified' => false,
-                'password' => $validated['password'],
-                'disabled' => false,
-            ]);
-        } catch (EmailExists $e) {
-            return response()->json([
-                'error' => 'Email_Exists',
-                'message' => 'Email already exists',
-            ], 422);
-        } catch (AuthException $e) {
-            return response()->json([
-                'error' => 'Auth_Error',
-                'message' => $e->getMessage(),
-            ], 422);
-        } catch (FirebaseException $e) {
-            \Log::error("Firebase Error: {$e->getMessage()}");
-
-            return response()->json([
-                'type' => 'System_Error',
-                'error' => 'System error occurred',
-            ], 500);
-        } catch (\Exception $e) {
-            \Log::error("System Error: {$e->getMessage()}");
-
-            return response()->json([
-                'type' => 'System_Error',
-                'error' => 'System error occurred',
-            ], 500);
-        }
-
-        $userData = Arr::only($validated, [
-            'first_name',
-            'middle_name',
-            'last_name',
-            'phone_number',
-        ]);
-        $userData['user_id'] = $user->uid;
-        $userData['role'] = 'customer';
-
-        $customer = User::create($userData);
-        $rewards = CampaignService::redeemSignupReward($customer);
-
-        return response()->json([
-            'type' => 'Account_Created',
-            'message' => 'Customer account created successfully',
-            'rewards' => $rewards,
-        ], 201);
-    }
-
-    public function updateCustomerProfile(Request $request) 
-    {
-        $user = $request->user();
-        $user = User::find($user['user_id']);
-
-        $validated = $request->validate([
-            'first_name' => ['required', 'string'],
-            'middle_name' => ['nullable', 'string'],
-            'last_name' => ['required', 'string'],
-            'phone_number' => ['required', 'regex:/^(09|\+639)\d{9}$/'],
-        ]);
-
-        $user->update([
-            'first_name' => $validated['first_name'],
-            'middle_name' => $validated['middle_name'],
-            'last_name' => $validated['last_name'],
-            'phone_number' => $validated['phone_number'],
-        ]);
+        $user->customerProfile()->updateOrCreate($validated);
 
         return response()->json([
             'type' => 'Profile_Updated',

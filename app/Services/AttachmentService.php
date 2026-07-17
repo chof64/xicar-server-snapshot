@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\Attachment;
+use App\Models\System\Attachment;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;

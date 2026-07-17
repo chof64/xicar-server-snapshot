@@ -11,8 +11,8 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth.user', 'maintenance'])->group(function () {
     Route::post('/driver/create-profile', [DriverAccountController::class, 'createProfile'])->name('driver.createProfile');
     Route::get('/driver/get-profile-card', [DriverAccountController::class, 'getProfileCard'])->name('driver.getProfileCard');
-    
-    Route::get('/driver/get-user-info', [DriverAccountController::class, 'getUserInfo'])->name('driver.getUserInfo');
+
+    Route::get('/driver/me', [DriverAccountController::class, 'me'])->name('driver.me');
 
     Route::get('/driver/get-profile-picture', [DriverAccountController::class, 'getProfilePicture'])->name('driver.getProfilePicture');
     Route::get('/driver/get-driver-license', [DriverAccountController::class, 'getDriverLicense'])->name('driver.getDriverLicense');

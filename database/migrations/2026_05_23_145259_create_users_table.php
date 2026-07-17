@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->string('phone_number');
+            $table->string('phone_number')->unique();
             $table->enum('status', ['active', 'banned'])->default('active');
             $table->unsignedBigInteger('token_version')->default(1);
             $table->timestamps();

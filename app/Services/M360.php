@@ -22,8 +22,6 @@ class M360
         $otp = random_int(100000, 999999);
         $message = "Your Xicar OTP is: {$otp}. Do not share it to others.";
 
-        Cache::put("otp/{$type}/{$phoneNumber}", hash('sha256', $otp), now()->addMinutes(5));
-
         try {
             $response = Http::withHeaders([
                 'Content-Type' => 'application/json',
@@ -40,6 +38,7 @@ class M360
             ]);
 
             if ($response->successful()) {
+                Cache::put("otp/{$type}/{$phoneNumber}", hash('sha256', $otp), now()->addMinutes(5));
                 return true;
             }
 

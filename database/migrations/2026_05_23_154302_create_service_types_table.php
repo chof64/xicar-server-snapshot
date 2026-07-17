@@ -11,14 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('rider_service_types', function (Blueprint $table) {
+        Schema::create('service_types', function (Blueprint $table) {
             $table->id();
             $table->string('name');
-            $table->decimal('base_cost', 12, 2);
-            $table->decimal('cost_per_meter', 12, 2);
-            $table->decimal('cost_per_second', 12, 2);
-            $table->integer('minimum_billable_meters');
-            $table->integer('minimum_billable_time');
+            $table->boolean('is_active')->default(true);
             $table->timestamps();
         });
     }
@@ -28,6 +24,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('rider_service_types');
+        Schema::dropIfExists('service_types');
     }
 };

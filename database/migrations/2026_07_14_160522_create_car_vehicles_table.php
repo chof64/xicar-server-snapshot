@@ -11,26 +11,17 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('rider_profiles', function (Blueprint $table) {
+        Schema::create('car_vehicles', function (Blueprint $table) {
             $table->id();
-            $table->uuid('user_id');
-            $table->string('driver_license_number');
+            $table->unsignedBigInteger('driver_profile_id');
+            $table->unsignedBigInteger('parent_vehicle_id')->nullable();
             $table->string('ltfrb_case_number');
-            $table->string('home_address');
-            $table->string('city');
-            $table->string('province');
-            $table->integer('zip_code');
-
             $table->string('vehicle_type');
             $table->string('license_plate_number');
             $table->string('vehicle_color');
-            $table->integer('rider_number');
             $table->date('vehicle_registration_date');
-
-            $table->decimal('rating', 3, 2)->nullable();
-
-            $table->unsignedBigInteger('rider_service_type_id')->nullable();
-
+            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->mediumText('comment')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
@@ -41,6 +32,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('rider_profiles');
+        Schema::dropIfExists('car_vehicles');
     }
 };

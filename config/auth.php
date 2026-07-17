@@ -41,11 +41,11 @@ return [
     'guards' => [
         'api' => [
             'driver' => 'jwt',
-            'provider' => User::class,
+            'provider' => 'users',
         ],
         'admin' => [
             'driver' => 'jwt',
-            'provider' => Admin::class,
+            'provider' => 'admins',
         ],
     ],
 
@@ -69,7 +69,12 @@ return [
     'providers' => [
         'users' => [
             'driver' => 'eloquent',
-            'model' => env('AUTH_MODEL', User::class),
+            'model' => User::class,
+        ],
+
+        'admins' => [
+            'driver' => 'eloquent',
+            'model' => Admin::class,
         ],
 
         // 'users' => [

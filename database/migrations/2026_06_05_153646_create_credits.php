@@ -16,6 +16,7 @@ return new class extends Migration
             $table->uuid('user_id')->unique();
             $table->decimal('balance', 14, 2)->default(0.00);
             $table->timestamps();
+            $table->softDeletes();
         });
 
         Schema::create('credit_ledgers', function (Blueprint $table) {

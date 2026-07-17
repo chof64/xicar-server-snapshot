@@ -11,11 +11,14 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('rider_applications', function (Blueprint $table) {
+        Schema::create('customer_profiles', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('driver_profile_id');
-            $table->enum('status', ['pending', 're-approval', 'approved', 'rejected'])->default('pending');
-            $table->mediumText('comment')->nullable();
+            $table->uuid('user_id')->unique();
+            $table->string('first_name');
+            $table->string('middle_name');
+            $table->string('last_name');
+            $table->timestamp('suspended_until')->nullable();
+            $table->mediumText('suspended_reason')->nullable();
             $table->timestamps();
             $table->softDeletes();
         });
@@ -26,6 +29,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('rider_applications');
+        Schema::dropIfExists('customer_profiles');
     }
 };

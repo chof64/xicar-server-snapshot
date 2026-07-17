@@ -7,9 +7,11 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
-use App\Models\UserProfiles\DriverProfile;
+use App\Models\DriverData\DriverApplication;
+use App\Models\DriverData\Vehicle;
+use App\Models\CustomerData\CustomerProfile;
 use App\Models\Credit;
-use App\Models\FcmToken;
+use App\Models\System\FcmToken;
 
 
 class User extends Authenticatable implements JWTSubject
@@ -44,13 +46,24 @@ class User extends Authenticatable implements JWTSubject
     public function getAccessibleServices(): array
     {
         return array_values(array_filter([
-            $this->driverProfile?->getAccessStatus(),
+            $this->driverApplication?->getAccessStatus(),
+            $this->customerProfile?->getAccessStatus(),
         ]));
     }
 
-    public function driverProfile()
+    public function driverApplication()
     {
-        return $this->hasOne(DriverProfile::class);
+        $this->hasOne(DriverApplication::class);
+    }
+
+    public function vehicles()
+    {
+        return $this->hasManyThrough(Vehicle::class, DriverApplication::class);
+    }
+
+    public function customerProfile()
+    {
+        return $this->hasOne(CustomerProfile::class);
     }
 
     public function credit()

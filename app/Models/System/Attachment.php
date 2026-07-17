@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Models;
+namespace App\Models\System;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
@@ -18,6 +18,7 @@ class Attachment extends Model
         'visibility',
     ];
 
+    protected $appends = ['url'];
 
     public function getUrlAttribute(): string
     {

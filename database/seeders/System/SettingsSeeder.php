@@ -12,15 +12,18 @@ class SettingsSeeder extends Seeder
     public function run(): void
     {
         \DB::table('settings')->insertOrIgnore([
-            $this->createSettings('general', 'BookingSearchTimeoutSeconds', 10),
-            $this->createSettings('general', 'LastSeenActiveWindowSeconds', 30),
-            $this->createSettings('general', 'BookingSearchRadii', [1000, 2000, 3000]),
-            $this->createSettings('general', 'BookingSearchMaxRetry', 10),
-            $this->createSettings('general', 'BookingCommissionRate', 0.15),
-            $this->createSettings('general', 'MinimumDriverBalance', 50.00),
             $this->createSettings('general', 'MaintenanceMode', false),
             $this->createSettings('general', 'MinimumDriverAppVersion', '1.0.0'),
             $this->createSettings('general', 'MinimumUserAppVersion', '1.0.0'),
+
+            $this->createSettings('driver', 'BookingSearchTimeoutSeconds', 15),
+            $this->createSettings('driver', 'LastSeenActiveWindowSeconds', 30),
+            $this->createSettings('driver', 'BookingSearchRadii', [1000, 2000, 3000, 4000, 5000]),
+            $this->createSettings('driver', 'BookingSearchMaxRetry', 10),
+            $this->createSettings('driver', 'BookingCommissionRate', 0.15),
+            $this->createSettings('driver', 'MinimumDriverBalance', 50.00),
+            $this->createSettings('driver', 'MaxMotorcycleCount', 2),
+            $this->createSettings('driver', 'MaxCarCount', 2),
         ]);
     }
 
