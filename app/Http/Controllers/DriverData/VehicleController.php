@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\DriverData;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\VehicleRequest;
+use App\Http\Requests\Vehicle\VehicleCreateRequest;
+use App\Http\Requests\Vehicle\VehicleUpdateRequest;
 use App\Http\Resources\Client\VehiclesResource;
 use App\Http\Resources\Client\VehicleResource;
 use App\Settings\DriverSettings;
@@ -18,21 +19,36 @@ class VehicleController extends Controller
         private AttachmentService $attachmentService,
     ) {}
 
-    public function createVehicle(VehicleRequest $request, DriverSettings $driverSettings)
+    public function createVehicle(VehicleCreateRequest $request, DriverSettings $driverSettings)
     {
-        $user = auth('api')->user();
-        $vehicleCount = $user->driverApplication->vehicles()->whereNull('parent_vehicle_id')->count();
+        $user = auth('api')->user()->load('driverProfile');
 
-        if ($vehicleCount >= $driverSettings->maxVehicleCount) {
+        if (!$user->driverProfile) {
+            return response()->json([
+                'type' => 'Driver_Not_Registered',
+                'message' => 'Cannot create vehicle on a missing driver profile.',
+            ], 404);
+        }
+        $validated = $request->validated();
+        $driverService = $user->driverProfile->driverServices()->firstOrCreate(
+            ['service_type' => $validated['service_type']],
+        );
+        
+        if ($driverService->wasRecentlyCreated && $validated['service_type'] === 'two_wheels') {
+            // generate rider id
+        }
+
+        $vehicleCount = $driverService->vehicles()->count();
+
+        if ($vehicleCount >= $driverSettings->MaxVehicleCount) {
             return response()->json([
                 'type' => 'Create_Vehicle_Error',
                 'message' => 'Vehicle count limit reached.',
             ], 422);
         }
 
-        $validated = $request->validated();
-        DB::transaction(function () use ($validated, $user) {
-            $vehicle = $user->driverApplication->vehicles()->create($validated);
+        DB::transaction(function () use ($validated, $driverService) {
+            $vehicle = $driverService->vehicles()->create($validated);
             $this->saveAttachments($vehicle, $validated);
         });
 
@@ -42,10 +58,10 @@ class VehicleController extends Controller
         ], 200);
     }
 
-    public function updateVehicle(VehicleRequest $request, int $vehicleID)
+    public function updateVehicle(VehicleUpdateRequest $request, int $vehicleID)
     {
-        $vehicle = Vehicle::with(['driverApplication.user', 'attachments'])->find($vehicleID);
         $user = auth('api')->user();
+        $vehicle = Vehicle::with(['driverService.user', 'attachments'])->find($vehicleID);
 
         if (!$vehicle) {
             return response()->json([
@@ -54,18 +70,18 @@ class VehicleController extends Controller
             ], 404);
         }
 
-        if ($vehicle->driverApplication->user->id !== $user->id) {
+        if ($vehicle->driverService->driverProfile->user_id !== $user->id) {
             return response()->json([
                 'type' => 'Vehicle_Update_Unauthorized',
                 'message' => 'Updating not owned vehicles is not allowed.',
-            ], 401);
+            ], 403);
         }
 
         $validated = $request->validated();
 
         if ($vehicle->status === 'approved') {
-            DB::transaction(function () use ($validated, $user, $vehicle) {
-                $newVehicle = $user->driverApplication->vehicles()->updateOrCreate(
+            DB::transaction(function () use ($validated, $vehicle) {
+                $newVehicle = $vehicle->driverService->vehicles()->updateOrCreate(
                     [
                         'parent_vehicle_id' => $vehicle->id,
                         'status' => 'pending'
@@ -80,11 +96,11 @@ class VehicleController extends Controller
                 $this->saveAttachments($newVehicle, $validated);
             });
         } else if ($vehicle->status === 'pending') {
-            foreach ($vehicle->attachments as $attachment) {
-                $this->attachmentService->delete($attachment);
-            }
-
             DB::transaction(function () use ($validated, $vehicle) {
+                foreach ($vehicle->attachments as $attachment) {
+                    $this->attachmentService->delete($attachment);
+                }
+
                 $vehicle->update($validated);
                 $this->saveAttachments($vehicle, $validated);
             });
@@ -92,7 +108,7 @@ class VehicleController extends Controller
             return response()->json([
                 'type' => 'Invalid_Vehicle_State',
                 'message' => 'Updating rejected vehicle is not allowed.',
-            ], 401);
+            ], 403);
         }
         
         return response()->json([
@@ -103,7 +119,7 @@ class VehicleController extends Controller
 
     public function deleteVehicle(int $vehicleID)
     {
-        $vehicle = Vehicle::with('driverApplication.user')->find($vehicleID);
+        $vehicle = Vehicle::with('driverService.driverProfile.user')->find($vehicleID);
         $user = auth('api')->user();
 
         if (!$vehicle) {
@@ -113,18 +129,31 @@ class VehicleController extends Controller
             ], 404);
         }
 
-        if ($vehicle->driverApplication->user->id !== $user->id) {
+        if ($vehicle->driverService->driverProfile->user_id !== $user->id) {
             return response()->json([
                 'type' => 'Vehicle_Delete_Unauthorized',
                 'message' => 'Deleting not owned vehicles is not allowed.',
-            ], 401);
+            ], 403);
         }
 
         if (in_array($vehicle->status, ['pending', 'rejected'])) {
-            $vehicle->forceDelete();
+            DB::transaction(function () use ($vehicle) {
+                foreach ($vehicle->attachments as $attachment) {
+                    $this->attachmentService->delete($attachment, true);
+                }
+                $vehicle->forceDelete();
+            });
         } else if ($vehicle->status === 'approved') {
             DB::transaction(function () use ($vehicle) {
-                Vehicle::where('parent_vehicle_id', $vehicle->id)->forceDelete();
+                $pendingVehicle = Vehicle::where('parent_vehicle_id', $vehicle->id)->first();
+
+                if ($pendingVehicle) {
+                    foreach ($pendingVehicle->attachments as $attachment) {
+                        $this->attachmentService->delete($attachment, true);
+                    }
+                    $pendingVehicle->forceDelete();
+                }
+
                 $vehicle->delete();
             });
         }
@@ -137,14 +166,14 @@ class VehicleController extends Controller
 
     public function getVehicles()
     {
-        $user = auth('api')->user()->fresh('driverApplication.vehicles');
-        $vehicles = $user->driverApplication->vehicles;
+        $user = auth('api')->user()->load('driverProfile.driverServices.vehicles');
+        $vehicles = $user->driverProfile->driverServices->flatMap->vehicles;
         return VehiclesResource::collection($vehicles);
     }
 
     public function viewVehicle(int $vehicleID)
     {
-        $vehicle = Vehicle::with(['driverApplication.user', 'attachments'])->find($vehicleID);
+        $vehicle = Vehicle::with(['driverService.driverProfile.user', 'attachments'])->find($vehicleID);
         $user = auth('api')->user();
 
         if (!$vehicle) {
@@ -154,11 +183,11 @@ class VehicleController extends Controller
             ], 404);
         }
 
-        if ($vehicle->driverApplication->user->id !== $user->id) {
+        if ($vehicle->driverService->driverProfile->user_id !== $user->id) {
             return response()->json([
                 'type' => 'Vehicle_View_Unauthorized',
                 'message' => 'Viewing not owned vehicles is not allowed.',
-            ], 401);
+            ], 403);
         }
 
         return new VehicleResource($vehicle);

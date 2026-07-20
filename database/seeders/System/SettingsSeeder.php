@@ -22,8 +22,7 @@ class SettingsSeeder extends Seeder
             $this->createSettings('driver', 'BookingSearchMaxRetry', 10),
             $this->createSettings('driver', 'BookingCommissionRate', 0.15),
             $this->createSettings('driver', 'MinimumDriverBalance', 50.00),
-            $this->createSettings('driver', 'MaxMotorcycleCount', 2),
-            $this->createSettings('driver', 'MaxCarCount', 2),
+            $this->createSettings('driver', 'MaxVehicleCount', 2),
         ]);
     }
 

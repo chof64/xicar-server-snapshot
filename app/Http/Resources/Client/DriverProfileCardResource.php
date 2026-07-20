@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Resources;
+namespace App\Http\Resources\Client;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -20,7 +20,9 @@ class DriverProfileCardResource extends JsonResource
             'last_name' => $this->last_name,
             'suffix' => $this->suffix,
             'status' => $this->status,
-            'driver_services' => $this->driverServices,
+            'driver_services' => $this->driverServices->with(['vehicles' => function ($query) {
+                $query->whereIn('status', 'approved');
+            }]),
         ];
     }
 }

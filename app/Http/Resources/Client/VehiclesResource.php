@@ -17,7 +17,7 @@ class VehiclesResource extends JsonResource
         return [
             'id' => $this->id,
             'parent_vehicle_id' => $this->parent_vehicle_id,
-            'vehicle_type' => $this->vehicle_type,
+            'vehicle_type' => $this->driverService->service_type,
             'license_plate_number' => $this->license_plate_number,
             'status' => $this->status,
         ];

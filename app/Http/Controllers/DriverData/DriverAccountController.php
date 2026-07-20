@@ -14,7 +14,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Services\AttachmentService;
 use App\Settings\DriverSettings;
-use App\Http\Resources\BasicDriverResource;
+use App\Http\Resources\Client\BasicDriverResource;
+use App\Http\Resources\Client\FullDriverResource;
+use App\Http\Resources\Client\DriverProfileCardResource;
 
 class DriverAccountController extends Controller
 {
@@ -26,7 +28,7 @@ class DriverAccountController extends Controller
     {
         $user = auth('api')->user()->load('driverProfile');
 
-        if ($user->driverProfile || $user->driverProfile->status !== 'rejected') {
+        if ($user->driverProfile && $user->driverProfile->status !== 'rejected') {
             return response()->json([
                 'code' => 'Profile_Already_Exist',
                 'message' => "The Driver Profile was already submitted.",
@@ -41,7 +43,7 @@ class DriverAccountController extends Controller
                 'status' => 'pending',
             ]);
             
-            $driverApplication = $driverProfile->driverApplication()->updateOrCreate([], [
+            $driverApplication = $driverProfile->driverApplications()->updateOrCreate([], [
                 ...$validated,
                 'status' => 'pending',
             ]);
@@ -70,13 +72,17 @@ class DriverAccountController extends Controller
         $validated = $request->validated();
 
         DB::transaction(function () use ($driverProfile, $validated) {
-            $driverApplication = $driverProfile->driverApplication()->updateOrCreate([], [
-                ...$validated,
-                'status' => 'pending',
-            ]);
+            $driverApplication = $driverProfile->driverApplications()->updateOrCreate(
+                ['status' => 'pending'],
+                [...$validated]);
 
             $this->updateAttachments($driverApplication, $validated);
         });
+
+        return response()->json([
+            'code' => 'Application_Updated',
+            'message' => "The driver's application has been submitted successfully.",
+        ], 200);
     }
 
     private function updateAttachments($driverApplication, $validated)
@@ -107,7 +113,7 @@ class DriverAccountController extends Controller
         );
     }
 
-    public function me()
+    public function basicDetails()
     {
         $user = auth('api')->user()->load('driverProfile.driverApplications');
 
@@ -122,9 +128,32 @@ class DriverAccountController extends Controller
         return new BasicDriverResource($application);
     }
 
+    public function fullDetails()
+    {
+        $user = auth('api')->user()->load('driverProfile.driverApplications');
+
+        if (!$user->driverProfile) {
+            return response()->json([
+                'code' => 'Profile_Missing',
+                'message' => "Cannot get missing driver profile details.",
+            ], 404);
+        }
+
+        $application = $user->driverProfile->current_application;
+        return new FullDriverResource($application);
+    }
+
     public function getProfileCard()
     {
         $user = auth('api')->user()->load('driverProfile.driverApplications');
+
+        if (!$user->driverProfile) {
+            return response()->json([
+                'code' => 'Profile_Missing',
+                'message' => "Cannot get missing driver profile details.",
+            ], 404);
+        }
+        
         $driverProfile = $user->driverProfile;
         $driverApplication = $driverProfile->current_application;
 
@@ -135,36 +164,5 @@ class DriverAccountController extends Controller
         }
 
         return new DriverProfileCardResource($driverProfile);
-    }
-
-    public function getUserInfo(Request $request)
-    {
-        $user = $request->user();
-        $email = $user['email'];
-        $user = User::with(['driverProfile', 'credit'])->find($user['user_id']);
-
-        return response()->json([
-            // Personal
-            'first_name' => $user->first_name,
-            'middle_name' => $user->middle_name,
-            'last_name' => $user->last_name,
-            'email' => $email,
-            'phone_number' => $user->phone_number,
-
-            // Address (lives on driverProfile)
-            'home_address' => $user->driverProfile?->home_address ?? null,
-            'city' => $user->driverProfile?->city ?? null,
-            'province' => $user->driverProfile?->province ?? null,
-            'zip_code' => $user->driverProfile?->zip_code ?? null,
-
-            // License & franchise numbers — previously missing
-            'driver_license_number' => $user->driverProfile?->driver_license_number ?? null,
-            'ltfrb_case_number' => $user->driverProfile?->ltfrb_case_number ?? null,
-
-            // Vehicle registration dates — previously missing
-            'vehicle_registration_date' => $user->driverProfile?->vehicle_registration_date ?? null,
-
-            'credit_balance' => $user->credit?->balance ?? null,
-        ]);
     }
 }

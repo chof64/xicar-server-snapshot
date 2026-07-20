@@ -12,8 +12,7 @@ class DriverSettings extends Settings
     public int $BookingSearchMaxRetry;
     public float $BookingCommissionRate;
     public float $MinimumDriverBalance;
-    public int $maxMotorcycleCount;
-    public int $maxCarCount;
+    public int $MaxVehicleCount;
 
     public static function group(): string
     {

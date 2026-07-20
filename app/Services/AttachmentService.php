@@ -35,9 +35,14 @@ class AttachmentService
         ]);
     }
 
-    public function delete(Attachment $attachment): void
+    public function delete(Attachment $attachment, bool $forceDelete = false): void
     {
         Storage::disk('s3')->delete($attachment->file_path);
-        $attachment->delete();
+
+        if ($forceDelete) {
+            $attachment->forceDelete();
+        } else {
+            $attachment->delete();
+        }
     }
 }

@@ -12,7 +12,7 @@ class DriverApplicationRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
@@ -23,7 +23,11 @@ class DriverApplicationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            //
+            'driver_license_number' => ['required', 'string', 'max:20'],
+            'driver_license_expiration_date' => ['required', 'date'],
+            'profile_picture_attachment' => ['required', 'image'],
+            'driver_license_front_attachment' => ['required', 'image'],
+            'driver_license_back_attachment' => ['required', 'image'],
         ];
     }
 }
