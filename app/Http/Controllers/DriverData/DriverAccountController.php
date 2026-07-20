@@ -4,6 +4,7 @@ namespace App\Http\Controllers\DriverData;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DriverProfileRequest;
+use App\Http\Requests\DriverApplicationRequest;
 use App\Models\Attachment;
 use App\Models\DriverData\DriverProfile;
 use App\Models\User;
@@ -13,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Services\AttachmentService;
 use App\Settings\DriverSettings;
+use App\Http\Resources\BasicDriverResource;
 
 class DriverAccountController extends Controller
 {
@@ -20,90 +22,119 @@ class DriverAccountController extends Controller
         private AttachmentService $attachmentService,
     ) {}
 
-    public function createOrUpdateProfile(DriverProfileRequest $request)
+    public function submitProfile(DriverProfileRequest $request)
     {
+        $user = auth('api')->user()->load('driverProfile');
+
+        if ($user->driverProfile || $user->driverProfile->status !== 'rejected') {
+            return response()->json([
+                'code' => 'Profile_Already_Exist',
+                'message' => "The Driver Profile was already submitted.",
+            ], 409);
+        }
+
         $validated = $request->validated();
-        $user = auth('api')->user();
 
         DB::transaction(function () use ($validated, $user) {
-            $driverApplication = $user->driverApplication()->firstOrCreate([],
-                ['status' => 'pending'],
-            );
+            $driverProfile = $user->driverProfile()->updateOrCreate([], [
+                ...$validated,
+                'status' => 'pending',
+            ]);
+            
+            $driverApplication = $driverProfile->driverApplication()->updateOrCreate([], [
+                ...$validated,
+                'status' => 'pending',
+            ]);
 
-            $pendingDriverProfile = $driverApplication->driverProfile()->where('status', 'pending')->first();
-
-            if ($pendingDriverProfile) {
-                foreach ($pendingDriverProfile->attachments as $attachment) {
-                    $this->attachmentService->delete($attachment);
-                }
-            }
-
-            $driverProfile = $driverApplication->driverProfile()->updateOrCreate(
-                ['status' => 'pending'],
-                [
-                    'driver_license_number' => $validated['driver_license_number'],
-                    'home_address' => $validated['home_address'],
-                    'city' => $validated['city'],
-                    'province' => $validated['province'],
-                    'zip_code' => $validated['zip_code'],
-                ]
-            );
-
-            $this->attachmentService->store(
-                $driverProfile,
-                $validated['profile_picture_attachment'],
-                'profile_picture',
-                'public',
-            );
-
-            $this->attachmentService->store(
-                $driverProfile,
-                $validated['driver_license_front_attachment'],
-                'driver_license_front',
-                'private',
-            );
-
-            $this->attachmentService->store(
-                $driverProfile,
-                $validated['driver_license_back_attachment'],
-                'driver_license_back',
-                'private',
-            );
+            $this->updateAttachments($driverApplication, $validated);
         });
 
         return response()->json([
-            'code' => 'Profile_Updated',
-            'message' => "The driver's profile has been updated",
+            'code' => 'Profile_Submitted',
+            'message' => "The driver's profile has been submitted successfully.",
         ], 200);
+    }
+
+    public function updateApplication(DriverApplicationRequest $request) 
+    {
+        $user = auth('api')->user()->load('driverProfile');
+        $driverProfile = $user->driverProfile;
+
+        if (!$driverProfile || $driverProfile->status === 'rejected') {
+            return response()->json([
+                'code' => 'Profile_Missing',
+                'message' => "Cannot update missing driver profile.",
+            ], 404);
+        }
+
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($driverProfile, $validated) {
+            $driverApplication = $driverProfile->driverApplication()->updateOrCreate([], [
+                ...$validated,
+                'status' => 'pending',
+            ]);
+
+            $this->updateAttachments($driverApplication, $validated);
+        });
+    }
+
+    private function updateAttachments($driverApplication, $validated)
+    {
+        if (!$driverApplication->wasRecentlyCreated) {
+            foreach ($driverApplication->attachments as $attachment) {
+                $this->attachmentService->delete($attachment);
+            }
+        }
+
+        $this->attachmentService->store(
+            $driverApplication,
+            $validated['profile_picture_attachment'],
+            'profile_picture',
+            'public',
+        );
+
+        $this->attachmentService->store(
+            $driverApplication,
+            $validated['driver_license_front_attachment'],
+            'driver_license_front',
+        );
+
+        $this->attachmentService->store(
+            $driverApplication,
+            $validated['driver_license_back_attachment'],
+            'driver_license_back',
+        );
     }
 
     public function me()
     {
-        $user = auth('api')->user()->load('driverApplication.driverProfiles');
+        $user = auth('api')->user()->load('driverProfile.driverApplications');
+
+        if (!$user->driverProfile) {
+            return response()->json([
+                'code' => 'Profile_Missing',
+                'message' => "Cannot get missing driver profile details.",
+            ], 404);
+        }
+
+        $application = $user->driverProfile->current_application;
+        return new BasicDriverResource($application);
     }
 
-    public function getProfileCard(Request $request)
+    public function getProfileCard()
     {
-        $user = $request->user();
-        $user = User::with('driverProfile.driverApplication')->find($user['user_id']);
+        $user = auth('api')->user()->load('driverProfile.driverApplications');
         $driverProfile = $user->driverProfile;
-        $driverApplication = $driverProfile?->driverApplication ?? null;
+        $driverApplication = $driverProfile->current_application;
 
-        return response()->json([
-            'data' => $driverProfile ? [
-                'user_id' => $user->user_id,
-                'name' => "{$user->first_name} {$user->last_name}",
-                'rating' => $driverProfile->rating,
-                'plate' => $driverProfile->license_plate_number,
-                'body' => $driverProfile->body_number,
-                'color' => $driverProfile->vehicle_color,
-                'type' => $driverProfile->vehicle_type,
-                'status' => $driverApplication?->status,
-                'rejected_reason' => $driverApplication?->status === 'rejected'
-                    ? $driverApplication->rejected_reason
-                    : null,
-            ] : null,
-        ], 200);
+        if ($driverApplication->status !== 'approved') {
+            return response()->json([
+                'status' => $driverApplication->status,
+            ], 200);
+        }
+
+        return new DriverProfileCardResource($driverProfile);
     }
 
     public function getUserInfo(Request $request)

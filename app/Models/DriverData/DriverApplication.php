@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Interface\ServiceProfile;
+use App\Models\System\Attachment;
 use App\Models\Auth\User;
 
 class DriverApplication extends Model implements ServiceProfile
@@ -13,10 +14,8 @@ class DriverApplication extends Model implements ServiceProfile
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'rating',
-        'reputation',
-        'suspended_until',
-        'suspended_reason',
+        'driver_license_number',
+        'driver_license_expiration_date',
         'status',
         'comment',
     ];
@@ -35,18 +34,18 @@ class DriverApplication extends Model implements ServiceProfile
         return $this->status === 'approved' ? static::serviceName() : null;
     }
 
-    public function user()
+    public function driverProfile()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(DriverProfile::class);
     }
 
-    public function driverProfiles()
+    public function attachments()
     {
-        return $this->hasMany(DriverProfile::class);
+        return $this->morphMany(Attachment::class, 'attachmentable');
     }
 
-    public function vehicles()
+    public function attachment(string $type): ?Attachment
     {
-        return $this->hasMany(Vehicle::Class);
+        return $this->attachments->firstWhere('type', $type);
     }
 }

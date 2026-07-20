@@ -26,9 +26,9 @@ class Vehicle extends Model
         'status' => 'pending',
     ];
 
-    public function driverApplication()
+    public function driverService()
     {
-        return $this->belongsTo(DriverApplication::class);
+        return $this->belongsTo(DriverService::class);
     }
 
     public function attachments()

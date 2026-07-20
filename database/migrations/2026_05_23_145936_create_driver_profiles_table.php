@@ -13,18 +13,18 @@ return new class extends Migration
     {
         Schema::create('driver_profiles', function (Blueprint $table) {
             $table->id();
-            $table->uuid('driver_application_id')->unique();
+            $table->uuid('user_id')->unique();
             $table->string('first_name');
             $table->string('middle_name')->nullable();
             $table->string('last_name');
             $table->string('suffix')->nullable();
 
-            $table->string('driver_license_number');
             $table->string('home_address');
             $table->string('city');
             $table->string('province');
             $table->integer('zip_code');
             $table->string('rider_number')->nullable();
+            $table->string('referral_code')->nullable();
 
             $table->enum('status', ['pending', 'approved', 'rejected']);
             $table->timestamps();

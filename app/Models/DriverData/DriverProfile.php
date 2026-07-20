@@ -6,8 +6,6 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Auth\User;
-use App\Models\System\Attachment;
-use App\Services\AttachmentService;
 
 class DriverProfile extends Model
 {
@@ -15,26 +13,38 @@ class DriverProfile extends Model
 
     protected $fillable = [
         'user_id',
-        'driver_license_number',
+        'first_name',
+        'middle_name',
+        'last_name',
+        'suffix',
         'home_address',
         'city',
         'province',
         'zip_code',
-        'suspension_reason',
+        'rider_number',
+        'referral_code',
+        'status',
     ];
 
-    public function attachments()
+    public function driverApplications()
     {
-        return $this->morphMany(Attachment::class, 'attachmentable');
+        return $this->hasMany(DriverApplication::class);
     }
 
-    public function attachment(string $type): ?Attachment
+    public function user()
     {
-        return $this->attachments->firstWhere('type', $type);
+        return $this->belongsTo(User::class);
     }
 
-    public function driverApplication()
+    public function getCurrentApplicationAttribute()
     {
-        return $this->belongsTo(DriverApplication::class);
+        return $this->driverApplications->firstWhere('status', 'approved')
+            ?? $this->driverApplications->firstWhere('status', 'pending')
+            ?? $this->driverApplications->firstWhere('status', 'rejected');
+    }
+
+    public function driverServices()
+    {
+        return $this->hasMany(DriverService::class);
     }
 }

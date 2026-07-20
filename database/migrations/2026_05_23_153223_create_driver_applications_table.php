@@ -13,12 +13,10 @@ return new class extends Migration
     {
         Schema::create('driver_applications', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id')->unique();
-            $table->decimal('rating', 3, 2)->nullable();
-            $table->integer('reputation')->default(100);
-            $table->timestamp('suspended_until')->nullable();
-            $table->mediumText('suspended_reason')->nullable();
-            $table->enum('status', ['pending', 'approved', 'rejected'])->default('pending');
+            $table->unsignedBigInteger('driver_profile_id');
+            $table->string('driver_license_number');
+            $table->date('driver_license_expiration_date');
+            $table->enum('status', ['pending', 're-approval', 'approved', 'rejected'])->default('pending');
             $table->mediumText('comment')->nullable();
             $table->timestamps();
             $table->softDeletes();

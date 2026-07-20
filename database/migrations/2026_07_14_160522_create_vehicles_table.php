@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('vehicles', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('driver_application_id');
+            $table->unsignedBigInteger('driver_service_id');
             $table->unsignedBigInteger('parent_vehicle_id')->nullable();
             $table->string('ltfrb_case_number');
             $table->string('vehicle_type');

@@ -28,6 +28,7 @@ class DriverProfileRequest extends FormRequest
             'last_name' => ['required', 'string'],
             'suffix' => ['nullable', 'string'],
             'driver_license_number' => ['required', 'string', 'max:20'],
+            'driver_license_expiration_date' => ['required', 'date'],
             'home_address' => ['required', 'string', 'max:100'],
             'city' => ['required', 'string', 'max:20'],
             'province' => ['required', 'string', 'max:20'],
