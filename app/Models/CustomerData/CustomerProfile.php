@@ -5,6 +5,7 @@ namespace App\Models\CustomerData;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Auth\User;
 use App\Interface\ServiceProfile;
+use App\Models\System\Attachment;
 
 class CustomerProfile extends Model implements ServiceProfile
 {
@@ -29,5 +30,15 @@ class CustomerProfile extends Model implements ServiceProfile
     public function getAccessStatus(): ?string
     {
         return static::serviceName();
+    }
+
+    public function attachments()
+    {
+        return $this->morphMany(Attachment::class, 'attachmentable');
+    }
+
+    public function attachment(string $type): ?Attachment
+    {
+        return $this->attachments->firstWhere('type', $type);
     }
 }

@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Customer;
 
+use App\Http\Controllers\Controller;
 use App\Events\DriverMessageEvent;
 use App\Http\Requests\BookingRequest;
 use App\Http\Requests\RatingRequest;

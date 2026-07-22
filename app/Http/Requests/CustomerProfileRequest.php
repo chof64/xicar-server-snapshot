@@ -26,6 +26,7 @@ class CustomerProfileRequest extends FormRequest
             'first_name' => ['required', 'string'],
             'middle_name' => ['nullable', 'string'],
             'last_name' => ['required', 'string'],
+            'profile_picture' => ['nullable', 'image'],
         ];
     }
 }

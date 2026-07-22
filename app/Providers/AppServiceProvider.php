@@ -16,9 +16,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        $this->app->singleton(FirestoreService::class, function () {
-            return new FirestoreService();
-        });
+        //
     }
 
     /**

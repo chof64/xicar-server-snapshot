@@ -10,6 +10,7 @@ use PHPOpenSourceSaver\JWTAuth\Contracts\JWTSubject;
 use App\Models\DriverData\DriverProfile;
 use App\Models\Credit;
 use App\Models\System\FcmToken;
+use App\Models\CustomerData\CustomerProfile;
 
 
 class User extends Authenticatable implements JWTSubject
@@ -28,6 +29,15 @@ class User extends Authenticatable implements JWTSubject
     protected $hidden = [
         'token_version',
     ];
+
+    protected static function booted(): void
+    {
+        static::created(function (User $user) {
+            if ($user->role !== 'admin') {
+                $user->credit()->create();
+            }
+        });
+    }
 
     public function getJWTIdentifier(): mixed
     {
@@ -53,6 +63,11 @@ class User extends Authenticatable implements JWTSubject
     public function driverProfile()
     {
         return $this->hasOne(DriverProfile::class);
+    }
+
+    public function customerProfile()
+    {
+        return $this->hasOne(CustomerProfile::class);
     }
 
     public function credit()

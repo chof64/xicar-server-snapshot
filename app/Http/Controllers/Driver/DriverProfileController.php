@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\DriverData;
+namespace App\Http\Controllers\Driver;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DriverProfileRequest;
@@ -18,7 +18,7 @@ use App\Http\Resources\Client\BasicDriverResource;
 use App\Http\Resources\Client\FullDriverResource;
 use App\Http\Resources\Client\DriverProfileCardResource;
 
-class DriverAccountController extends Controller
+class DriverProfileController extends Controller
 {
     public function __construct(
         private AttachmentService $attachmentService,
@@ -85,34 +85,6 @@ class DriverAccountController extends Controller
         ], 200);
     }
 
-    private function updateAttachments($driverApplication, $validated)
-    {
-        if (!$driverApplication->wasRecentlyCreated) {
-            foreach ($driverApplication->attachments as $attachment) {
-                $this->attachmentService->delete($attachment);
-            }
-        }
-
-        $this->attachmentService->store(
-            $driverApplication,
-            $validated['profile_picture_attachment'],
-            'profile_picture',
-            'public',
-        );
-
-        $this->attachmentService->store(
-            $driverApplication,
-            $validated['driver_license_front_attachment'],
-            'driver_license_front',
-        );
-
-        $this->attachmentService->store(
-            $driverApplication,
-            $validated['driver_license_back_attachment'],
-            'driver_license_back',
-        );
-    }
-
     public function basicDetails()
     {
         $user = auth('api')->user()->load('driverProfile.driverApplications');
@@ -143,7 +115,7 @@ class DriverAccountController extends Controller
         return new FullDriverResource($application);
     }
 
-    public function getProfileCard()
+    public function profileCard()
     {
         $user = auth('api')->user()->load('driverProfile.driverApplications');
 
@@ -164,5 +136,33 @@ class DriverAccountController extends Controller
         }
 
         return new DriverProfileCardResource($driverProfile);
+    }
+
+    private function updateAttachments($driverApplication, $validated)
+    {
+        if (!$driverApplication->wasRecentlyCreated) {
+            foreach ($driverApplication->attachments as $attachment) {
+                $this->attachmentService->delete($attachment);
+            }
+        }
+
+        $this->attachmentService->store(
+            $driverApplication,
+            $validated['profile_picture_attachment'],
+            'profile_picture',
+            'public',
+        );
+
+        $this->attachmentService->store(
+            $driverApplication,
+            $validated['driver_license_front_attachment'],
+            'driver_license_front',
+        );
+
+        $this->attachmentService->store(
+            $driverApplication,
+            $validated['driver_license_back_attachment'],
+            'driver_license_back',
+        );
     }
 }

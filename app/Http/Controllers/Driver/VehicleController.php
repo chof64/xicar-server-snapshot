@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\DriverData;
+namespace App\Http\Controllers\Driver;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Vehicle\VehicleCreateRequest;
