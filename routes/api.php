@@ -62,6 +62,9 @@ Route::middleware(['auth.user', 'maintenance'])->group(function () {
             Route::post('/submit-report', [CustomerController::class, 'submitBookingReport'])->name('submitBookingReport');
             Route::post('/{bookingID}/submit-rating', [CustomerController::class, 'submitBookingRating'])->name('submitBookingRating');
         });
+
+        Route::post('/customer/route-estimates', [\App\Http\Controllers\RoutingController::class, 'getEstimates'])->name('customer.routeEstimates');
+        Route::post('/customer/route-eta', [\App\Http\Controllers\RoutingController::class, 'calculateEta'])->name('customer.routeEta');
     });
 });
 
