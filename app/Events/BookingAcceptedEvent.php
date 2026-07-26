@@ -16,11 +16,10 @@ class BookingAcceptedEvent implements ShouldBroadcast
      * Create a new event instance.
      */
     public function __construct(
-        public $booking,
-        public $driver,
-        public $latitude,
-        public $longitude,
-        public $profilePictureLink,
+        public int $bookingID,
+        public array $meta,
+        public float $latitude,
+        public float $longitude,
     ) {}
 
     /**
@@ -31,24 +30,21 @@ class BookingAcceptedEvent implements ShouldBroadcast
     public function broadcastOn(): array
     {
         return [
-            new Channel("booking.{$this->booking->id}"),
+            new Channel("booking.{$this->bookingID}"),
         ];
     }
 
     public function broadcastWith(): array
     {
-        $driverProfile = $this->driver->driverProfile;
-
         return [
-            'first_name' => $this->driver->first_name,
-            'last_name' => $this->driver->last_name,
-            'rating' => $driverProfile->rating,
-            'vehicle_type' => $driverProfile->vehicle_type,
-            'vehicle_color' => $driverProfile->vehicle_color,
-            'license_plate_number' => $driverProfile->license_plate_number,
+            'name' => $this->meta['name'],
+            'rating' => $this->meta['rating'],
+            'license_plate_number' => $this->meta['license_plate_number'],
+            'vehicle_type' => $this->meta['vehicle_type'],
+            'vehicle_color' => $this->meta['vehicle_color'],
+            'profile_picture_link' => $this->meta['profile_picture_url'],
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
-            'profile_picture_link' => $this->profilePictureLink,
         ];
     }
 }

@@ -9,6 +9,10 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Redis;
+use App\Models\Booking;
+use App\Services\DriverLogicService;
+use App\Services\BookingLogicService;
+use App\Services\RedisJsonService;
 
 class DriverResponseTimeoutJob implements ShouldQueue
 {
@@ -19,7 +23,7 @@ class DriverResponseTimeoutJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(public $booking, public $driverID)
+    public function __construct(public Booking $booking, public int $driverID)
     {
         //
     }
@@ -27,26 +31,26 @@ class DriverResponseTimeoutJob implements ShouldQueue
     /**
      * Execute the job.
      */
-    public function handle(): void
+    public function handle(DriverLogicService $driverLogic, BookingLogicService $bookingLogic, RedisJsonService $redisJson): void
     {
+        $booking = $this->booking;
+        $driverID = $this->driverID;
+
         try {
-            Cache::lock(DriverKeys::getLockKey($this->driverID), 10)->block(3, function () {
-                $state = Redis::hgetall(BookingKeys::getBookingKey($this->booking->id));
-                if (empty($state) || ($state['status'] ?? null) !== 'offered' || ($state['current_driver'] ?? null) !== $this->driverID) {
+            Cache::lock($driverLogic->getLockKey($driverID), 10)->block(3, function () use ($driverLogic, $bookingLogic, $redisJson, $booking, $driverID) {
+                $bookingState = $redisJson->get($bookingLogic->getJsonStateKey($booking->id));
+                if (empty($bookingState) || ($bookingState['status'] ?? null) !== 'offered' || ($bookingState['current_driver'] ?? null) != $this->driverID) {
                     return;
                 }
 
-                $state['status'] = 'searching';
-                $pipe = Redis::pipeline();
-                $pipe->hset(DriverKeys::getStateKey($this->driverID), [
-                    'status' => 'available',
-                    'booking' => '',
-                    'customer_name' => '',
+                $redisJson->patch($driverLogic->getJsonStateKey($driverID), '$.status', 'available');
+                $redisJson->patch($driverLogic->getJsonStateKey($driverID), '$.booking', [
+                    'booking_id' => null,
+                    'customer_name' => null,
                 ]);
-                $pipe->expire(DriverKeys::getStateKey($this->driverID), 600);
-                $pipe->zadd(DriverKeys::getOnlineZSetKey(), now()->timestamp, $this->driverID);
-                $pipe->hset(BookingKeys::getBookingKey($this->booking->id), $state);
-                $pipe->exec();
+                Redis::expire($driverLogic->getJsonStateKey($driverID), 600);
+
+                $redisJson->patch($bookingLogic->getJsonStateKey($booking->id), '$.status', 'searching');
 
                 OfferToNextDriverJob::dispatch($this->booking);
             });

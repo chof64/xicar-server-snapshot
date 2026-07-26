@@ -27,4 +27,12 @@ class RedisJsonService
             Redis::expire($key, $ttl);
         }
     }
+
+    public function patch(string $key, string $path, mixed $value, ?int $ttl = null): void
+    {
+        Redis::executeRaw(['JSON.SET', $this->raw($key), $path, json_encode($value)]);
+        if ($ttl) {
+            Redis::expire($key, $ttl);
+        }
+    }
 }

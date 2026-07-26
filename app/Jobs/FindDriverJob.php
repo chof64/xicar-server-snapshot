@@ -2,13 +2,15 @@
 
 namespace App\Jobs;
 
-use App\RedisKeys\BookingKeys;
-use App\RedisKeys\DriverKeys;
+use App\Services\RedisJsonService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Redis;
+use App\Services\DriverLogicService;
+use App\Services\BookingLogicService;
+use App\Models\Booking;
 
 class FindDriverJob implements ShouldQueue
 {
@@ -19,7 +21,7 @@ class FindDriverJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct($booking)
+    public function __construct(Booking $booking)
     {
         $this->booking = $booking;
     }
@@ -27,21 +29,17 @@ class FindDriverJob implements ShouldQueue
     /**
      * Execute the job.
      */
-    public function handle(): void
+    public function handle(DriverLogicService $driverLogic, BookingLogicService $bookingLogic, RedisJsonService $redisJson): void
     {
-        $state = Redis::hgetall(BookingKeys::getBookingKey($this->booking->id));
-        if (empty($state)) {
-            return;
-        }
+        $state = $redisJson->get($bookingLogic->getJsonStateKey($this->booking->id));
 
-        if ($state['status'] !== 'searching') {
+        if (empty($state) || $state['status'] !== 'searching') {
             return;
         }
-        $geoKey = DriverKeys::getGeoKey();
 
         $drivers = Redis::executeRaw([
             'GEOSEARCH',
-            config('database.redis.options.prefix', '') . $geoKey,
+            config('database.redis.options.prefix', '') . $driverLogic->getGeoKey($this->booking->service_type),
             'FROMLONLAT',
             $this->booking->pickup_longitude,
             $this->booking->pickup_latitude,
@@ -53,13 +51,12 @@ class FindDriverJob implements ShouldQueue
 
         if (empty($drivers)) {
             RetryOrCloseJob::dispatch($this->booking)->delay(now()->addSeconds(5));
-
             return;
         }
 
-        Redis::hset(BookingKeys::getBookingKey($this->booking->id), [
-            'driver_queue' => json_encode($drivers),
-        ]);
+        $redisJson->patch($bookingLogic->getJsonStateKey($this->booking->id),
+            '$.driver_queue', $drivers
+        );
 
         OfferToNextDriverJob::dispatch($this->booking);
     }

@@ -3,11 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use App\Models\DriverData\DriverProfile;
+use App\Models\CustomerData\CustomerProfile;
 
 class Booking extends Model
 {
     protected $fillable = [
-        'customer_id',
+        'customer_profile_id',
+        'driver_profile_id',
         'pickup_latitude',
         'pickup_longitude',
         'pickup_place_id',
@@ -15,9 +18,9 @@ class Booking extends Model
         'dropoff_longitude',
         'dropoff_place_id',
         'scheduled_at',
+        'service_type',
         'fare',
         'status',
-        'driver_id',
         'cancelled_by',
         'completed_at',
     ];
@@ -43,11 +46,11 @@ class Booking extends Model
 
     public function driver()
     {
-        return $this->belongsTo(User::class, 'driver_id', 'user_id');
+        return $this->belongsTo(DriverProfile::class);
     }
 
     public function customer()
     {
-        return $this->belongsTo(User::class, 'customer_id', 'user_id');
+        return $this->belongsTo(CustomerProfile::class);
     }
 }

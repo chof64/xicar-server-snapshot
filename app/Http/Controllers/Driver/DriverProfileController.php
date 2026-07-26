@@ -9,6 +9,7 @@ use App\Models\Attachment;
 use App\Models\DriverData\DriverProfile;
 use App\Models\User;
 use App\Services\CampaignService;
+use App\Services\Resolvers\Driver\DriverContextResolver;
 use App\Settings\GeneralSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -164,5 +165,15 @@ class DriverProfileController extends Controller
             $validated['driver_license_back_attachment'],
             'driver_license_back',
         );
+    }
+
+    public function getContext(DriverContextResolver $resolver)
+    {
+        $user = auth('api')->user();
+        $context = $resolver->resolve($user);
+        return response()->json([
+            'code' => 'Context_Fetched',
+            'data' => $context,
+        ], 200);
     }
 }

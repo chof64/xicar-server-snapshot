@@ -10,6 +10,12 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Redis;
+use App\Settings\DriverSettings;
+use App\Services\DriverLogicService;
+use App\Services\BookingLogicService;
+use App\Services\CustomerLogicService;
+use App\Services\RedisJsonService;
+use Illuminate\Support\Facades\DB;
 
 class RetryOrCloseJob implements ShouldQueue
 {
@@ -26,33 +32,38 @@ class RetryOrCloseJob implements ShouldQueue
     /**
      * Execute the job.
      */
-    public function handle(GeneralSettings $settings): void
+    public function handle(DriverLogicService $driverLogic, CustomerLogicService $customerLogic, BookingLogicService $bookingLogic, RedisJsonService $redisJson, DriverSettings $settings): void
     {
-        $state = Redis::hgetall(BookingKeys::getBookingKey($this->booking->id));
-        if (empty($state)) {
+        $bookingState = $redisJson->get($bookingLogic->getJsonStateKey($this->booking->id));
+        if (empty($bookingState)) {
             return;
         }
 
-        $retry = (int) $state['retry_count'];
+        $retry = $bookingState['retry_count'];
 
         $radiusSteps = $settings->BookingSearchRadii;
 
         if ($retry >= $settings->BookingSearchMaxRetry) {
-            $state['status'] = 'closed';
-            Redis::hset(BookingKeys::getBookingKey($this->booking->id), $state);
-            Redis::expire(BookingKeys::getBookingKey($this->booking->id), 600);
+            $redisJson->patch($bookingLogic->getJsonStateKey($this->booking->id), '$.status', 'closed');
+            Redis::expire($bookingLogic->getJsonStateKey($this->booking->id), 600);
             $booking = Booking::find($this->booking->id);
-            $booking->update(['status' => 'no_driver_found']);
-            $booking->payment->update(['status' => 'cancelled']);
-            broadcast(new BookingUpdateEvent($this->booking->id, 'closed'));
-
+            DB::transaction(function () use ($booking) {
+                $booking->update([
+                    'status' => 'cancelled',
+                    'cancelled_by' => 'system',
+                    'cancellation_reason' => 'No Driver Found',
+                ]);
+                $booking->payment->update(['status' => 'cancelled']);
+            });
+            Redis::del($customerLogic->getJsonStateKey($this->booking->customer_id));
+            broadcast(new BookingUpdateEvent($this->booking->id, 'no_driver_found'));
             return;
         }
 
-        $state['retry_count'] = $retry + 1;
-        $state['radius'] = $radiusSteps[min($state['retry_count'], count($radiusSteps) - 1)];
-        $state['status'] = 'searching';
-        Redis::hset("booking_match:{$this->booking->id}", $state);
+        $bookingState['retry_count'] = $retry + 1;
+        $bookingState['radius'] = $radiusSteps[min($bookingState['retry_count'], count($radiusSteps) - 1)];
+        $bookingState['status'] = 'searching';
+        $redisJson->set($bookingLogic->getJsonStateKey($this->booking->id), $bookingState);
 
         FindDriverJob::dispatch($this->booking);
     }

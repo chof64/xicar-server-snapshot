@@ -9,6 +9,7 @@ class GeneralSettings extends Settings
     public bool $MaintenanceMode;
     public string $MinimumDriverAppVersion;
     public string $MinimumUserAppVersion;
+    public int $BookingRateTimeWindow;
 
     public static function group(): string
     {

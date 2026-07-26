@@ -21,7 +21,7 @@ return new class extends Migration
 
         Schema::create('credit_ledgers', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('credit_id');
+            $table->unsignedBigInteger('credit_id')->index();
             $table->morphs('ledgerable');
             $table->string('transaction_type');
             $table->decimal('debit', 14, 2)->default(0.00);

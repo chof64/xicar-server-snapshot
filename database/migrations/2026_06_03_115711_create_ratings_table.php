@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('ratings', function (Blueprint $table) {
             $table->id();
-            $table->uuid('user_id');
+            $table->uuid('user_id')->index();
             $table->morphs('rateable');
             $table->decimal('rating', 3, 2);
             $table->text('review')->nullable();

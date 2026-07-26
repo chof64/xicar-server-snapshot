@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('driver_services', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('driver_profile_id');
+            $table->unsignedBigInteger('driver_profile_id')->index();
             $table->enum('service_type', ['two-wheels', 'four-wheels']);
             $table->decimal('rating', 3, 2)->nullable();
             $table->integer('reputation')->default(100);

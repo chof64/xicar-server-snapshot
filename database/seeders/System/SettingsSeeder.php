@@ -15,6 +15,7 @@ class SettingsSeeder extends Seeder
             $this->createSettings('general', 'MaintenanceMode', false),
             $this->createSettings('general', 'MinimumDriverAppVersion', '1.0.0'),
             $this->createSettings('general', 'MinimumUserAppVersion', '1.0.0'),
+            $this->createSettings('general', 'BookingRateTimeWindow', 30),
 
             $this->createSettings('driver', 'BookingSearchTimeoutSeconds', 15),
             $this->createSettings('driver', 'LastSeenActiveWindowSeconds', 30),

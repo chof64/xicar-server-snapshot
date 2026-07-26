@@ -17,7 +17,9 @@ class BookingFoundEvent implements ShouldBroadcast
      */
     public function __construct(
         public $booking,
-        public $customer,
+        public string $customerName,
+        public string $phoneNumber,
+        public string $profilePictureUrl,
         public $driverID,
     ) {}
 
@@ -37,10 +39,9 @@ class BookingFoundEvent implements ShouldBroadcast
     {
         return [
             'booking_id' => $this->booking->id,
-            'first_name' => $this->customer->first_name,
-            'middle_name' => $this->customer->middle_name,
-            'last_name' => $this->customer->last_name,
-            'phone_number' => $this->customer->phone_number,
+            'customer_name' => $this->customerName,
+            'phone_number' => $this->phoneNumber,
+            'profile_picture_url' => $this->profilePictureUrl,
             'pickup_latitude' => $this->booking->pickup_latitude,
             'pickup_longitude' => $this->booking->pickup_longitude,
             'dropoff_latitude' => $this->booking->dropoff_latitude,

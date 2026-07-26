@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('reports', function (Blueprint $table) {
             $table->id();
-            $table->uuid('reporter_id');
+            $table->uuid('reporter_id')->index();
             $table->morphs('reportable');
             $table->string('report_type');
             $table->enum('status', ['pending', 'reviewed', 'resolved', 'dismissed'])->default('pending');

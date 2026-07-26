@@ -13,10 +13,9 @@ return new class extends Migration
     {
         Schema::create('bookings', function (Blueprint $table) {
             $table->id();
-            $table->uuid('customer_id');
-            $table->uuid('driver_id')->nullable();
+            $table->unsignedBigInteger('customer_profile_id')->index();
+            $table->unsignedBigInteger('driver_profile_id')->index()->nullable();
             $table->enum('status', ['pending', 'scheduled', 'in_progress', 'completed', 'cancelled', 'no_driver_found'])->default('pending');
-            $table->string('booking_type');
 
             $table->decimal('pickup_latitude', 10, 7);
             $table->decimal('pickup_longitude', 10, 7);
@@ -26,15 +25,19 @@ return new class extends Migration
             $table->decimal('dropoff_longitude', 10, 7);
             $table->string('dropoff_place_id')->nullable()->index();
 
-            $table->dateTime('scheduled_at')->nullable();
+            $table->timestamp('scheduled_at')->nullable();
 
             $table->decimal('fare', 14, 2);
 
-            $table->enum('cancelled_by', ['user', 'driver'])->nullable();
+            $table->enum('cancelled_by', ['user', 'driver', 'system'])->nullable();
             $table->text('cancellation_reason')->nullable();
 
-            $table->date('trip_started_at')->nullable();
-            $table->date('trip_ended_at')->nullable();
+            $table->timestamp('booking_accepted_at')->nullable();
+            $table->timestamp('trip_started_at')->nullable();
+            $table->timestamp('trip_ended_at')->nullable();
+
+            $table->enum('service_type', ['four-wheels', 'two-wheels']);
+            $table->unsignedBigInteger('vehicle_id')->nullable();
 
             $table->timestamps();
             $table->softDeletes();

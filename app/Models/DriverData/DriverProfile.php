@@ -6,7 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Auth\User;
-
+use App\Models\Booking;
+ 
 class DriverProfile extends Model
 {
     use HasFactory, SoftDeletes;
@@ -46,5 +47,25 @@ class DriverProfile extends Model
     public function driverServices()
     {
         return $this->hasMany(DriverService::class);
+    }
+
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class);
+    }
+
+    public function getProfilePictureUrl(): string
+    {
+        $profilePic = $this->current_application->attachment('profile_picture');
+        $profilePictureUrl = $profilePic
+            ? $profilePic->url
+            : 'https://ui-avatars.com/api/?name=' . urlencode($this->getName()) . '&background=0D8ABC&color=fff';
+
+        return $profilePictureUrl;
+    }
+
+    public function getName(): string
+    {
+        return "{$this->first_name} {$this->last_name}";
     }
 }

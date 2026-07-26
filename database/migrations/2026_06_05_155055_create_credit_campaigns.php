@@ -25,7 +25,7 @@ return new class extends Migration
 
         Schema::create('campaign_redemptions', function (Blueprint $table) {
             $table->id();
-            $table->string('user_id');
+            $table->uuid('user_id');
             $table->unsignedBigInteger('campaign_id');
             $table->unique(['user_id', 'campaign_id']);
             $table->timestamp('created_at')->useCurrent();

@@ -3,15 +3,19 @@
 namespace App\Jobs;
 
 use App\Events\BookingFoundEvent;
-use App\Models\User;
+use App\Models\Auth\User;
 use App\RedisKeys\BookingKeys;
 use App\RedisKeys\DriverKeys;
-use App\Settings\GeneralSettings;
+use App\Services\BookingLogicService;
+use App\Services\DriverLogicService;
+use App\Services\RedisJsonService;
+use App\Settings\DriverSettings;
 use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Redis;
+use App\Models\Booking;
 
 class OfferToNextDriverJob implements ShouldQueue
 {
@@ -20,7 +24,7 @@ class OfferToNextDriverJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(public $booking)
+    public function __construct(public Booking $booking)
     {
         //
     }
@@ -28,85 +32,74 @@ class OfferToNextDriverJob implements ShouldQueue
     /**
      * Execute the job.
      */
-    public function handle(GeneralSettings $settings): void
+    public function handle(BookingLogicService $bookingLogic, DriverLogicService $driverLogic, RedisJsonService $redisJson ,DriverSettings $settings): void
     {
-        $state = Redis::hgetall(BookingKeys::getBookingKey($this->booking->id));
-        if (empty($state)) {
+        $booking = $this->booking;
+        $bookingState = $redisJson->get($bookingLogic->getJsonStateKey($booking->id));
+        if (empty($bookingState)) {
             return;
         }
 
-        $driverQueue = json_decode($state['driver_queue']);
-
-        if (empty($driverQueue)) {
+        if (empty($bookingState['driver_queue'])) {
             RetryOrCloseJob::dispatch($this->booking);
-
             return;
         }
 
         while (true) {
-            $driverID = array_shift($driverQueue);
+            $driverID = array_shift($bookingState['driver_queue']);
 
             if ($driverID === null) {
                 RetryOrCloseJob::dispatch($this->booking)->delay(now()->addSeconds($settings->BookingSearchTimeoutSeconds));
-
                 return;
             }
 
-            $booking = $this->booking;
-
-            try {
-                $offerResult = Cache::lock(DriverKeys::getLockKey($driverID), 10)->block(3, function () use ($settings, $booking, $driverID, $state, $driverQueue) {
-                    $driver = Redis::hgetall(DriverKeys::getStateKey($driverID));
-
-                    $currentBookingState = Redis::hgetall(BookingKeys::getBookingKey($booking->id));
-                    if (empty($currentBookingState) || ($currentBookingState['status'] ?? null) !== 'searching') {
-                        return 'booking_cancelled';
-                    }
-
-                    $declinedDrivers = json_decode($currentBookingState['declined_drivers']);
-                    if (in_array($driverID, $declinedDrivers)) {
-                        return 'driver_soft_banned';
-                    }
-
-                    if ($this->isDriverActive($driver, $settings)) {
-                        $state['driver_queue'] = json_encode($driverQueue);
-                        $state['current_driver'] = $driverID;
-                        $state['status'] = 'offered';
-
-                        $pipe = Redis::pipeline();
-                        $pipe->hset(BookingKeys::getBookingKey($booking->id), $state);
-                        $pipe->hset(DriverKeys::getStateKey($driverID), [
-                            'status' => 'notified',
-                            'booking' => $booking->id,
-                        ]);
-                        $pipe->persist(DriverKeys::getStateKey($driverID));
-                        $pipe->exec();
-
-                        return 'success';
-                    }
-
-                    return 'driver_inactive';
-                });
-            } catch (LockTimeoutException $e) {
-                $offerResult = 'driver_inactive';
+            if (in_array($driverID, $bookingState['declined_drivers'])) {
+                continue;
             }
 
-            if ($offerResult === 'booking_cancelled') {
-                return;
-            }
-            if ($offerResult === 'success') {
-                break;
-            }
+            $offerResult = $driverLogic->withLock($driverID, function () use ($bookingLogic, $driverLogic, $redisJson, $settings, $driverID, &$bookingState, $booking) {
+                $driverState = $redisJson->get($driverLogic->getJsonStateKey($driverID));
+
+                $currentBookingState = $redisJson->get($bookingLogic->getJsonStateKey($booking->id));
+                if (empty($currentBookingState) || $currentBookingState['status'] !== 'searching') {
+                    return 'booking_cancelled';
+                }
+
+
+                if ($driverState && $this->isDriverActive($driverState, $settings)) {
+                    $bookingState['current_driver'] = $driverID;
+                    $bookingState['status'] = 'offered';
+                    $redisJson->set($bookingLogic->getJsonStateKey($booking->id), $bookingState);
+                    $driverState['status'] = 'notified';
+                    $driverState['booking'] = [
+                        'booking_id' => $booking->id,
+                        'customer_name' => $currentBookingState['meta']['customer_name'],
+                    ];
+                    $redisJson->set($driverLogic->getJsonStateKey($driverID), $driverState);
+
+                    return 'success';
+                }
+
+                return 'driver_inactive';
+            });
+
+            if ($offerResult === 'success') break;
+            if ($offerResult === 'booking_cancelled') return;
         }
 
-        $customer = User::find($this->booking->customer_id);
-        broadcast(new BookingFoundEvent($this->booking, $customer, $driverID));
+        broadcast(new BookingFoundEvent(
+            $this->booking,
+            $bookingState['meta']['customer_name'],
+            $bookingState['meta']['phone_number'],
+            $bookingState['meta']['profile_picture_url'],
+            $driverID
+        ));
 
         DriverResponseTimeoutJob::dispatch($this->booking, $driverID)
             ->delay(now()->addSeconds($settings->BookingSearchTimeoutSeconds));
     }
 
-    private function isDriverActive(array $driver, GeneralSettings $settings): bool
+    private function isDriverActive(array $driver, DriverSettings $settings): bool
     {
         if (($driver['status'] ?? null) !== 'available') {
             return false;
