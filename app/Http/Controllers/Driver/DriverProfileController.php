@@ -286,21 +286,96 @@ class DriverProfileController extends Controller
 
     #[OA\Get(
         path: "/driver/me/context",
-        summary: "Get driver runtime context",
-        description: "Resolves dynamic runtime context for driver (app settings, active vehicle, state)",
+        summary: "Get driver global status & runtime context",
+        description: "Serves as the global status API for the driver mobile app. Resolves driver application status, online duty status (vehicle, location, active booking details if any), and system app config.",
         tags: ["Driver Profile"],
         security: [["bearerAuth" => []]],
         responses: [
             new OA\Response(
                 response: 200,
-                description: "Context resolved successfully",
+                description: "Driver runtime context resolved successfully",
                 content: new OA\JsonContent(
                     properties: [
                         new OA\Property(property: "code", type: "string", example: "Context_Fetched"),
-                        new OA\Property(property: "data", type: "object")
+                        new OA\Property(
+                            property: "data",
+                            type: "object",
+                            properties: [
+                                new OA\Property(
+                                    property: "app_config",
+                                    type: "object",
+                                    properties: [
+                                        new OA\Property(property: "maintenance_mode", type: "boolean", example: false),
+                                        new OA\Property(property: "min_customer_version", type: "string", example: "1.0.0"),
+                                        new OA\Property(property: "min_driver_version", type: "string", example: "1.0.0")
+                                    ]
+                                ),
+                                new OA\Property(
+                                    property: "driver_application_status",
+                                    type: "object",
+                                    properties: [
+                                        new OA\Property(property: "status", type: "string", enum: ["approved", "pending", "rejected", "profile_incomplete", "unsubmitted"], example: "approved"),
+                                        new OA\Property(property: "can_go_online", type: "boolean", example: true),
+                                        new OA\Property(property: "rejection_reason", type: "string", nullable: true, example: null)
+                                    ]
+                                ),
+                                new OA\Property(
+                                    property: "duty_status",
+                                    type: "object",
+                                    nullable: true,
+                                    description: "Driver online duty status & active booking details. Returns null if driver is offline.",
+                                    properties: [
+                                        new OA\Property(property: "is_online", type: "boolean", example: true),
+                                        new OA\Property(property: "status", type: "string", example: "occupied", description: "available | notified | occupied"),
+                                        new OA\Property(property: "vehicle_id", type: "integer", nullable: true, example: 1),
+                                        new OA\Property(
+                                            property: "location",
+                                            type: "object",
+                                            nullable: true,
+                                            properties: [
+                                                new OA\Property(property: "latitude", type: "number", format: "float", example: 14.5995),
+                                                new OA\Property(property: "longitude", type: "number", format: "float", example: 120.9842)
+                                            ]
+                                        ),
+                                        new OA\Property(
+                                            property: "active_booking",
+                                            type: "object",
+                                            nullable: true,
+                                            description: "Active booking assigned to driver, if any",
+                                            properties: [
+                                                new OA\Property(property: "booking_id", type: "integer", example: 101),
+                                                new OA\Property(property: "status", type: "string", example: "on_the_way", description: "offered | on_the_way | trip_started | trip_ended"),
+                                                new OA\Property(property: "service_type", type: "string", example: "four-wheels"),
+                                                new OA\Property(
+                                                    property: "location",
+                                                    type: "object",
+                                                    properties: [
+                                                        new OA\Property(property: "pickup_longitude", type: "number", format: "float", example: 120.9842),
+                                                        new OA\Property(property: "pickup_latitude", type: "number", format: "float", example: 14.5995),
+                                                        new OA\Property(property: "dropoff_longitude", type: "number", format: "float", example: 121.0123),
+                                                        new OA\Property(property: "dropoff_latitude", type: "number", format: "float", example: 14.6100)
+                                                    ]
+                                                ),
+                                                new OA\Property(
+                                                    property: "meta",
+                                                    type: "object",
+                                                    properties: [
+                                                        new OA\Property(property: "customer_id", type: "integer", example: 5),
+                                                        new OA\Property(property: "customer_name", type: "string", example: "Maria Clara"),
+                                                        new OA\Property(property: "profile_picture_url", type: "string", nullable: true, example: "http://example.com/storage/photo.jpg"),
+                                                        new OA\Property(property: "phone_number", type: "string", example: "09123456789")
+                                                    ]
+                                                )
+                                            ]
+                                        )
+                                    ]
+                                )
+                            ]
+                        )
                     ]
                 )
-            )
+            ),
+            new OA\Response(response: 401, description: "Unauthenticated")
         ]
     )]
     public function getContext(DriverContextResolver $resolver)
@@ -313,4 +388,5 @@ class DriverProfileController extends Controller
         ], 200);
     }
 }
+
 

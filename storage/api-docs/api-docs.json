@@ -729,12 +729,12 @@
                 "tags": [
                     "Customer Profile"
                 ],
-                "summary": "Get customer runtime context",
-                "description": "Resolves current customer runtime context (app configuration and active booking state)",
+                "summary": "Get customer global status & runtime context",
+                "description": "Serves as the global status API for the customer mobile app. Resolves active booking state (booking ID, trip status, driver details, pickup/dropoff coordinates) and system app config.",
                 "operationId": "c383e5b8dc361c6b24dcbb18814efdf5",
                 "responses": {
                     "200": {
-                        "description": "Customer context resolved",
+                        "description": "Customer context resolved successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -744,6 +744,97 @@
                                             "example": "Context_Fetched"
                                         },
                                         "data": {
+                                            "properties": {
+                                                "app_config": {
+                                                    "properties": {
+                                                        "maintenance_mode": {
+                                                            "type": "boolean",
+                                                            "example": false
+                                                        },
+                                                        "min_customer_version": {
+                                                            "type": "string",
+                                                            "example": "1.0.0"
+                                                        },
+                                                        "min_driver_version": {
+                                                            "type": "string",
+                                                            "example": "1.0.0"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "current_booking": {
+                                                    "description": "Current active booking state for the customer, or null if no active booking exists.",
+                                                    "properties": {
+                                                        "booking_id": {
+                                                            "type": "integer",
+                                                            "example": 101
+                                                        },
+                                                        "status": {
+                                                            "description": "searching | offered | on_the_way | trip_started | trip_ended",
+                                                            "type": "string",
+                                                            "example": "searching"
+                                                        },
+                                                        "service_type": {
+                                                            "type": "string",
+                                                            "example": "four-wheels"
+                                                        },
+                                                        "current_driver": {
+                                                            "type": "integer",
+                                                            "example": 2,
+                                                            "nullable": true
+                                                        },
+                                                        "location": {
+                                                            "properties": {
+                                                                "pickup_longitude": {
+                                                                    "type": "number",
+                                                                    "format": "float",
+                                                                    "example": 120.9842
+                                                                },
+                                                                "pickup_latitude": {
+                                                                    "type": "number",
+                                                                    "format": "float",
+                                                                    "example": 14.5995
+                                                                },
+                                                                "dropoff_longitude": {
+                                                                    "type": "number",
+                                                                    "format": "float",
+                                                                    "example": 121.0123
+                                                                },
+                                                                "dropoff_latitude": {
+                                                                    "type": "number",
+                                                                    "format": "float",
+                                                                    "example": 14.61
+                                                                }
+                                                            },
+                                                            "type": "object"
+                                                        },
+                                                        "meta": {
+                                                            "properties": {
+                                                                "customer_id": {
+                                                                    "type": "integer",
+                                                                    "example": 5
+                                                                },
+                                                                "customer_name": {
+                                                                    "type": "string",
+                                                                    "example": "Maria Clara"
+                                                                },
+                                                                "profile_picture_url": {
+                                                                    "type": "string",
+                                                                    "example": "http://example.com/storage/photo.jpg",
+                                                                    "nullable": true
+                                                                },
+                                                                "phone_number": {
+                                                                    "type": "string",
+                                                                    "example": "09123456789"
+                                                                }
+                                                            },
+                                                            "type": "object"
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "nullable": true
+                                                }
+                                            },
                                             "type": "object"
                                         }
                                     },
@@ -751,6 +842,9 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
                     }
                 },
                 "security": [
@@ -1581,12 +1675,12 @@
                 "tags": [
                     "Driver Profile"
                 ],
-                "summary": "Get driver runtime context",
-                "description": "Resolves dynamic runtime context for driver (app settings, active vehicle, state)",
+                "summary": "Get driver global status & runtime context",
+                "description": "Serves as the global status API for the driver mobile app. Resolves driver application status, online duty status (vehicle, location, active booking details if any), and system app config.",
                 "operationId": "08d22cdd58ef4157d9b5a49edaaa923c",
                 "responses": {
                     "200": {
-                        "description": "Context resolved successfully",
+                        "description": "Driver runtime context resolved successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1596,6 +1690,154 @@
                                             "example": "Context_Fetched"
                                         },
                                         "data": {
+                                            "properties": {
+                                                "app_config": {
+                                                    "properties": {
+                                                        "maintenance_mode": {
+                                                            "type": "boolean",
+                                                            "example": false
+                                                        },
+                                                        "min_customer_version": {
+                                                            "type": "string",
+                                                            "example": "1.0.0"
+                                                        },
+                                                        "min_driver_version": {
+                                                            "type": "string",
+                                                            "example": "1.0.0"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "driver_application_status": {
+                                                    "properties": {
+                                                        "status": {
+                                                            "type": "string",
+                                                            "example": "approved",
+                                                            "enum": [
+                                                                "approved",
+                                                                "pending",
+                                                                "rejected",
+                                                                "profile_incomplete",
+                                                                "unsubmitted"
+                                                            ]
+                                                        },
+                                                        "can_go_online": {
+                                                            "type": "boolean",
+                                                            "example": true
+                                                        },
+                                                        "rejection_reason": {
+                                                            "type": "string",
+                                                            "example": null,
+                                                            "nullable": true
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "duty_status": {
+                                                    "description": "Driver online duty status & active booking details. Returns null if driver is offline.",
+                                                    "properties": {
+                                                        "is_online": {
+                                                            "type": "boolean",
+                                                            "example": true
+                                                        },
+                                                        "status": {
+                                                            "description": "available | notified | occupied",
+                                                            "type": "string",
+                                                            "example": "occupied"
+                                                        },
+                                                        "vehicle_id": {
+                                                            "type": "integer",
+                                                            "example": 1,
+                                                            "nullable": true
+                                                        },
+                                                        "location": {
+                                                            "properties": {
+                                                                "latitude": {
+                                                                    "type": "number",
+                                                                    "format": "float",
+                                                                    "example": 14.5995
+                                                                },
+                                                                "longitude": {
+                                                                    "type": "number",
+                                                                    "format": "float",
+                                                                    "example": 120.9842
+                                                                }
+                                                            },
+                                                            "type": "object",
+                                                            "nullable": true
+                                                        },
+                                                        "active_booking": {
+                                                            "description": "Active booking assigned to driver, if any",
+                                                            "properties": {
+                                                                "booking_id": {
+                                                                    "type": "integer",
+                                                                    "example": 101
+                                                                },
+                                                                "status": {
+                                                                    "description": "offered | on_the_way | trip_started | trip_ended",
+                                                                    "type": "string",
+                                                                    "example": "on_the_way"
+                                                                },
+                                                                "service_type": {
+                                                                    "type": "string",
+                                                                    "example": "four-wheels"
+                                                                },
+                                                                "location": {
+                                                                    "properties": {
+                                                                        "pickup_longitude": {
+                                                                            "type": "number",
+                                                                            "format": "float",
+                                                                            "example": 120.9842
+                                                                        },
+                                                                        "pickup_latitude": {
+                                                                            "type": "number",
+                                                                            "format": "float",
+                                                                            "example": 14.5995
+                                                                        },
+                                                                        "dropoff_longitude": {
+                                                                            "type": "number",
+                                                                            "format": "float",
+                                                                            "example": 121.0123
+                                                                        },
+                                                                        "dropoff_latitude": {
+                                                                            "type": "number",
+                                                                            "format": "float",
+                                                                            "example": 14.61
+                                                                        }
+                                                                    },
+                                                                    "type": "object"
+                                                                },
+                                                                "meta": {
+                                                                    "properties": {
+                                                                        "customer_id": {
+                                                                            "type": "integer",
+                                                                            "example": 5
+                                                                        },
+                                                                        "customer_name": {
+                                                                            "type": "string",
+                                                                            "example": "Maria Clara"
+                                                                        },
+                                                                        "profile_picture_url": {
+                                                                            "type": "string",
+                                                                            "example": "http://example.com/storage/photo.jpg",
+                                                                            "nullable": true
+                                                                        },
+                                                                        "phone_number": {
+                                                                            "type": "string",
+                                                                            "example": "09123456789"
+                                                                        }
+                                                                    },
+                                                                    "type": "object"
+                                                                }
+                                                            },
+                                                            "type": "object",
+                                                            "nullable": true
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "nullable": true
+                                                }
+                                            },
                                             "type": "object"
                                         }
                                     },
@@ -1603,6 +1845,9 @@
                                 }
                             }
                         }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
                     }
                 },
                 "security": [
