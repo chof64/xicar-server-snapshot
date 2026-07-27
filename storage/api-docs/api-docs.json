@@ -19,7 +19,7 @@
                 ],
                 "summary": "Request OTP code",
                 "description": "Sends an OTP code via M360 SMS service to the given mobile number",
-                "operationId": "02f84fc3cd09ef3cb1a73fa85b52028f",
+                "operationId": "a58f4ceaeaa00185a355c3c82236728c",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -77,7 +77,7 @@
                 ],
                 "summary": "Verify OTP code and authenticate",
                 "description": "Verifies the 6-digit OTP code and returns a JWT bearer token",
-                "operationId": "623d0a6a6e35716ad4416470544849a2",
+                "operationId": "607b93b02dc24d521d97a41477c770a5",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -143,7 +143,7 @@
                 ],
                 "summary": "Logout user",
                 "description": "Invalidates the active JWT authentication token",
-                "operationId": "fef6b3d950dbe785b4d8b31ec54a4baf",
+                "operationId": "37fd2f91232f089ed5eb021b17389f75",
                 "responses": {
                     "200": {
                         "description": "Successfully logged out",
@@ -183,7 +183,7 @@
                 ],
                 "summary": "Refresh JWT token",
                 "description": "Refreshes and returns a new JWT authentication token",
-                "operationId": "7723586d0164f9696bcc8491d3a1e207",
+                "operationId": "88f4cdf063143bdea108fb389ab36498",
                 "responses": {
                     "200": {
                         "description": "Token refreshed successfully",
@@ -216,6 +216,26 @@
                 ]
             }
         },
+        "/customer/bookings": {
+            "get": {
+                "tags": [
+                    "Customer Bookings"
+                ],
+                "summary": "Get customer booking history",
+                "description": "Retrieves paginated historical bookings for the authenticated customer",
+                "operationId": "dc7c37c045d82dfc2e98f01e9087766c",
+                "responses": {
+                    "200": {
+                        "description": "Paginated booking history list"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/customer/bookings/create-booking": {
             "post": {
                 "tags": [
@@ -223,7 +243,7 @@
                 ],
                 "summary": "Create ride booking",
                 "description": "Creates a new ride booking and initiates driver search job",
-                "operationId": "aecbdab79f541c06819de25314de2607",
+                "operationId": "f2cdb92025defb93f22d4053e2c89c74",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -332,7 +352,7 @@
                 ],
                 "summary": "Cancel pending booking",
                 "description": "Cancels a pending or searching booking request before trip starts",
-                "operationId": "25983465b8eae4b3ba49cf9d560b9070",
+                "operationId": "f212e9ff4254d32bab10889b47d8da65",
                 "responses": {
                     "200": {
                         "description": "Booking cancelled successfully",
@@ -372,7 +392,7 @@
                 ],
                 "summary": "Cancel ongoing trip",
                 "description": "Cancels an ongoing trip when driver is on the way",
-                "operationId": "15252842038556cee46c18640425cd28",
+                "operationId": "ff1b016aa2e6d4f80cdc3a87f3ab7c17",
                 "responses": {
                     "200": {
                         "description": "Trip cancelled successfully",
@@ -405,17 +425,56 @@
                 ]
             }
         },
-        "/customer/bookings": {
-            "get": {
+        "/customer/bookings/send-message": {
+            "post": {
                 "tags": [
                     "Customer Bookings"
                 ],
-                "summary": "Get customer booking history",
-                "description": "Retrieves paginated historical bookings for the authenticated customer",
-                "operationId": "885a0a6953a79a015e8b0356ad0f5e5b",
+                "summary": "Send in-app chat message to driver",
+                "description": "Broadcasts a chat message from customer to driver during active trip",
+                "operationId": "9948db983eb5dd52f89aadbd5808d3fc",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "message"
+                                ],
+                                "properties": {
+                                    "message": {
+                                        "type": "string",
+                                        "example": "I am waiting near the main entrance."
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
                 "responses": {
                     "200": {
-                        "description": "Paginated booking history list"
+                        "description": "Message sent",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "example": "Message_Sent"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The message was sent successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "No active booking"
                     }
                 },
                 "security": [
@@ -432,7 +491,7 @@
                 ],
                 "summary": "Submit report for a booking",
                 "description": "Submits an incident or complaint report for a specific booking",
-                "operationId": "5459759407302b66fb7a7042cfa9bf0c",
+                "operationId": "cb7a6f07d3dcb44dcb2a22f61fb676e6",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -492,65 +551,6 @@
                 ]
             }
         },
-        "/customer/bookings/send-message": {
-            "post": {
-                "tags": [
-                    "Customer Bookings"
-                ],
-                "summary": "Send in-app chat message to driver",
-                "description": "Broadcasts a chat message from customer to driver during active trip",
-                "operationId": "cdfca24d46723a28b74d686bf8470101",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "required": [
-                                    "message"
-                                ],
-                                "properties": {
-                                    "message": {
-                                        "type": "string",
-                                        "example": "I am waiting near the main entrance."
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Message sent",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "code": {
-                                            "type": "string",
-                                            "example": "Message_Sent"
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "The message was sent successfully."
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "No active booking"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
         "/customer/bookings/{bookingID}/submit-rating": {
             "post": {
                 "tags": [
@@ -558,7 +558,7 @@
                 ],
                 "summary": "Submit rating for a completed trip",
                 "description": "Rates driver and provides review for a completed booking",
-                "operationId": "375b6c6dc83345cd6cfb671771151abf",
+                "operationId": "9f0ba552c4dc404f9a591d2776473d2c",
                 "parameters": [
                     {
                         "name": "bookingID",
@@ -629,78 +629,6 @@
                 ]
             }
         },
-        "/customer/me/update": {
-            "post": {
-                "tags": [
-                    "Customer Profile"
-                ],
-                "summary": "Create or update customer profile",
-                "description": "Updates customer first name, last name, and optional profile picture attachment",
-                "operationId": "db3bbee95f81a875e24565c738eafed9",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "multipart/form-data": {
-                            "schema": {
-                                "required": [
-                                    "first_name",
-                                    "last_name"
-                                ],
-                                "properties": {
-                                    "first_name": {
-                                        "type": "string",
-                                        "example": "Maria"
-                                    },
-                                    "middle_name": {
-                                        "type": "string",
-                                        "example": "Santos"
-                                    },
-                                    "last_name": {
-                                        "type": "string",
-                                        "example": "Clara"
-                                    },
-                                    "profile_picture": {
-                                        "type": "string",
-                                        "format": "binary"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Profile updated",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "type": {
-                                            "type": "string",
-                                            "example": "Profile_Updated"
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Customer profile update successfully"
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "422": {
-                        "description": "Validation error"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
         "/customer/me": {
             "get": {
                 "tags": [
@@ -708,7 +636,7 @@
                 ],
                 "summary": "Get customer profile details",
                 "description": "Retrieves profile information for the authenticated customer",
-                "operationId": "d691a0b431c3f25bf021fae1b619c36e",
+                "operationId": "fe4db13baa73c9f18de97cfb4a82406f",
                 "responses": {
                     "200": {
                         "description": "Customer profile details"
@@ -731,7 +659,7 @@
                 ],
                 "summary": "Get customer global status & runtime context",
                 "description": "Serves as the global status API for the customer mobile app. Resolves active booking state (booking ID, trip status, driver details, pickup/dropoff coordinates) and system app config.",
-                "operationId": "c383e5b8dc361c6b24dcbb18814efdf5",
+                "operationId": "277b261d396fcf753d910bf8aba132ae",
                 "responses": {
                     "200": {
                         "description": "Customer context resolved successfully",
@@ -854,6 +782,78 @@
                 ]
             }
         },
+        "/customer/me/update": {
+            "post": {
+                "tags": [
+                    "Customer Profile"
+                ],
+                "summary": "Create or update customer profile",
+                "description": "Updates customer first name, last name, and optional profile picture attachment",
+                "operationId": "a778da195017e0d91ae54d2fb4930d6d",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "first_name",
+                                    "last_name"
+                                ],
+                                "properties": {
+                                    "first_name": {
+                                        "type": "string",
+                                        "example": "Maria"
+                                    },
+                                    "middle_name": {
+                                        "type": "string",
+                                        "example": "Santos"
+                                    },
+                                    "last_name": {
+                                        "type": "string",
+                                        "example": "Clara"
+                                    },
+                                    "profile_picture": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profile updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "example": "Profile_Updated"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Customer profile update successfully"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/driver/go-online": {
             "post": {
                 "tags": [
@@ -861,7 +861,7 @@
                 ],
                 "summary": "Set driver online",
                 "description": "Sets driver to online state and registers current vehicle & location in Redis GEO index",
-                "operationId": "65be16db890516b63440f96f252bf2bb",
+                "operationId": "45bd217951dc870351c1d5cd867749d7",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -935,7 +935,7 @@
                 ],
                 "summary": "Set driver offline",
                 "description": "Removes driver from Redis online GEO tracking and clears available state",
-                "operationId": "ddda2f7ce16cbe2e2de75d5f020b9939",
+                "operationId": "e13b4b342b7b3b84342b185d106d71b5",
                 "responses": {
                     "200": {
                         "description": "Driver offline state set",
@@ -975,7 +975,7 @@
                 ],
                 "summary": "Update driver GPS location",
                 "description": "Updates driver's real-time latitude/longitude in Redis GEO index",
-                "operationId": "ecf232d4658ee04a8f3e5690e24f9498",
+                "operationId": "a36daeb64255b446978ca4200e91ecef",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -1041,7 +1041,7 @@
                 ],
                 "summary": "Accept booking offer",
                 "description": "Accepts an offered booking and sets trip status to in_progress",
-                "operationId": "15e00718e7e51e6556c2a797ec6c6581",
+                "operationId": "7651ce2ba08675b8a07637b448451737",
                 "parameters": [
                     {
                         "name": "bookingID",
@@ -1095,7 +1095,7 @@
                 ],
                 "summary": "Decline booking offer",
                 "description": "Declines an offered booking, passing it to the next available driver",
-                "operationId": "e1c541d1776fb9ae55d3ac85dc684fb7",
+                "operationId": "ee3534c79850ee97a1fc50a1cf8e6337",
                 "parameters": [
                     {
                         "name": "bookingID",
@@ -1146,7 +1146,7 @@
                 ],
                 "summary": "Start trip",
                 "description": "Marks trip as started once driver picks up the customer",
-                "operationId": "525bbec77e2da810dd67b21f9273c9df",
+                "operationId": "097c08cd64de7661cc56f6d5fba0235c",
                 "responses": {
                     "200": {
                         "description": "Trip started successfully",
@@ -1186,7 +1186,7 @@
                 ],
                 "summary": "Cancel active trip by driver",
                 "description": "Cancels an ongoing trip with cancellation reason",
-                "operationId": "f04991a9eb7286352eef6b14310fc22a",
+                "operationId": "9d04de11c906fa901163faf6c5520004",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -1245,7 +1245,7 @@
                 ],
                 "summary": "End trip",
                 "description": "Completes trip, calculates commission, and updates driver credit balance",
-                "operationId": "daa9bd940aadf2b4fe8c2b8baf4af157",
+                "operationId": "3d923a2552807bab97ae366877bd94fd",
                 "responses": {
                     "200": {
                         "description": "Trip ended successfully",
@@ -1285,7 +1285,7 @@
                 ],
                 "summary": "Get driver booking history",
                 "description": "Retrieves paginated historical bookings completed/handled by the driver",
-                "operationId": "87ad603e21ddd939c62a5bba4a5922e3",
+                "operationId": "e581bdf3b8b37814f012d71c57b9dc81",
                 "responses": {
                     "200": {
                         "description": "Paginated list of driver bookings"
@@ -1305,7 +1305,7 @@
                 ],
                 "summary": "Send in-app chat message to customer",
                 "description": "Broadcasts a message from driver to customer during active trip",
-                "operationId": "487b2b8fa0420dbbf90e97802fdf31f8",
+                "operationId": "eb1d7ac74c591f6237db6b8b67298fb8",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -1364,7 +1364,7 @@
                 ],
                 "summary": "Notify customer of driver arrival",
                 "description": "Broadcasts an arrival notification event to the customer",
-                "operationId": "41300ee6b4dc8e29513d69f844a79241",
+                "operationId": "2b3ebc75b855b6f9b8d5d5003745cfa5",
                 "responses": {
                     "200": {
                         "description": "Customer notified",
@@ -1397,210 +1397,6 @@
                 ]
             }
         },
-        "/driver/me/submit-profile": {
-            "post": {
-                "tags": [
-                    "Driver Profile"
-                ],
-                "summary": "Submit driver profile and application",
-                "description": "Submits new driver profile information along with license and profile picture attachments",
-                "operationId": "016cac5eebee175861b6ce42701ff078",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "multipart/form-data": {
-                            "schema": {
-                                "required": [
-                                    "first_name",
-                                    "last_name",
-                                    "driver_license_number",
-                                    "driver_license_expiration_date",
-                                    "home_address",
-                                    "city",
-                                    "province",
-                                    "zip_code",
-                                    "profile_picture_attachment",
-                                    "driver_license_front_attachment",
-                                    "driver_license_back_attachment"
-                                ],
-                                "properties": {
-                                    "first_name": {
-                                        "type": "string",
-                                        "example": "Juan"
-                                    },
-                                    "middle_name": {
-                                        "type": "string",
-                                        "example": "Dela"
-                                    },
-                                    "last_name": {
-                                        "type": "string",
-                                        "example": "Cruz"
-                                    },
-                                    "suffix": {
-                                        "type": "string",
-                                        "example": "Jr."
-                                    },
-                                    "driver_license_number": {
-                                        "type": "string",
-                                        "example": "N01-12-345678"
-                                    },
-                                    "driver_license_expiration_date": {
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2028-12-31"
-                                    },
-                                    "home_address": {
-                                        "type": "string",
-                                        "example": "123 Main St"
-                                    },
-                                    "city": {
-                                        "type": "string",
-                                        "example": "Manila"
-                                    },
-                                    "province": {
-                                        "type": "string",
-                                        "example": "Metro Manila"
-                                    },
-                                    "zip_code": {
-                                        "type": "integer",
-                                        "example": 1000
-                                    },
-                                    "profile_picture_attachment": {
-                                        "type": "string",
-                                        "format": "binary"
-                                    },
-                                    "driver_license_front_attachment": {
-                                        "type": "string",
-                                        "format": "binary"
-                                    },
-                                    "driver_license_back_attachment": {
-                                        "type": "string",
-                                        "format": "binary"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Profile submitted successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "code": {
-                                            "type": "string",
-                                            "example": "Profile_Submitted"
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "The driver's profile has been submitted successfully."
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "409": {
-                        "description": "Profile already exists"
-                    },
-                    "422": {
-                        "description": "Validation error"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/driver/me/update-application": {
-            "post": {
-                "tags": [
-                    "Driver Profile"
-                ],
-                "summary": "Update driver application",
-                "description": "Updates an existing pending or resubmitted driver application details and attachments",
-                "operationId": "74e2c5272e7e30ab0b1fdfc58ebcbd3b",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "multipart/form-data": {
-                            "schema": {
-                                "required": [
-                                    "driver_license_number",
-                                    "driver_license_expiration_date",
-                                    "profile_picture_attachment",
-                                    "driver_license_front_attachment",
-                                    "driver_license_back_attachment"
-                                ],
-                                "properties": {
-                                    "driver_license_number": {
-                                        "type": "string",
-                                        "example": "N01-12-345678"
-                                    },
-                                    "driver_license_expiration_date": {
-                                        "type": "string",
-                                        "format": "date",
-                                        "example": "2028-12-31"
-                                    },
-                                    "profile_picture_attachment": {
-                                        "type": "string",
-                                        "format": "binary"
-                                    },
-                                    "driver_license_front_attachment": {
-                                        "type": "string",
-                                        "format": "binary"
-                                    },
-                                    "driver_license_back_attachment": {
-                                        "type": "string",
-                                        "format": "binary"
-                                    }
-                                },
-                                "type": "object"
-                            }
-                        }
-                    }
-                },
-                "responses": {
-                    "200": {
-                        "description": "Application updated successfully",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "properties": {
-                                        "code": {
-                                            "type": "string",
-                                            "example": "Application_Updated"
-                                        },
-                                        "message": {
-                                            "type": "string",
-                                            "example": "The driver's application has been submitted successfully."
-                                        }
-                                    },
-                                    "type": "object"
-                                }
-                            }
-                        }
-                    },
-                    "404": {
-                        "description": "Profile missing"
-                    },
-                    "422": {
-                        "description": "Validation error"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
         "/driver/me": {
             "get": {
                 "tags": [
@@ -1608,56 +1404,10 @@
                 ],
                 "summary": "Get basic driver details",
                 "description": "Retrieves basic profile and current application summary for the authenticated driver",
-                "operationId": "84323014c3074130b77c4f2526b65c45",
+                "operationId": "188496ebcc036dfec607f28a706a3360",
                 "responses": {
                     "200": {
                         "description": "Basic driver details returned"
-                    },
-                    "404": {
-                        "description": "Driver profile missing"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/driver/me/full": {
-            "get": {
-                "tags": [
-                    "Driver Profile"
-                ],
-                "summary": "Get full driver profile details",
-                "description": "Retrieves complete profile details including application status and document attachments",
-                "operationId": "463e8cfab11e4f8bb5f259cdf0f2e62f",
-                "responses": {
-                    "200": {
-                        "description": "Full driver details returned"
-                    },
-                    "404": {
-                        "description": "Driver profile missing"
-                    }
-                },
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ]
-            }
-        },
-        "/driver/me/profile-card": {
-            "get": {
-                "tags": [
-                    "Driver Profile"
-                ],
-                "summary": "Get driver profile card",
-                "description": "Retrieves approved driver profile card information for active display",
-                "operationId": "0a8b225476b41873fb04c6190ceade90",
-                "responses": {
-                    "200": {
-                        "description": "Driver profile card returned or application status"
                     },
                     "404": {
                         "description": "Driver profile missing"
@@ -1677,7 +1427,7 @@
                 ],
                 "summary": "Get driver global status & runtime context",
                 "description": "Serves as the global status API for the driver mobile app. Resolves driver application status, online duty status (vehicle, location, active booking details if any), and system app config.",
-                "operationId": "08d22cdd58ef4157d9b5a49edaaa923c",
+                "operationId": "73290c07fc280c27a41ae94c69af4914",
                 "responses": {
                     "200": {
                         "description": "Driver runtime context resolved successfully",
@@ -1857,6 +1607,256 @@
                 ]
             }
         },
+        "/driver/me/submit-profile": {
+            "post": {
+                "tags": [
+                    "Driver Profile"
+                ],
+                "summary": "Submit driver profile and application",
+                "description": "Submits new driver profile information along with license and profile picture attachments",
+                "operationId": "67c2a16a75886399f10cde1c5ac1a6fd",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "first_name",
+                                    "last_name",
+                                    "driver_license_number",
+                                    "driver_license_expiration_date",
+                                    "home_address",
+                                    "city",
+                                    "province",
+                                    "zip_code",
+                                    "profile_picture_attachment",
+                                    "driver_license_front_attachment",
+                                    "driver_license_back_attachment"
+                                ],
+                                "properties": {
+                                    "first_name": {
+                                        "type": "string",
+                                        "example": "Juan"
+                                    },
+                                    "middle_name": {
+                                        "type": "string",
+                                        "example": "Dela"
+                                    },
+                                    "last_name": {
+                                        "type": "string",
+                                        "example": "Cruz"
+                                    },
+                                    "suffix": {
+                                        "type": "string",
+                                        "example": "Jr."
+                                    },
+                                    "driver_license_number": {
+                                        "type": "string",
+                                        "example": "N01-12-345678"
+                                    },
+                                    "driver_license_expiration_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2028-12-31"
+                                    },
+                                    "home_address": {
+                                        "type": "string",
+                                        "example": "123 Main St"
+                                    },
+                                    "city": {
+                                        "type": "string",
+                                        "example": "Manila"
+                                    },
+                                    "province": {
+                                        "type": "string",
+                                        "example": "Metro Manila"
+                                    },
+                                    "zip_code": {
+                                        "type": "integer",
+                                        "example": 1000
+                                    },
+                                    "profile_picture_attachment": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "driver_license_front_attachment": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "driver_license_back_attachment": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Profile submitted successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "example": "Profile_Submitted"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The driver's profile has been submitted successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Profile already exists"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/driver/me/full": {
+            "get": {
+                "tags": [
+                    "Driver Profile"
+                ],
+                "summary": "Get full driver profile details",
+                "description": "Retrieves complete profile details including application status and document attachments",
+                "operationId": "618b310d7e7903a95a8a5a9e5000f783",
+                "responses": {
+                    "200": {
+                        "description": "Full driver details returned"
+                    },
+                    "404": {
+                        "description": "Driver profile missing"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/driver/me/profile-card": {
+            "get": {
+                "tags": [
+                    "Driver Profile"
+                ],
+                "summary": "Get driver profile card",
+                "description": "Retrieves approved driver profile card information for active display",
+                "operationId": "f062c57c51d148c28c5f3c2dbcded2d2",
+                "responses": {
+                    "200": {
+                        "description": "Driver profile card returned or application status"
+                    },
+                    "404": {
+                        "description": "Driver profile missing"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/driver/me/update-application": {
+            "post": {
+                "tags": [
+                    "Driver Profile"
+                ],
+                "summary": "Update driver application",
+                "description": "Updates an existing pending or resubmitted driver application details and attachments",
+                "operationId": "935bdec952fdac5a260b08164df13238",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "required": [
+                                    "driver_license_number",
+                                    "driver_license_expiration_date",
+                                    "profile_picture_attachment",
+                                    "driver_license_front_attachment",
+                                    "driver_license_back_attachment"
+                                ],
+                                "properties": {
+                                    "driver_license_number": {
+                                        "type": "string",
+                                        "example": "N01-12-345678"
+                                    },
+                                    "driver_license_expiration_date": {
+                                        "type": "string",
+                                        "format": "date",
+                                        "example": "2028-12-31"
+                                    },
+                                    "profile_picture_attachment": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "driver_license_front_attachment": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    },
+                                    "driver_license_back_attachment": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Application updated successfully",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "example": "Application_Updated"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The driver's application has been submitted successfully."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Profile missing"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/driver/me/vehicles": {
             "get": {
                 "tags": [
@@ -1864,7 +1864,7 @@
                 ],
                 "summary": "List driver vehicles",
                 "description": "Retrieves all registered vehicles for the authenticated driver",
-                "operationId": "45687afd0d710a300fffc42d564be3bd",
+                "operationId": "fcfc2597472834a6b77c2692afbf86db",
                 "responses": {
                     "200": {
                         "description": "List of driver vehicles"
@@ -1882,7 +1882,7 @@
                 ],
                 "summary": "Register new vehicle",
                 "description": "Creates a new vehicle profile under driver's service type with necessary document attachments",
-                "operationId": "6afa4a22ea31e5b2371cbb0fc9d6f0bb",
+                "operationId": "35a3ce2481fcd51f76185b6c98924d4c",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2003,7 +2003,7 @@
                 ],
                 "summary": "View vehicle details",
                 "description": "Retrieves details of a specific vehicle owned by the authenticated driver",
-                "operationId": "7e6c7e4fd593bf9c5b32384e7a889e6b",
+                "operationId": "c37e7c88ebe0814a19d445acf411f10c",
                 "parameters": [
                     {
                         "name": "vehicleID",
@@ -2038,7 +2038,7 @@
                 ],
                 "summary": "Update vehicle details",
                 "description": "Updates an existing vehicle owned by the driver",
-                "operationId": "a5d586181c9f7fbcf4172478a6ed126a",
+                "operationId": "c01be587d7b0d26329146aba2e4d0dc4",
                 "parameters": [
                     {
                         "name": "vehicleID",
@@ -2162,7 +2162,7 @@
                 ],
                 "summary": "Delete vehicle",
                 "description": "Deletes a vehicle profile owned by the authenticated driver",
-                "operationId": "f6f13c322cb22b513cc0794cc4fd338e",
+                "operationId": "2fc90ce22c5463d84361c21c1cfaac4b",
                 "parameters": [
                     {
                         "name": "vehicleID",
@@ -2216,7 +2216,7 @@
                 ],
                 "summary": "Get route and fare estimates",
                 "description": "Calculates route distance, duration, geometry, and estimated fare for car and motorcycle services",
-                "operationId": "4210be35e6e6531214b4fd1726a68ee5",
+                "operationId": "ed0f77cb306ca1b264f34a136f0e8f6b",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -2306,7 +2306,7 @@
                 ],
                 "summary": "Calculate route ETA",
                 "description": "Calculates distance and duration between start and end points for a given profile (motorcycle or driving_car)",
-                "operationId": "d5f6f7c20719a1295801e7a1092f97c3",
+                "operationId": "34e4e566fea00101fefa0aea310e40a0",
                 "requestBody": {
                     "required": true,
                     "content": {
