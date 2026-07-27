@@ -21,7 +21,7 @@ class DriverProfileCardResource extends JsonResource
             'suffix' => $this->suffix,
             'status' => $this->status,
             'driver_services' => $this->driverServices->with(['vehicles' => function ($query) {
-                $query->whereIn('status', 'approved');
+                $query->where('status', 'approved');
             }]),
         ];
     }
