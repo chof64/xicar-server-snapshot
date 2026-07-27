@@ -14,8 +14,35 @@ class CustomerProfileDocs
         tags: ["Customer Profile"],
         security: [["bearerAuth" => []]],
         responses: [
-            new OA\Response(response: 200, description: "Customer profile details"),
-            new OA\Response(response: 404, description: "Profile missing")
+            new OA\Response(
+                response: 200,
+                description: "Customer profile details returned",
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: "data",
+                            type: "object",
+                            properties: [
+                                new OA\Property(property: "first_name", type: "string", example: "Maria"),
+                                new OA\Property(property: "middle_name", type: "string", nullable: true, example: "Santos"),
+                                new OA\Property(property: "last_name", type: "string", example: "Clara"),
+                                new OA\Property(property: "phone_number", type: "string", example: "09123456789"),
+                                new OA\Property(property: "profile_picture_link", type: "string", nullable: true, example: "https://example.com/storage/profile.jpg")
+                            ]
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(
+                response: 404,
+                description: "Profile missing",
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(property: "code", type: "string", example: "Profile_Missing"),
+                        new OA\Property(property: "message", type: "string", example: "Cannot get missing user profile details.")
+                    ]
+                )
+            )
         ]
     )]
     public function details() {}
@@ -23,7 +50,7 @@ class CustomerProfileDocs
     #[OA\Get(
         path: "/customer/me/context",
         summary: "Get customer global status & runtime context",
-        description: "Serves as the global status API for the customer mobile app. Resolves active booking state (booking ID, trip status, driver details, pickup/dropoff coordinates) and system app config.",
+        description: "Serves as the global status API for the customer mobile app. Resolves active booking state (booking ID, trip status, assigned driver ID, pickup/dropoff coordinates) and system app config.",
         tags: ["Customer Profile"],
         security: [["bearerAuth" => []]],
         responses: [
@@ -72,7 +99,7 @@ class CustomerProfileDocs
                                             properties: [
                                                 new OA\Property(property: "customer_id", type: "integer", example: 5),
                                                 new OA\Property(property: "customer_name", type: "string", example: "Maria Clara"),
-                                                new OA\Property(property: "profile_picture_url", type: "string", nullable: true, example: "http://example.com/storage/photo.jpg"),
+                                                new OA\Property(property: "profile_picture_url", type: "string", nullable: true, example: "https://example.com/storage/photo.jpg"),
                                                 new OA\Property(property: "phone_number", type: "string", example: "09123456789")
                                             ]
                                         )
@@ -112,7 +139,7 @@ class CustomerProfileDocs
         responses: [
             new OA\Response(
                 response: 200,
-                description: "Profile updated",
+                description: "Profile updated successfully",
                 content: new OA\JsonContent(
                     properties: [
                         new OA\Property(property: "type", type: "string", example: "Profile_Updated"),

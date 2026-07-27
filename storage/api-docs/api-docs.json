@@ -639,10 +639,63 @@
                 "operationId": "fe4db13baa73c9f18de97cfb4a82406f",
                 "responses": {
                     "200": {
-                        "description": "Customer profile details"
+                        "description": "Customer profile details returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "first_name": {
+                                                    "type": "string",
+                                                    "example": "Maria"
+                                                },
+                                                "middle_name": {
+                                                    "type": "string",
+                                                    "example": "Santos",
+                                                    "nullable": true
+                                                },
+                                                "last_name": {
+                                                    "type": "string",
+                                                    "example": "Clara"
+                                                },
+                                                "phone_number": {
+                                                    "type": "string",
+                                                    "example": "09123456789"
+                                                },
+                                                "profile_picture_link": {
+                                                    "type": "string",
+                                                    "example": "https://example.com/storage/profile.jpg",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Profile missing"
+                        "description": "Profile missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "example": "Profile_Missing"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Cannot get missing user profile details."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -658,7 +711,7 @@
                     "Customer Profile"
                 ],
                 "summary": "Get customer global status & runtime context",
-                "description": "Serves as the global status API for the customer mobile app. Resolves active booking state (booking ID, trip status, driver details, pickup/dropoff coordinates) and system app config.",
+                "description": "Serves as the global status API for the customer mobile app. Resolves active booking state (booking ID, trip status, assigned driver ID, pickup/dropoff coordinates) and system app config.",
                 "operationId": "277b261d396fcf753d910bf8aba132ae",
                 "responses": {
                     "200": {
@@ -748,7 +801,7 @@
                                                                 },
                                                                 "profile_picture_url": {
                                                                     "type": "string",
-                                                                    "example": "http://example.com/storage/photo.jpg",
+                                                                    "example": "https://example.com/storage/photo.jpg",
                                                                     "nullable": true
                                                                 },
                                                                 "phone_number": {
@@ -824,7 +877,7 @@
                 },
                 "responses": {
                     "200": {
-                        "description": "Profile updated",
+                        "description": "Profile updated successfully",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -1403,14 +1456,75 @@
                     "Driver Profile"
                 ],
                 "summary": "Get basic driver details",
-                "description": "Retrieves basic profile and current application summary for the authenticated driver",
+                "description": "Retrieves basic profile summary and application status for the authenticated driver",
                 "operationId": "188496ebcc036dfec607f28a706a3360",
                 "responses": {
                     "200": {
-                        "description": "Basic driver details returned"
+                        "description": "Basic driver details returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "profile_picture_link": {
+                                                    "type": "string",
+                                                    "example": "https://example.com/storage/profile.jpg"
+                                                },
+                                                "first_name": {
+                                                    "type": "string",
+                                                    "example": "Juan"
+                                                },
+                                                "middle_name": {
+                                                    "type": "string",
+                                                    "example": "Dela"
+                                                },
+                                                "last_name": {
+                                                    "type": "string",
+                                                    "example": "Cruz"
+                                                },
+                                                "suffix": {
+                                                    "type": "string",
+                                                    "example": "Jr.",
+                                                    "nullable": true
+                                                },
+                                                "phone_number": {
+                                                    "type": "string",
+                                                    "example": "09123456789"
+                                                },
+                                                "status": {
+                                                    "description": "approved | pending | rejected",
+                                                    "type": "string",
+                                                    "example": "approved"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Driver profile missing"
+                        "description": "Driver profile missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "example": "Profile_Missing"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Cannot get missing driver profile details."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -1426,7 +1540,7 @@
                     "Driver Profile"
                 ],
                 "summary": "Get driver global status & runtime context",
-                "description": "Serves as the global status API for the driver mobile app. Resolves driver application status, online duty status (vehicle, location, active booking details if any), and system app config.",
+                "description": "Serves as the primary global status API for the driver mobile app. Resolves application approval status, duty status (online/offline state, vehicle ID, live coordinates, active booking details if any), and system configuration.",
                 "operationId": "73290c07fc280c27a41ae94c69af4914",
                 "responses": {
                     "200": {
@@ -1569,7 +1683,7 @@
                                                                         },
                                                                         "profile_picture_url": {
                                                                             "type": "string",
-                                                                            "example": "http://example.com/storage/photo.jpg",
+                                                                            "example": "https://example.com/storage/customer.jpg",
                                                                             "nullable": true
                                                                         },
                                                                         "phone_number": {
@@ -1661,7 +1775,7 @@
                                     },
                                     "home_address": {
                                         "type": "string",
-                                        "example": "123 Main St"
+                                        "example": "123 Rizal Ave"
                                     },
                                     "city": {
                                         "type": "string",
@@ -1715,7 +1829,24 @@
                         }
                     },
                     "409": {
-                        "description": "Profile already exists"
+                        "description": "Profile already exists",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "example": "Profile_Already_Exist"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "The Driver Profile was already submitted."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "422": {
                         "description": "Validation error"
@@ -1734,14 +1865,108 @@
                     "Driver Profile"
                 ],
                 "summary": "Get full driver profile details",
-                "description": "Retrieves complete profile details including application status and document attachments",
+                "description": "Retrieves complete driver profile details including address, license documents, and rider number",
                 "operationId": "618b310d7e7903a95a8a5a9e5000f783",
                 "responses": {
                     "200": {
-                        "description": "Full driver details returned"
+                        "description": "Full driver details returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "user_id": {
+                                                    "type": "integer",
+                                                    "example": 10
+                                                },
+                                                "first_name": {
+                                                    "type": "string",
+                                                    "example": "Juan"
+                                                },
+                                                "middle_name": {
+                                                    "type": "string",
+                                                    "example": "Dela"
+                                                },
+                                                "last_name": {
+                                                    "type": "string",
+                                                    "example": "Cruz"
+                                                },
+                                                "suffix": {
+                                                    "type": "string",
+                                                    "example": "Jr.",
+                                                    "nullable": true
+                                                },
+                                                "phone_number": {
+                                                    "type": "string",
+                                                    "example": "09123456789"
+                                                },
+                                                "home_address": {
+                                                    "type": "string",
+                                                    "example": "123 Rizal Ave"
+                                                },
+                                                "city": {
+                                                    "type": "string",
+                                                    "example": "Manila"
+                                                },
+                                                "province": {
+                                                    "type": "string",
+                                                    "example": "Metro Manila"
+                                                },
+                                                "zip_code": {
+                                                    "type": "integer",
+                                                    "example": 1000
+                                                },
+                                                "rider_number": {
+                                                    "type": "string",
+                                                    "example": "RIDER-2026-888",
+                                                    "nullable": true
+                                                },
+                                                "driver_license_number": {
+                                                    "type": "string",
+                                                    "example": "N01-12-345678"
+                                                },
+                                                "driver_license_expiration_date": {
+                                                    "type": "string",
+                                                    "format": "date",
+                                                    "example": "2028-12-31"
+                                                },
+                                                "driver_license_front_link": {
+                                                    "type": "string",
+                                                    "example": "https://example.com/storage/dl_front.jpg"
+                                                },
+                                                "driver_license_back_link": {
+                                                    "type": "string",
+                                                    "example": "https://example.com/storage/dl_back.jpg"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Driver profile missing"
+                        "description": "Driver profile missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "example": "Profile_Missing"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Cannot get missing driver profile details."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -1757,14 +1982,115 @@
                     "Driver Profile"
                 ],
                 "summary": "Get driver profile card",
-                "description": "Retrieves approved driver profile card information for active display",
+                "description": "Retrieves approved driver profile card information along with active services and approved vehicles",
                 "operationId": "f062c57c51d148c28c5f3c2dbcded2d2",
                 "responses": {
                     "200": {
-                        "description": "Driver profile card returned or application status"
+                        "description": "Driver profile card returned or application status",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "first_name": {
+                                                    "type": "string",
+                                                    "example": "Juan"
+                                                },
+                                                "middle_name": {
+                                                    "type": "string",
+                                                    "example": "Dela"
+                                                },
+                                                "last_name": {
+                                                    "type": "string",
+                                                    "example": "Cruz"
+                                                },
+                                                "suffix": {
+                                                    "type": "string",
+                                                    "example": "Jr.",
+                                                    "nullable": true
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "approved"
+                                                },
+                                                "driver_services": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "properties": {
+                                                            "id": {
+                                                                "type": "integer",
+                                                                "example": 1
+                                                            },
+                                                            "service_type": {
+                                                                "type": "string",
+                                                                "example": "four-wheels"
+                                                            },
+                                                            "rating": {
+                                                                "type": "number",
+                                                                "format": "float",
+                                                                "example": 4.95
+                                                            },
+                                                            "vehicles": {
+                                                                "type": "array",
+                                                                "items": {
+                                                                    "properties": {
+                                                                        "id": {
+                                                                            "type": "integer",
+                                                                            "example": 1
+                                                                        },
+                                                                        "vehicle_type": {
+                                                                            "type": "string",
+                                                                            "example": "Sedan"
+                                                                        },
+                                                                        "license_plate_number": {
+                                                                            "type": "string",
+                                                                            "example": "ABC-1234"
+                                                                        },
+                                                                        "vehicle_color": {
+                                                                            "type": "string",
+                                                                            "example": "Black"
+                                                                        },
+                                                                        "status": {
+                                                                            "type": "string",
+                                                                            "example": "approved"
+                                                                        }
+                                                                    },
+                                                                    "type": "object"
+                                                                }
+                                                            }
+                                                        },
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Driver profile missing"
+                        "description": "Driver profile missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "example": "Profile_Missing"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Cannot get missing driver profile details."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -1844,7 +2170,24 @@
                         }
                     },
                     "404": {
-                        "description": "Profile missing"
+                        "description": "Profile missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "code": {
+                                            "type": "string",
+                                            "example": "Profile_Missing"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Cannot update missing driver profile."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "422": {
                         "description": "Validation error"
@@ -1867,7 +2210,46 @@
                 "operationId": "fcfc2597472834a6b77c2692afbf86db",
                 "responses": {
                     "200": {
-                        "description": "List of driver vehicles"
+                        "description": "List of driver vehicles",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 1
+                                                    },
+                                                    "parent_vehicle_id": {
+                                                        "type": "integer",
+                                                        "example": null,
+                                                        "nullable": true
+                                                    },
+                                                    "vehicle_type": {
+                                                        "type": "string",
+                                                        "example": "four-wheels"
+                                                    },
+                                                    "license_plate_number": {
+                                                        "type": "string",
+                                                        "example": "ABC-1234"
+                                                    },
+                                                    "status": {
+                                                        "description": "approved | pending | rejected",
+                                                        "type": "string",
+                                                        "example": "approved"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -1983,10 +2365,44 @@
                         }
                     },
                     "404": {
-                        "description": "Driver not registered"
+                        "description": "Driver not registered",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "example": "Driver_Not_Registered"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Cannot create vehicle on a missing driver profile."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "422": {
-                        "description": "Vehicle limit reached or validation error"
+                        "description": "Vehicle limit reached or validation error",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "example": "Create_Vehicle_Error"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Vehicle count limit reached."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -2002,7 +2418,7 @@
                     "Driver Vehicles"
                 ],
                 "summary": "View vehicle details",
-                "description": "Retrieves details of a specific vehicle owned by the authenticated driver",
+                "description": "Retrieves details and grouped attachment URLs of a specific vehicle owned by the driver",
                 "operationId": "c37e7c88ebe0814a19d445acf411f10c",
                 "parameters": [
                     {
@@ -2017,13 +2433,130 @@
                 ],
                 "responses": {
                     "200": {
-                        "description": "Vehicle details returned"
+                        "description": "Vehicle details returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "driver_service_id": {
+                                                    "type": "integer",
+                                                    "example": 1
+                                                },
+                                                "parent_vehicle_id": {
+                                                    "type": "integer",
+                                                    "example": null,
+                                                    "nullable": true
+                                                },
+                                                "ltfrb_case_number": {
+                                                    "type": "string",
+                                                    "example": "CASE-2026-001"
+                                                },
+                                                "vehicle_type": {
+                                                    "type": "string",
+                                                    "example": "Sedan"
+                                                },
+                                                "license_plate_number": {
+                                                    "type": "string",
+                                                    "example": "ABC-1234"
+                                                },
+                                                "vehicle_color": {
+                                                    "type": "string",
+                                                    "example": "Black"
+                                                },
+                                                "vehicle_registration_date": {
+                                                    "type": "string",
+                                                    "format": "date",
+                                                    "example": "2024-01-15"
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "approved"
+                                                },
+                                                "attachments": {
+                                                    "properties": {
+                                                        "license_plate": {
+                                                            "type": "string",
+                                                            "example": "https://example.com/storage/lp.jpg",
+                                                            "nullable": true
+                                                        },
+                                                        "ltfrb_franchise": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string",
+                                                                "example": "https://example.com/storage/ltfrb1.jpg"
+                                                            }
+                                                        },
+                                                        "orcr": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string",
+                                                                "example": "https://example.com/storage/orcr1.jpg"
+                                                            }
+                                                        },
+                                                        "vehicle_photos": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "string",
+                                                                "example": "https://example.com/storage/photo1.jpg"
+                                                            }
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "403": {
-                        "description": "Unauthorized access to vehicle"
+                        "description": "Unauthorized access to vehicle",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "example": "Vehicle_View_Unauthorized"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Viewing not owned vehicles is not allowed."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Vehicle not found"
+                        "description": "Vehicle not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "example": "Vehicle_Missing"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Vehicle to view doesn't exist."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -2144,10 +2677,44 @@
                         }
                     },
                     "403": {
-                        "description": "Unauthorized or invalid state"
+                        "description": "Unauthorized or invalid state",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "example": "Vehicle_Update_Unauthorized"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Updating not owned vehicles is not allowed."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Vehicle missing"
+                        "description": "Vehicle missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "example": "Vehicle_Missing"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Vehicle to update doesn't exist."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [
@@ -2196,10 +2763,44 @@
                         }
                     },
                     "403": {
-                        "description": "Unauthorized access"
+                        "description": "Unauthorized access",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "example": "Vehicle_Delete_Unauthorized"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Deleting not owned vehicles is not allowed."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     },
                     "404": {
-                        "description": "Vehicle missing"
+                        "description": "Vehicle missing",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "type": {
+                                            "type": "string",
+                                            "example": "Vehicle_Missing"
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Vehicle to delete doesn't exist."
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
                     }
                 },
                 "security": [

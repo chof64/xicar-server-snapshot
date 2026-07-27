@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Customer;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Requests\CustomerProfileRequest;
-use App\Http\Resources\Client\CustomerProfileResource;
+use App\Http\Resources\Client\CustomerResource;
 use App\Services\Resolvers\Customer\CustomerContextResolver;
 use Illuminate\Support\Facades\DB;
 use App\Services\AttachmentService;
@@ -57,8 +57,9 @@ class CustomerProfileController extends Controller
             ], 404);
         }
 
-        return new CustomerProfileResource($user->customerProfile);
+        return new CustomerResource($user);
     }
+
 
     public function getContext(CustomerContextResolver $resolver)
     {
