@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Events;
+namespace App\Events\WebsocketEvents;
 
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;

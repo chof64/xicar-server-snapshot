@@ -4,103 +4,73 @@ namespace App\Services;
 
 use App\Models\CampaignRedemption;
 use App\Models\CreditCampaign;
-use App\Models\User;
+use App\Models\Auth\User;
 use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class CampaignService
 {
-    public static function redeemSignupReward(User $user)
-    {
-        $results = [];
-        $eligibleCampaigns = CreditCampaign::active()->forRole($user->role)->forTrigger('signup')->get();
-        foreach ($eligibleCampaigns as $campaign) {
-            $results[] = static::redeem($user, $campaign);
-        }
+    public function __construct(private CreditService $creditService) {}
 
+    public function processTrigger(User $user, Model $profile, string $triggerType): array
+    {
+        $eligibleCampaigns = CreditCampaign::active()
+            ->forTrigger($triggerType)
+            ->get();
+        $results = [];
+        foreach ($eligibleCampaigns as $campaign) {
+            $results[] = $this->redeem($user, $profile, $campaign);
+        }
         return $results;
     }
 
-    public static function redeemLoginReward(User $user)
+    public function redeem(User $user, Model $profile, CreditCampaign $campaign): array
     {
-        $results = [];
-        $eligibleCampaigns = CreditCampaign::active()->forRole($user->role)->forTrigger('login')->get();
-        foreach ($eligibleCampaigns as $campaign) {
-            $results[] = static::redeem($user, $campaign);
-        }
-
-        return $results;
-    }
-
-    public static function redeemDriverApprovalReward(User $user)
-    {
-        $results = [];
-        $eligibleCampaigns = CreditCampaign::active()->forRole($user->role)->forTrigger('driver_approval')->get();
-        foreach ($eligibleCampaigns as $campaign) {
-            $results[] = static::redeem($user, $campaign);
-        }
-        
-        return $results;
-    }
-
-    public static function redeem(User $user, CreditCampaign $campaign)
-    {
-        $userID = $user['user_id'];
-        $lockKey = "lock:credit:{$userID}";
-
+        $userID = $user->id;
+        $lockKey = "lock:campaign:{$userID}:{$campaign->id}";
         try {
-            return Cache::lock($lockKey, 10)->block(3, function () use ($user, $userID, $campaign) {
-                $alreadyRedeemed = CampaignRedemption::where('user_id', $userID)
+            return Cache::lock($lockKey, 10)->block(3, function () use ($user, $profile, $campaign) {
+
+                $alreadyRedeemed = CampaignRedemption::where('user_id', $user->id)
                     ->where('campaign_id', $campaign->id)
                     ->exists();
-
                 if ($alreadyRedeemed) {
                     return [
-                        'result' => 'fail',
-                        'message' => 'Campaign was already redeemed',
+                        'campaign_id' => $campaign->id,
+                        'campaign_name' => $campaign->name,
+                        'status' => 'skipped',
+                        'reason' => 'Already redeemed',
                     ];
                 }
 
-                if ($campaign->target_role !== 'all' && $campaign->target_role !== $user->role) {
-                    return [
-                        'result' => 'fail',
-                        'message' => 'Cannot redeem this campaign',
-                    ];
-                }
-
-                DB::transaction(function () use ($user, $campaign) {
+                DB::transaction(function () use ($user, $profile, $campaign) {
                     $redemption = CampaignRedemption::create([
-                        'user_id' => $user->user_id,
+                        'user_id'     => $user->id,
                         'campaign_id' => $campaign->id,
                     ]);
 
-                    $credit = $user->credit;
-
-                    $credit->balance += $campaign->amount;
-                    $credit->save();
-
-                    $credit->ledgers()->create([
-                        'ledgerable_id' => $redemption->id,
-                        'ledgerable_type' => CampaignRedemption::class,
-                        'transaction_type' => 'campaign_reward',
-                        'credit' => $campaign->amount,
-                        'running_balance' => $credit->balance,
-                    ]);
+                    $this->creditService->addCredit(
+                        $profile,
+                        $campaign->amount,
+                        'campaign_reward',
+                        $redemption
+                    );
                 });
-
                 return [
-                    'result' => 'success',
-                    'message' => 'Campaign redeemed',
-                    'value' => $campaign->amount,
+                    'campaign_id' => $campaign->id,
+                    'campaign_name' => $campaign->name,
+                    'status' => 'success',
+                    'amount' => $campaign->amount,
                 ];
             });
         } catch (LockTimeoutException $e) {
-            \Log::warning("Credit lock timeout for user {$userID} on campaign {$campaign->id}. Reward skipped.");
-
             return [
-                'result' => 'fail',
-                'message' => 'Credit lock timed out. Reward Skipped',
+                'campaign_id' => $campaign->id,
+                'campaign_name' => $campaign->name,
+                'status' => 'failed',
+                'reason' => 'Lock timeout',
             ];
         }
     }

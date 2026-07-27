@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('credits', function (Blueprint $table) {
             $table->id();
-            $table->uuid('user_id')->unique();
+            $table->morphs('creditable');
             $table->decimal('balance', 14, 2)->default(0.00);
             $table->timestamps();
             $table->softDeletes();

@@ -30,15 +30,6 @@ class User extends Authenticatable implements JWTSubject
         'token_version',
     ];
 
-    protected static function booted(): void
-    {
-        static::created(function (User $user) {
-            if ($user->role !== 'admin') {
-                $user->credit()->create();
-            }
-        });
-    }
-
     public function getJWTIdentifier(): mixed
     {
         return $this->getKey();
@@ -68,11 +59,6 @@ class User extends Authenticatable implements JWTSubject
     public function customerProfile()
     {
         return $this->hasOne(CustomerProfile::class);
-    }
-
-    public function credit()
-    {
-        return $this->hasOne(Credit::class);
     }
 
     public function fcmTokens()

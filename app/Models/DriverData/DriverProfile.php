@@ -2,6 +2,7 @@
 
 namespace App\Models\DriverData;
 
+use App\Models\Credit;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -26,6 +27,13 @@ class DriverProfile extends Model
         'referral_code',
         'status',
     ];
+
+    protected static function booted(): void
+    {
+        static::created(function (DriverProfile $profile) {
+            $profile->credit()->create();
+        });
+    }
 
     public function driverApplications()
     {
@@ -52,6 +60,11 @@ class DriverProfile extends Model
     public function bookings()
     {
         return $this->hasMany(Booking::class);
+    }
+
+    public function credit()
+    {
+        return $this->morphOne(Credit::class, 'creditable');
     }
 
     public function getProfilePictureUrl(): string

@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
-use App\Events\DriverMessageEvent;
+use App\Events\WebsocketEvents\DriverMessageEvent;
 use App\Http\Requests\BookingRequest;
 use App\Http\Requests\RatingRequest;
 use App\Http\Requests\ReportRequest;
@@ -245,7 +245,7 @@ class CustomerController extends Controller
                 'report_type' => $validated['report_type'],
                 'description' => $validated['description'],
             ]);
-            event(new \App\Events\ReportSubmitted($report));
+            event(new \App\Events\WebsocketEvents\ReportSubmitted($report));
         } catch (QueryException $e) {
             if ($e->getCode() === '23000') {
                 return response()->json([

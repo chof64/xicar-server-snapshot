@@ -11,7 +11,6 @@ class CreditCampaign extends Model
         'name',
         'amount',
         'trigger_type',
-        'target_role',
         'starts_at',
         'ends_at',
         'is_active',
@@ -32,11 +31,6 @@ class CreditCampaign extends Model
             ->where(function ($q) use ($now) {
                 $q->whereNull('ends_at')->orWhere('ends_at', '>=', $now);
             });
-    }
-
-    public function scopeForRole(Builder $query, string $role): Builder
-    {
-        return $query->whereIn('target_role', ['all', $role]);
     }
 
     public function scopeForTrigger(Builder $query, string $trigger): Builder

@@ -2,10 +2,11 @@
 
 namespace App\Http\Controllers\Driver;
 
+use App\Facades\Credit;
 use App\Http\Controllers\Controller;
-use App\Events\BookingAcceptedEvent;
-use App\Events\BookingUpdateEvent;
-use App\Events\CustomerMessageEvent;
+use App\Events\WebsocketEvents\BookingAcceptedEvent;
+use App\Events\WebsocketEvents\BookingUpdateEvent;
+use App\Events\WebsocketEvents\CustomerMessageEvent;
 use App\Http\Requests\GoOnlineRequest;
 use App\Http\Requests\SendMessageRequest;
 use App\Http\Resources\DriverBookingResource;
@@ -340,7 +341,7 @@ class DriverController extends Controller
 
             DB::transaction(function () use ($bookingID, $driverID, $settings, $driverState) {
                 $booking = Booking::find($bookingID);
-                $driver = User::find($driverID);
+                $driver = User::with('driverProfile')->find($driverID);
                 $commissionFee = $booking->fare * $settings->BookingCommissionRate;
 
                 $booking->update([
@@ -348,6 +349,7 @@ class DriverController extends Controller
                     'trip_ended_at' => now(),
                 ]);
                 $booking->payment->update(['status' => 'completed']);
+                Credit::deductCredit($driver->driverProfile, $commissionFee, 'commission_fee', $booking);
                 $driver->credit->deduct($commissionFee, 'commission', $booking);
                 $booking->ratings()->create([
                     'user_id' => $booking->customer_id,

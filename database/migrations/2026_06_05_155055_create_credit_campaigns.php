@@ -15,8 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->decimal('amount', 14, 2);
-            $table->enum('trigger_type', ['signup', 'login']);
-            $table->enum('target_role', ['all', 'customer', 'driver']);
+            $table->string('trigger_type')->index();
             $table->dateTime('starts_at')->nullable();
             $table->dateTime('ends_at')->nullable();
             $table->boolean('is_active')->default(true);

@@ -2,6 +2,7 @@
 
 namespace App\Models\CustomerData;
 
+use App\Models\Credit;
 use Illuminate\Database\Eloquent\Model;
 use App\Models\Auth\User;
 use App\Interface\ServiceProfile;
@@ -17,6 +18,14 @@ class CustomerProfile extends Model implements ServiceProfile
         'suspended_until',
         'suspension_reason',
     ];
+
+    protected static function booted(): void
+    {
+        static::created(function (CustomerProfile $profile) {
+            $profile->credit()->create();
+        });
+    }
+
 
     public function user()
     {
@@ -56,6 +65,11 @@ class CustomerProfile extends Model implements ServiceProfile
             : 'https://ui-avatars.com/api/?name=' . urlencode($this->getName()) . '&background=0D8ABC&color=fff';
 
         return $profilePictureUrl;
+    }
+
+    public function credit()
+    {
+        return $this->morphOne(Credit::class, 'creditable');
     }
 
     public function getName(): string

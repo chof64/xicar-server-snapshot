@@ -1,14 +1,14 @@
 <?php
 
-namespace App\Events;
+namespace App\Events\WebsocketEvents;
 
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 
-class BookingAcceptedEvent implements ShouldBroadcast
+class DriverLocationUpdatedEvent implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
 
@@ -16,8 +16,7 @@ class BookingAcceptedEvent implements ShouldBroadcast
      * Create a new event instance.
      */
     public function __construct(
-        public int $bookingID,
-        public array $meta,
+        public string $bookingID,
         public float $latitude,
         public float $longitude,
     ) {}
@@ -37,12 +36,6 @@ class BookingAcceptedEvent implements ShouldBroadcast
     public function broadcastWith(): array
     {
         return [
-            'name' => $this->meta['name'],
-            'rating' => $this->meta['rating'],
-            'license_plate_number' => $this->meta['license_plate_number'],
-            'vehicle_type' => $this->meta['vehicle_type'],
-            'vehicle_color' => $this->meta['vehicle_color'],
-            'profile_picture_link' => $this->meta['profile_picture_url'],
             'latitude' => $this->latitude,
             'longitude' => $this->longitude,
         ];

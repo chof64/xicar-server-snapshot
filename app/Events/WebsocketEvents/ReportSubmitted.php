@@ -1,43 +1,47 @@
 <?php
 
-namespace App\Events\Account;
+declare(strict_types=1);
 
+namespace App\Events\WebsocketEvents;
+
+use App\Models\Report;
 use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
-use Illuminate\Broadcasting\PresenceChannel;
-use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 
-class DriverApplicationEvent implements ShouldBroadcast
+class ReportSubmitted implements ShouldBroadcast
 {
     use Dispatchable, InteractsWithSockets, SerializesModels;
+
+    public Report $report;
 
     /**
      * Create a new event instance.
      */
-    public function __construct(public $userID, public $status)
+    public function __construct(Report $report)
     {
-        //
+        $this->report = $report;
     }
 
     /**
      * Get the channels the event should broadcast on.
      *
-     * @return array<int, Channel>
+     * @return array<int, \Illuminate\Broadcasting\Channel>
      */
     public function broadcastOn(): array
     {
         return [
-            new Channel("driver.{$this->userID}"),
+            new Channel('admin-notifications'),
         ];
     }
 
-    public function broadcastWith(): array
+    /**
+     * The event's broadcast name.
+     */
+    public function broadcastAs(): string
     {
-        return [
-            'status' => $this->status,
-        ];
+        return 'report.submitted';
     }
 }

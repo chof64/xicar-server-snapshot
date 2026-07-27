@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Events\BookingUpdateEvent;
+use App\Events\WebsocketEvents\BookingUpdateEvent;
 use App\Models\Booking;
 use App\RedisKeys\BookingKeys;
 use App\Settings\GeneralSettings;

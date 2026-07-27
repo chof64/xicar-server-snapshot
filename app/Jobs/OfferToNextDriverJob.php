@@ -2,7 +2,7 @@
 
 namespace App\Jobs;
 
-use App\Events\BookingFoundEvent;
+use App\Events\WebsocketEvents\BookingFoundEvent;
 use App\Models\Auth\User;
 use App\RedisKeys\BookingKeys;
 use App\RedisKeys\DriverKeys;

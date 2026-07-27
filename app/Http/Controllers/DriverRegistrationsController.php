@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Illuminate\Support\Facades\Broadcast;
-use App\Events\Account\DriverApplicationEvent;
+use App\Events\WebsocketEvents\DriverApplicationEvent;
 use App\Jobs\SendFcmNotificationJob;
 use Illuminate\Support\Facades\Redis;
 use App\RedisKeys\DriverKeys;
