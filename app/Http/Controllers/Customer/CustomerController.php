@@ -155,7 +155,7 @@ class CustomerController extends Controller
         });
     }
 
-    public function cancelTrip(Request $request)
+    public function cancelTrip()
     {
         $user = auth('api')->user()->load('customerProfile');
 
@@ -172,10 +172,10 @@ class CustomerController extends Controller
             }
 
             $bookingState = RedisJson::get(BookingLogic::getJsonStateKey($currentBooking->id));
-            if (empty($bookingState) || $bookingState['status'] !== 'on_the_way') {
+            if (empty($bookingState) || !in_array($bookingState['status'], ['trip_started', 'on_the_way'])) {
                 return response()->json([
                     'code' => 'Invalid_Booking',
-                    'message' => "Booking is invalid or has ongoing trip.",
+                    'message' => "The current booking is at invalid state.",
                 ], 409);
             }
 
