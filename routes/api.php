@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Customer\CustomerController;
 use App\Http\Controllers\Customer\CustomerProfileController;
+use App\Http\Controllers\Driver\DriverCreditsController;
 use App\Http\Controllers\Driver\DriverProfileController;
 use App\Http\Controllers\Driver\VehicleController;
 use App\Http\Controllers\Driver\DriverController;
@@ -64,6 +65,11 @@ Route::middleware(['auth.user', 'maintenance'])->group(function () {
             Route::post('/send-message', [CustomerController::class, 'sendMessage'])->name('sendMessage');
             Route::post('/submit-report', [CustomerController::class, 'submitBookingReport'])->name('submitBookingReport');
             Route::post('/{bookingID}/submit-rating', [CustomerController::class, 'submitBookingRating'])->name('submitBookingRating');
+        });
+
+        Route::prefix('/customer/credits')->name('customer.credits.')->group(function () {
+            Route::get('/', [DriverCreditsController::class, 'dashboard'])->name('dashboard');
+            Route::get('/transaction-history', [DriverCreditsController::class, 'transactionHistory'])->name('transactionHistory');
         });
 
         Route::post('/customer/route-estimates', [\App\Http\Controllers\RoutingController::class, 'getEstimates'])->name('customer.routeEstimates');

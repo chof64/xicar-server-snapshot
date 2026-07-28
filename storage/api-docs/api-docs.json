@@ -1134,6 +1134,156 @@
                 ]
             }
         },
+        "/customer/credits": {
+            "get": {
+                "tags": [
+                    "Driver Credits"
+                ],
+                "summary": "Get driver credit dashboard & earnings",
+                "description": "Retrieves the driver's current wallet credit balance and earnings statistics categorized by today, weekly, and monthly completed trips",
+                "operationId": "b745045a557e91b73a7bdcb6364c5dda",
+                "responses": {
+                    "200": {
+                        "description": "Driver credit dashboard data returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "balance": {
+                                            "description": "Current wallet credit balance",
+                                            "type": "number",
+                                            "format": "float",
+                                            "example": 500
+                                        },
+                                        "earnings": {
+                                            "properties": {
+                                                "today": {
+                                                    "properties": {
+                                                        "amount": {
+                                                            "type": "number",
+                                                            "format": "float",
+                                                            "example": 1250
+                                                        },
+                                                        "completed_trips": {
+                                                            "type": "integer",
+                                                            "example": 8
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "weekly": {
+                                                    "properties": {
+                                                        "amount": {
+                                                            "type": "number",
+                                                            "format": "float",
+                                                            "example": 7500
+                                                        },
+                                                        "completed_trips": {
+                                                            "type": "integer",
+                                                            "example": 45
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                },
+                                                "monthly": {
+                                                    "properties": {
+                                                        "amount": {
+                                                            "type": "number",
+                                                            "format": "float",
+                                                            "example": 28000
+                                                        },
+                                                        "completed_trips": {
+                                                            "type": "integer",
+                                                            "example": 180
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/customer/credits/transaction-history": {
+            "get": {
+                "tags": [
+                    "Driver Credits"
+                ],
+                "summary": "Get credit transaction history",
+                "description": "Retrieves paginated ledger transaction history showing credit, debit, running balance, transaction type, and timestamp",
+                "operationId": "9f3ff6c334d943e05ad1588ed690d81e",
+                "responses": {
+                    "200": {
+                        "description": "Paginated list of credit ledger transactions",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "transaction_type": {
+                                                        "description": "top_up | commission_fee | refund | adjustment",
+                                                        "type": "string",
+                                                        "example": "commission_fee"
+                                                    },
+                                                    "debit": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "example": 20
+                                                    },
+                                                    "credit": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "example": 0
+                                                    },
+                                                    "running_balance": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "example": 480
+                                                    },
+                                                    "created_at": {
+                                                        "type": "string",
+                                                        "format": "date-time",
+                                                        "example": "2026-07-28T14:30:00.000000Z"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
         "/driver/go-online": {
             "post": {
                 "tags": [
@@ -3243,6 +3393,10 @@
         {
             "name": "Customer Profile",
             "description": "Endpoints for managing customer profile and details"
+        },
+        {
+            "name": "Driver Credits",
+            "description": "Endpoints for driver credit wallet balance, earnings statistics, and ledger transaction history"
         },
         {
             "name": "Driver Operations",
