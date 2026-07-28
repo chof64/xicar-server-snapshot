@@ -290,7 +290,7 @@ class CustomerController extends Controller
         }
 
         Broadcast::event(new DriverMessageEvent(
-            $customerState['booking'],
+            $customerState['booking']['booking_id'],
             $validated['message'],
         ));
 
