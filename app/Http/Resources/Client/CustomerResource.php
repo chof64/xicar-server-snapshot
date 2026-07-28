@@ -19,7 +19,7 @@ class CustomerResource extends JsonResource
             'middle_name' => $this->customerProfile->middle_name,
             'last_name' => $this->customerProfile->last_name,
             'phone_number' => $this->phone_number,
-            'profile_picture_link' => $this->customerProfile->attachment('profile_picture')->url,
+            'profile_picture_link' => $this->customerProfile->attachment('profile_picture')?->url,
         ];
     }
 }
