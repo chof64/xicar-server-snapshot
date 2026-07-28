@@ -9,7 +9,7 @@ class ServiceException extends \Exception
     public function __construct(
         public int $status = 400,
         string|int $code = '',
-        ?string $message = null,
+        public ?string $message = null,
         public array $data = [],
     ) {
         $this->code = $code;

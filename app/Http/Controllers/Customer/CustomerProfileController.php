@@ -22,7 +22,9 @@ class CustomerProfileController extends Controller
         $validated = $request->validated();
         
         DB::transaction(function () use ($user, $validated) {
-            $customerProfile = $user->customerProfile()->updateOrCreate($validated);
+            $customerProfile = $user->customerProfile()->updateOrCreate([],
+                collect($validated)->except('id')->toArray()
+            );
             if (!$customerProfile->wasRecentlyCreated) {
                 foreach ($customerProfile->attachments as $attachment) {
                     $this->attachmentService->delete($attachment);
