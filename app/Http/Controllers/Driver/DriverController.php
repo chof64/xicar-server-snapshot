@@ -63,6 +63,17 @@ class DriverController extends Controller
                 ], 200);
             }
 
+            $pipe = Redis::pipeline();
+            $pipe->zrem(DriverLogic::getGeoKey('two-wheels'), $user->id);
+            $pipe->zrem(DriverLogic::getGeoKey('four-wheels'), $user->id);
+            $pipe->geoadd(
+                DriverLogic::getGeoKey($vehicle->driverService->service_type),
+                $validated['longitude'],
+                $validated['latitude'],
+                $user->id
+            );
+            $pipe->exec();
+
             RedisJson::set(DriverLogic::getJsonStateKey($user->id), [
                 'status' => 'available',
                 'last_seen' => now()->timestamp,
@@ -86,13 +97,6 @@ class DriverController extends Controller
                     'phone_number' => $user->phone_number,
                 ],
             ], 600);
-
-            Redis::geoadd(
-                DriverLogic::getGeoKey($vehicle->driverService->service_type),
-                $validated['longitude'],
-                $validated['latitude'],
-                $user->id,
-            );
 
             return response()->json([
                 'code' => 'Driver_Online',
@@ -192,13 +196,13 @@ class DriverController extends Controller
 
             Booking::where('id', $bookingID)->update([
                 'status' => 'in_progress',
-                'driver_id' => $driverID,
+                'driver_profile_id' => $user->driverProfile->id,
                 'booking_accepted_at' => now(),
             ]);
 
             $driverState['status'] = 'occupied';
             $driverState['booking']['booking_id'] = $bookingID;
-            $driverState['booking']['customer_name'] = $bookingState['booking']['customer_name'];
+            $driverState['booking']['customer_name'] = $bookingState['meta']['customer_name'] ?? null;
             RedisJson::set(DriverLogic::getJsonStateKey($driverID), $driverState);
             Redis::persist(DriverLogic::getJsonStateKey($driverID));
             RedisJson::patch(BookingLogic::getJsonStateKey($bookingID), '$.status', 'on_the_way');

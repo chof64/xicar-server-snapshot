@@ -65,8 +65,9 @@ class OfferToNextDriverJob implements ShouldQueue
                     return 'booking_cancelled';
                 }
 
+                $requiredServiceType = $currentBookingState['service_type'];
 
-                if ($driverState && $this->isDriverActive($driverState, $settings)) {
+                if ($driverState && $this->isDriverActive($driverState, $requiredServiceType, $settings)) {
                     $bookingState['current_driver'] = $driverID;
                     $bookingState['status'] = 'offered';
                     $redisJson->set($bookingLogic->getJsonStateKey($booking->id), $bookingState);
@@ -100,9 +101,14 @@ class OfferToNextDriverJob implements ShouldQueue
             ->delay(now()->addSeconds($settings->BookingSearchTimeoutSeconds));
     }
 
-    private function isDriverActive(array $driver, DriverSettings $settings): bool
+    private function isDriverActive(array $driver, string $requiredServiceType, DriverSettings $settings): bool
     {
         if (($driver['status'] ?? null) !== 'available') {
+            return false;
+        }
+
+        $driverServiceType = $driver['meta']['service_type'] ?? null;
+        if ($driverServiceType !== $requiredServiceType) {
             return false;
         }
 
