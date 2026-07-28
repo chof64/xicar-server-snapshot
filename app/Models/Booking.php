@@ -44,12 +44,12 @@ class Booking extends Model
         return $this->morphOne(Rating::class, 'rateable');
     }
 
-    public function driver()
+    public function driverProfile()
     {
         return $this->belongsTo(DriverProfile::class);
     }
 
-    public function customer()
+    public function customerProfile()
     {
         return $this->belongsTo(CustomerProfile::class);
     }

@@ -59,7 +59,7 @@ class RetryOrCloseJob implements ShouldQueue
                 ]);
                 $booking->payment->update(['status' => 'cancelled']);
             });
-            Redis::del(CustomerLogic::getJsonStateKey($this->booking->customer->user_id));
+            Redis::del(CustomerLogic::getJsonStateKey($this->booking->customerProfile->user_id));
             broadcast(new BookingUpdateEvent($this->booking->id, 'no_driver_found'));
             return;
         }

@@ -338,10 +338,10 @@ class CustomerController extends Controller
         ]);
 
         $newAvg = Rating::whereHasMorph('rateable', [Booking::class],
-            fn ($q) => $q->where('driver_id', $booking->driver_id)
+            fn ($q) => $q->where('driver_id', $booking->driverProfile->user_id)
         )->avg('rating');
 
-        $booking->driver->driverProfile->update(['rating' => round($newAvg, 2)]);
+        $booking->driverProfile->update(['rating' => round($newAvg, 2)]);
 
         return response()->json([
             'code' => 'Booking_Rating_Submitted',

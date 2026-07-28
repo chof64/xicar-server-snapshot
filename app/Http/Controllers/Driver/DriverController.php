@@ -387,7 +387,7 @@ class DriverController extends Controller
                 Credit::deductCredit($driver->driverProfile, $commissionFee, 'commission_fee', $booking);
                 $driver->credit->deduct($commissionFee, 'commission', $booking);
                 $booking->ratings()->create([
-                    'user_id' => $booking->customer_id,
+                    'user_id' => $booking->customerProfile->user_id,
                     'rating' => 5.0,
                     'is_default' => true,
                 ]);
