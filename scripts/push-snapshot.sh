@@ -26,7 +26,7 @@ for remote in origin upstream; do
     exit 1
   fi
   echo "==> pushing $BRANCH to $remote"
-  git push --force-with-lease "${remote}:${BRANCH}" "$BRANCH"
+  git push --force-with-lease "$remote" "$BRANCH:$BRANCH"
 done
 
 echo "==> done. Both remotes now point at:"

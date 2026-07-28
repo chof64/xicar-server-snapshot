@@ -1,11 +1,12 @@
 # syntax=docker/dockerfile:1.7
 
-FROM dunglas/frankenphp:1-php8.3-bookworm AS php-base
+FROM dunglas/frankenphp:1-php8.4-bookworm AS php-base
 
 RUN install-php-extensions \
     bcmath \
     exif \
     gd \
+    grpc \
     intl \
     pcntl \
     pdo_mysql \
