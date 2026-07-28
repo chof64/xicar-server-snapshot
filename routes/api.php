@@ -56,7 +56,8 @@ Route::middleware(['auth.user', 'maintenance'])->group(function () {
         });
 
         Route::prefix('/customer/bookings')->name('customer.bookings.')->group(function () {
-            Route::get('/', [CustomerController::class, 'getBookingHistory'])->name('getHistory');
+            Route::get('/', [CustomerController::class, 'getBookingHistory'])->name('history');
+            Route::get('/{bookingID}', [CustomerController::class, 'getBookingDetails'])->name('details');
             Route::post('/create-booking', [CustomerController::class, 'createBooking'])->name('createBooking');
             Route::post('/cancel-booking', [CustomerController::class, 'cancelBooking'])->name('cancelBooking');
             Route::post('/cancel-trip', [CustomerController::class, 'cancelTrip'])->name('cancelTrip');

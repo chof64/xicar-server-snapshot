@@ -8,7 +8,8 @@ use App\Http\Requests\BookingRequest;
 use App\Http\Requests\RatingRequest;
 use App\Http\Requests\ReportRequest;
 use App\Http\Requests\SendMessageRequest;
-use App\Http\Resources\CustomerBookingResource;
+use App\Http\Resources\Client\CustomerBookingFullResource;
+use App\Http\Resources\Client\CustomerBookingResource;
 use App\Jobs\FindDriverJob;
 use App\Models\Booking;
 use App\Models\Rating;
@@ -214,14 +215,26 @@ class CustomerController extends Controller
     {
         $user = auth('api')->user()->load('customerProfile');
 
-        $bookings = $user->driverProfile->booking()
-            ->whereNotNull('driver_id')
-            ->with(['driver.driverProfile', 'ratings'])
+        $bookings = $user->customerProfile->bookings()
+            ->whereNotNull('driver_profile_id')
+            ->with(['driver.user', 'ratings'])
             ->orderBy('created_at', 'desc')
             ->orderBy('id', 'desc')
             ->cursorPaginate(20);
 
         return CustomerBookingResource::collection($bookings);
+    }
+
+    public function getBookingDetails(int $bookingID)
+    {
+        $user = auth('api')->user();
+
+        $booking = Booking::where('id', $bookingID)
+            ->where('customer_profile_id', $user->customerProfile->id)
+            ->with(['driver.user', 'ratings', 'payment'])
+            ->firstOrFail();
+
+        return new CustomerBookingFullResource($booking);
     }
 
     public function submitBookingReport(ReportRequest $request, string $bookingID)

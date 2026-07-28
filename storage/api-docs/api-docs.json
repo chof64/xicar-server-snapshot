@@ -226,7 +226,228 @@
                 "operationId": "dc7c37c045d82dfc2e98f01e9087766c",
                 "responses": {
                     "200": {
-                        "description": "Paginated booking history list"
+                        "description": "Paginated booking history list",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer",
+                                                        "example": 101
+                                                    },
+                                                    "driver_name": {
+                                                        "type": "string",
+                                                        "example": "Juan Cruz"
+                                                    },
+                                                    "driver_number": {
+                                                        "type": "string",
+                                                        "example": "09123456789"
+                                                    },
+                                                    "fare": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "example": 150
+                                                    },
+                                                    "pickup_latitude": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "example": 14.5995
+                                                    },
+                                                    "pickup_longitude": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "example": 120.9842
+                                                    },
+                                                    "pickup_place_id": {
+                                                        "type": "string",
+                                                        "example": "ChIJb8W4k...",
+                                                        "nullable": true
+                                                    },
+                                                    "dropoff_latitude": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "example": 14.61
+                                                    },
+                                                    "dropoff_longitude": {
+                                                        "type": "number",
+                                                        "format": "float",
+                                                        "example": 121.0123
+                                                    },
+                                                    "dropoff_place_id": {
+                                                        "type": "string",
+                                                        "example": "ChIJc8X5l...",
+                                                        "nullable": true
+                                                    },
+                                                    "status": {
+                                                        "description": "pending | searching | in_progress | completed | cancelled",
+                                                        "type": "string",
+                                                        "example": "completed"
+                                                    },
+                                                    "service_type": {
+                                                        "type": "string",
+                                                        "example": "four-wheels"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Unauthenticated"
+                    }
+                },
+                "security": [
+                    {
+                        "bearerAuth": []
+                    }
+                ]
+            }
+        },
+        "/customer/bookings/{bookingID}": {
+            "get": {
+                "tags": [
+                    "Customer Bookings"
+                ],
+                "summary": "Get customer booking details",
+                "description": "Retrieves full details, driver information, payment status, and rating data for a specific customer booking",
+                "operationId": "8d1043555e2e0a38a89663f03e851f0a",
+                "parameters": [
+                    {
+                        "name": "bookingID",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "example": 101
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Full booking details returned",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer",
+                                                    "example": 101
+                                                },
+                                                "pickup_latitude": {
+                                                    "type": "number",
+                                                    "format": "float",
+                                                    "example": 14.5995
+                                                },
+                                                "pickup_longitude": {
+                                                    "type": "number",
+                                                    "format": "float",
+                                                    "example": 120.9842
+                                                },
+                                                "pickup_place_id": {
+                                                    "type": "string",
+                                                    "example": "ChIJb8W4k...",
+                                                    "nullable": true
+                                                },
+                                                "dropoff_latitude": {
+                                                    "type": "number",
+                                                    "format": "float",
+                                                    "example": 14.61
+                                                },
+                                                "dropoff_longitude": {
+                                                    "type": "number",
+                                                    "format": "float",
+                                                    "example": 121.0123
+                                                },
+                                                "dropoff_place_id": {
+                                                    "type": "string",
+                                                    "example": "ChIJc8X5l...",
+                                                    "nullable": true
+                                                },
+                                                "service_type": {
+                                                    "type": "string",
+                                                    "example": "four-wheels"
+                                                },
+                                                "fare": {
+                                                    "type": "number",
+                                                    "format": "float",
+                                                    "example": 150
+                                                },
+                                                "status": {
+                                                    "type": "string",
+                                                    "example": "completed"
+                                                },
+                                                "cancelled_by": {
+                                                    "type": "string",
+                                                    "example": null,
+                                                    "nullable": true
+                                                },
+                                                "created_at": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2026-07-28T10:00:00.000000Z"
+                                                },
+                                                "completed_at": {
+                                                    "type": "string",
+                                                    "format": "date-time",
+                                                    "example": "2026-07-28T10:25:00.000000Z",
+                                                    "nullable": true
+                                                },
+                                                "rating_data": {
+                                                    "properties": {
+                                                        "rating": {
+                                                            "type": "number",
+                                                            "format": "float",
+                                                            "example": 5
+                                                        },
+                                                        "review": {
+                                                            "type": "string",
+                                                            "example": "Great ride!",
+                                                            "nullable": true
+                                                        },
+                                                        "is_default": {
+                                                            "type": "boolean",
+                                                            "example": false
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "nullable": true
+                                                },
+                                                "driver_data": {
+                                                    "properties": {
+                                                        "name": {
+                                                            "type": "string",
+                                                            "example": "Juan Cruz"
+                                                        },
+                                                        "profile_picture_link": {
+                                                            "type": "string",
+                                                            "example": "https://example.com/storage/photo.jpg"
+                                                        }
+                                                    },
+                                                    "type": "object",
+                                                    "nullable": true
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Booking not found"
                     }
                 },
                 "security": [

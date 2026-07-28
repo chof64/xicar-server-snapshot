@@ -41,7 +41,7 @@ class Booking extends Model
 
     public function ratings()
     {
-        return $this->morphMany(Rating::class, 'rateable');
+        return $this->morphOne(Rating::class, 'rateable');
     }
 
     public function driver()

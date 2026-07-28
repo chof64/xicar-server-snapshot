@@ -14,10 +14,101 @@ class CustomerBookingDocs
         tags: ["Customer Bookings"],
         security: [["bearerAuth" => []]],
         responses: [
-            new OA\Response(response: 200, description: "Paginated booking history list")
+            new OA\Response(
+                response: 200,
+                description: "Paginated booking history list",
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: "data",
+                            type: "array",
+                            items: new OA\Items(
+                                type: "object",
+                                properties: [
+                                    new OA\Property(property: "id", type: "integer", example: 101),
+                                    new OA\Property(property: "driver_name", type: "string", example: "Juan Cruz"),
+                                    new OA\Property(property: "driver_number", type: "string", example: "09123456789"),
+                                    new OA\Property(property: "fare", type: "number", format: "float", example: 150.00),
+                                    new OA\Property(property: "pickup_latitude", type: "number", format: "float", example: 14.5995),
+                                    new OA\Property(property: "pickup_longitude", type: "number", format: "float", example: 120.9842),
+                                    new OA\Property(property: "pickup_place_id", type: "string", nullable: true, example: "ChIJb8W4k..."),
+                                    new OA\Property(property: "dropoff_latitude", type: "number", format: "float", example: 14.6100),
+                                    new OA\Property(property: "dropoff_longitude", type: "number", format: "float", example: 121.0123),
+                                    new OA\Property(property: "dropoff_place_id", type: "string", nullable: true, example: "ChIJc8X5l..."),
+                                    new OA\Property(property: "status", type: "string", example: "completed", description: "pending | searching | in_progress | completed | cancelled"),
+                                    new OA\Property(property: "service_type", type: "string", example: "four-wheels")
+                                ]
+                            )
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(response: 401, description: "Unauthenticated")
         ]
     )]
     public function getBookingHistory() {}
+
+    #[OA\Get(
+        path: "/customer/bookings/{bookingID}",
+        summary: "Get customer booking details",
+        description: "Retrieves full details, driver information, payment status, and rating data for a specific customer booking",
+        tags: ["Customer Bookings"],
+        security: [["bearerAuth" => []]],
+        parameters: [
+            new OA\Parameter(name: "bookingID", in: "path", required: true, schema: new OA\Schema(type: "integer"), example: 101)
+        ],
+        responses: [
+            new OA\Response(
+                response: 200,
+                description: "Full booking details returned",
+                content: new OA\JsonContent(
+                    properties: [
+                        new OA\Property(
+                            property: "data",
+                            type: "object",
+                            properties: [
+                                new OA\Property(property: "id", type: "integer", example: 101),
+                                new OA\Property(property: "pickup_latitude", type: "number", format: "float", example: 14.5995),
+                                new OA\Property(property: "pickup_longitude", type: "number", format: "float", example: 120.9842),
+                                new OA\Property(property: "pickup_place_id", type: "string", nullable: true, example: "ChIJb8W4k..."),
+                                new OA\Property(property: "dropoff_latitude", type: "number", format: "float", example: 14.6100),
+                                new OA\Property(property: "dropoff_longitude", type: "number", format: "float", example: 121.0123),
+                                new OA\Property(property: "dropoff_place_id", type: "string", nullable: true, example: "ChIJc8X5l..."),
+                                new OA\Property(property: "service_type", type: "string", example: "four-wheels"),
+                                new OA\Property(property: "fare", type: "number", format: "float", example: 150.00),
+                                new OA\Property(property: "status", type: "string", example: "completed"),
+                                new OA\Property(property: "cancelled_by", type: "string", nullable: true, example: null),
+                                new OA\Property(property: "created_at", type: "string", format: "date-time", example: "2026-07-28T10:00:00.000000Z"),
+                                new OA\Property(property: "completed_at", type: "string", format: "date-time", nullable: true, example: "2026-07-28T10:25:00.000000Z"),
+                                new OA\Property(
+                                    property: "rating_data",
+                                    type: "object",
+                                    nullable: true,
+                                    properties: [
+                                        new OA\Property(property: "rating", type: "number", format: "float", example: 5.0),
+                                        new OA\Property(property: "review", type: "string", nullable: true, example: "Great ride!"),
+                                        new OA\Property(property: "is_default", type: "boolean", example: false)
+                                    ]
+                                ),
+                                new OA\Property(
+                                    property: "driver_data",
+                                    type: "object",
+                                    nullable: true,
+                                    properties: [
+                                        new OA\Property(property: "name", type: "string", example: "Juan Cruz"),
+                                        new OA\Property(property: "profile_picture_link", type: "string", example: "https://example.com/storage/photo.jpg")
+                                    ]
+                                )
+                            ]
+                        )
+                    ]
+                )
+            ),
+            new OA\Response(response: 404, description: "Booking not found")
+        ]
+    )]
+    public function getBookingDetails() {}
+
 
     #[OA\Post(
         path: "/customer/bookings/create-booking",
