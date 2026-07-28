@@ -23,7 +23,7 @@ class DriverResponseTimeoutJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct(public Booking $booking, public int $driverID)
+    public function __construct(public Booking $booking, public $driverID)
     {
         //
     }
