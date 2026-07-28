@@ -87,7 +87,7 @@ class CustomerController extends Controller
 
             RedisJson::set(CustomerLogic::getJsonStateKey($customerID), [
                 'booking_id' => $booking->id,
-            ], 86400);
+            ]);
 
             FindDriverJob::dispatch($booking);
 
@@ -217,7 +217,7 @@ class CustomerController extends Controller
 
         $bookings = $user->customerProfile->bookings()
             ->whereNotNull('driver_profile_id')
-            ->with(['driver.user', 'ratings'])
+            ->with(['driverProfile.user', 'ratings'])
             ->orderBy('created_at', 'desc')
             ->orderBy('id', 'desc')
             ->cursorPaginate(20);
@@ -231,7 +231,7 @@ class CustomerController extends Controller
 
         $booking = Booking::where('id', $bookingID)
             ->where('customer_profile_id', $user->customerProfile->id)
-            ->with(['driver.user', 'ratings', 'payment'])
+            ->with(['driverProfile.user', 'ratings', 'payment'])
             ->firstOrFail();
 
         return new CustomerBookingFullResource($booking);
