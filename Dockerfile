@@ -53,7 +53,11 @@ RUN --mount=type=cache,target=/root/.composer/cache \
         --classmap-authoritative
 
 # ---------- Frontend assets (Vite build) ----------
-FROM node:22-bookworm-slim AS frontend
+# Wayfinder invokes `php artisan wayfinder:generate` during Vite's build, so
+# this stage must contain both Node and the PHP application runtime.
+FROM php-base AS frontend
+
+COPY --from=node:22-bookworm-slim /usr/local/ /usr/local/
 
 WORKDIR /app
 
@@ -62,8 +66,12 @@ COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --no-audit --no-fund
 
-# Now copy sources and build. This layer invalidates on JS/Vue/CSS changes,
-# not on dependency changes, so most rebuilds skip `npm ci`.
+# Copy the application files needed by Artisan/Wayfinder and the frontend.
+COPY artisan composer.json composer.lock ./
+COPY bootstrap ./bootstrap
+COPY config ./config
+COPY routes ./routes
+COPY app ./app
 COPY resources ./resources
 COPY public ./public
 COPY vite.config.ts tsconfig.json ./
