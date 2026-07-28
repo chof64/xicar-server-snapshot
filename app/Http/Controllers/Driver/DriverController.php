@@ -146,6 +146,12 @@ class DriverController extends Controller
             $driverState['last_seen'] = now()->timestamp;
             RedisJson::set(DriverLogic::getJsonStateKey($user->id), $driverState);
 
+            if ($driverState['status'] === 'available') {
+                Redis::expire(DriverLogic::getJsonStateKey($user->id), 600);
+            } else {
+                Redis::persist(DriverLogic::getJsonStateKey($user->id));
+            }
+
             if (!empty($driverState['meta']['service_type'])) {
                 Redis::geoadd(
                     DriverLogic::getGeoKey($driverState['meta']['service_type']),
