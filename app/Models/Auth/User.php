@@ -24,6 +24,7 @@ class User extends Authenticatable implements JWTSubject
 
     protected $attributes = [
         'status' => 'active',
+        'token_version' => 1,
     ];
 
     protected $hidden = [
