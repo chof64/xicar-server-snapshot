@@ -69,7 +69,7 @@ class CustomerController extends Controller
                 'driver_queue' => [],
                 'declined_drivers' => [],
                 'current_driver' => null,
-                'additional_instructions' => $validated['additional_instructions'],
+                'additional_instructions' => $validated['additional_instructions'] ?? null,
                 'location' => [
                     'pickup_longitude' => $validated['pickup_longitude'],
                     'pickup_latitude' => $validated['pickup_latitude'],
