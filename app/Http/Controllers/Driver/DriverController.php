@@ -34,7 +34,7 @@ class DriverController extends Controller
         $validated = $request->validated();
         $user = auth('api')->user()->load(['driverProfile.driverApplications' => function ($query) {
             $query->where('status', 'approved');
-        }, 'credit']);
+        }, 'driverProfile.credit']);
 
         $vehicle = Vehicle::with('driverService.driverProfile')->findOrFail($validated['vehicle_id']);
         try {
@@ -49,7 +49,7 @@ class DriverController extends Controller
 
         return DriverLogic::withLock($user->id, function () use ($user, $validated, $settings, $vehicle) {
             $driverState = RedisJson::get(DriverLogic::getJsonStateKey($user->id));
-            if ($user->credit->balance < $settings->MinimumDriverBalance) {
+            if ($user->driverProfile->credit->balance < $settings->MinimumDriverBalance) {
                 return response()->json([
                     'code' => 'Insufficient_Balance',
                     'message' => 'Your balance is too low to go online. Please top up your account.',
