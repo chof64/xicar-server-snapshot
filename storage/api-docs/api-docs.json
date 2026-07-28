@@ -299,6 +299,12 @@
                                         "type": "string",
                                         "format": "date-time",
                                         "nullable": true
+                                    },
+                                    "additional_information": {
+                                        "description": "Optional notes, landmark details, or pickup instructions for the driver",
+                                        "type": "string",
+                                        "example": "Please wait near Gate 2 lobby entrance.",
+                                        "nullable": true
                                     }
                                 },
                                 "type": "object"

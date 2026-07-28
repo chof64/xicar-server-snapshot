@@ -36,7 +36,8 @@ class CustomerBookingDocs
                     new OA\Property(property: "dropoff_latitude", type: "number", format: "float", example: 14.6100),
                     new OA\Property(property: "service_type", type: "string", enum: ["four-wheels", "two-wheels"], example: "four-wheels"),
                     new OA\Property(property: "payment_method", type: "string", enum: ["cash", "wallet", "gcash"], example: "cash"),
-                    new OA\Property(property: "scheduled_at", type: "string", format: "date-time", nullable: true)
+                    new OA\Property(property: "scheduled_at", type: "string", format: "date-time", nullable: true),
+                    new OA\Property(property: "additional_information", type: "string", nullable: true, description: "Optional notes, landmark details, or pickup instructions for the driver", example: "Please wait near Gate 2 lobby entrance.")
                 ]
             )
         ),

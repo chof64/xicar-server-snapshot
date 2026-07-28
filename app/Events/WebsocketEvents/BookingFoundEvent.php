@@ -21,6 +21,7 @@ class BookingFoundEvent implements ShouldBroadcast
         public string $phoneNumber,
         public string $profilePictureUrl,
         public $driverID,
+        public string $additionalInstructions,
     ) {}
 
     /**
@@ -47,6 +48,7 @@ class BookingFoundEvent implements ShouldBroadcast
             'dropoff_latitude' => $this->booking->dropoff_latitude,
             'dropoff_longitude' => $this->booking->dropoff_longitude,
             'fare' => $this->booking->fare,
+            'additional_instructions' => $this->additionalInstructions,
         ];
     }
 }

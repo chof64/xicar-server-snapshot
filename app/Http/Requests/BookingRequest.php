@@ -31,6 +31,7 @@ class BookingRequest extends FormRequest
             'scheduled_at' => ['nullable', 'date'],
             'service_type' => ['required', Rule::in(['four-wheels', 'two-wheels'])],
             'payment_method' => ['required', Rule::in(['cash', 'wallet', 'gcash'])],
+            'additional_instructions' => ['nullable', 'string'],
         ];
     }
 }

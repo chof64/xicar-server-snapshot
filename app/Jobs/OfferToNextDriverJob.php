@@ -92,7 +92,8 @@ class OfferToNextDriverJob implements ShouldQueue
             $bookingState['meta']['customer_name'],
             $bookingState['meta']['phone_number'],
             $bookingState['meta']['profile_picture_url'],
-            $driverID
+            $driverID,
+            $bookingState['additional_instructions'],
         ));
 
         DriverResponseTimeoutJob::dispatch($this->booking, $driverID)
