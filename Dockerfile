@@ -6,7 +6,6 @@ RUN install-php-extensions \
     bcmath \
     exif \
     gd \
-    grpc \
     intl \
     pcntl \
     pdo_mysql \
