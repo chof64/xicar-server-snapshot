@@ -1,19 +1,39 @@
 # syntax=docker/dockerfile:1.7
+#
+# Multi-stage build for the Xicar server.
+#
+# Final stages (select with --target):
+#   web       -> FrankenPHP serving HTTP on :8080
+#   queue     -> php artisan queue:work
+#   scheduler -> php artisan schedule:work
+#   reverb    -> php artisan reverb:start
+#
+# Notes
+# -----
+# - BuildKit cache mounts keep Composer / npm / apt caches between builds.
+# - Frontend assets are built in their own stage so source-only changes
+#   do not invalidate the slow `npm ci` + `vite build` layers.
+# - The runtime image contains no Composer / npm / Node tooling and no
+#   test or build artefacts that aren't needed at runtime.
 
+# ---------- PHP base ----------
 FROM dunglas/frankenphp:1-php8.4-bookworm AS php-base
 
-RUN install-php-extensions \
-    bcmath \
-    exif \
-    gd \
-    intl \
-    pcntl \
-    pdo_mysql \
-    pdo_pgsql \
-    redis \
-    sockets \
-    zip
+RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
+    --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    install-php-extensions \
+        bcmath \
+        exif \
+        gd \
+        intl \
+        pcntl \
+        pdo_mysql \
+        pdo_pgsql \
+        redis \
+        sockets \
+        zip
 
+# ---------- Composer dependencies (no dev) ----------
 FROM php-base AS vendor
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -21,39 +41,37 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 
 COPY composer.json composer.lock ./
-RUN --mount=type=cache,target=/tmp/cache \
+
+RUN --mount=type=cache,target=/root/.composer/cache \
     composer install \
         --no-dev \
         --no-interaction \
         --no-progress \
         --no-scripts \
         --prefer-dist \
-        --optimize-autoloader
+        --optimize-autoloader \
+        --classmap-authoritative
 
-FROM php-base AS builder
-
-COPY --from=node:22-bookworm-slim /usr/local/ /usr/local/
+# ---------- Frontend assets (Vite build) ----------
+FROM node:22-bookworm-slim AS frontend
 
 WORKDIR /app
 
-COPY . .
+# Install deps in a layer that only invalidates when the lockfile changes.
+COPY package.json package-lock.json ./
+RUN --mount=type=cache,target=/root/.npm \
+    npm ci --no-audit --no-fund
+
+# Now copy sources and build. This layer invalidates on JS/Vue/CSS changes,
+# not on dependency changes, so most rebuilds skip `npm ci`.
+COPY resources ./resources
+COPY public ./public
+COPY vite.config.ts tsconfig.json ./
 COPY --from=vendor /app/vendor ./vendor
 
-RUN mkdir -p \
-        bootstrap/cache \
-        storage/app/private \
-        storage/app/public \
-        storage/framework/cache/data \
-        storage/framework/sessions \
-        storage/framework/testing \
-        storage/framework/views \
-        storage/logs \
-    && php artisan package:discover --ansi
-RUN --mount=type=cache,target=/root/.npm \
-    npm ci \
-    && npm run build \
-    && rm -rf node_modules
+RUN npm run build
 
+# ---------- Runtime ----------
 FROM php-base AS app-runtime
 
 ENV APP_ENV=production \
@@ -64,15 +82,30 @@ ENV APP_ENV=production \
 
 WORKDIR /app
 
-COPY --from=builder --chown=www-data:www-data /app /app
+# Copy only what runtime needs. Source tree is in one layer, vendor and
+# frontend assets come from their own stages.
+COPY --from=vendor    /app/vendor           ./vendor
+COPY --from=frontend  /app/public/build     ./public/build
+COPY                 .                     .
 
-RUN chown -R www-data:www-data bootstrap/cache storage \
+RUN mkdir -p \
+        bootstrap/cache \
+        storage/app/private \
+        storage/app/public \
+        storage/framework/cache/data \
+        storage/framework/sessions \
+        storage/framework/testing \
+        storage/framework/views \
+        storage/logs \
+    && php artisan package:discover --ansi \
+    && chown -R www-data:www-data bootstrap/cache storage \
     && chmod +x /app/docker/entrypoint.sh
 
 USER www-data
 
 ENTRYPOINT ["/app/docker/entrypoint.sh"]
 
+# ---------- Targets ----------
 FROM app-runtime AS web
 EXPOSE 8080
 CMD ["frankenphp", "run", "--root", "/app/public", "--port", "8080"]
@@ -84,4 +117,5 @@ FROM app-runtime AS scheduler
 CMD ["php", "artisan", "schedule:work"]
 
 FROM app-runtime AS reverb
+EXPOSE 8081
 CMD ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8081"]
