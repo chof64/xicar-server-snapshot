@@ -41,8 +41,8 @@ class DriverController extends Controller
             DriverLogic::validateGoOnline($user, $vehicle);
         } catch (ServiceException $e) {
             return response()->json([
-                'code' => $e->code,
-                'message' => $e->message,
+                'code' => $e->errorCode,
+                'message' => $e->detailMessage,
                 'data' => $e->data,
             ], $e->status);
         }

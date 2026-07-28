@@ -4,15 +4,12 @@ namespace App\Services;
 
 class ServiceException extends \Exception
 {
-    public $code;
-
     public function __construct(
         public int $status = 400,
-        string|int $code = '',
-        public ?string $message = null,
+        public string|int $errorCode = '',
+        public ?string $detailMessage = null,
         public array $data = [],
     ) {
-        $this->code = $code;
-        parent::__construct($message ?? '');
+        parent::__construct($detailMessage ?? '');
     }
 }
