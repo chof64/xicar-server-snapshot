@@ -60,25 +60,22 @@ ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
     LOG_LEVEL=info \
-    PORT=8080 \
-    SERVER_NAME=:8080
+    PORT=8080
 
 WORKDIR /app
 
 COPY --from=builder --chown=www-data:www-data /app /app
-COPY Caddyfile /etc/caddy/Caddyfile
 
 RUN chown -R www-data:www-data bootstrap/cache storage \
     && chmod +x /app/docker/entrypoint.sh
 
 USER www-data
 
-EXPOSE 8080
-
 ENTRYPOINT ["/app/docker/entrypoint.sh"]
 
 FROM app-runtime AS web
-CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
+EXPOSE 8080
+CMD ["frankenphp", "run", "--root", "/app/public", "--port", "8080"]
 
 FROM app-runtime AS queue
 CMD ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90", "--max-jobs=500", "--max-time=3600"]
@@ -87,4 +84,4 @@ FROM app-runtime AS scheduler
 CMD ["php", "artisan", "schedule:work"]
 
 FROM app-runtime AS reverb
-CMD ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
+CMD ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8081"]
