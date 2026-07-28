@@ -3,6 +3,9 @@
 namespace App\Jobs;
 
 use App\Events\WebsocketEvents\BookingUpdateEvent;
+use App\Facades\BookingLogic;
+use App\Facades\CustomerLogic;
+use App\Facades\RedisJson;
 use App\Models\Booking;
 use App\RedisKeys\BookingKeys;
 use App\Settings\GeneralSettings;
@@ -32,9 +35,9 @@ class RetryOrCloseJob implements ShouldQueue
     /**
      * Execute the job.
      */
-    public function handle(DriverLogicService $driverLogic, CustomerLogicService $customerLogic, BookingLogicService $bookingLogic, RedisJsonService $redisJson, DriverSettings $settings): void
+    public function handle(DriverSettings $settings): void
     {
-        $bookingState = $redisJson->get($bookingLogic->getJsonStateKey($this->booking->id));
+        $bookingState = RedisJson::get(BookingLogic::getJsonStateKey($this->booking->id));
         if (empty($bookingState)) {
             return;
         }
@@ -44,8 +47,8 @@ class RetryOrCloseJob implements ShouldQueue
         $radiusSteps = $settings->BookingSearchRadii;
 
         if ($retry >= $settings->BookingSearchMaxRetry) {
-            $redisJson->patch($bookingLogic->getJsonStateKey($this->booking->id), '$.status', 'closed');
-            Redis::expire($bookingLogic->getJsonStateKey($this->booking->id), 600);
+            RedisJson::patch(BookingLogic::getJsonStateKey($this->booking->id), '$.status', 'closed');
+            Redis::expire(BookingLogic::getJsonStateKey($this->booking->id), 600);
             $booking = Booking::find($this->booking->id);
             DB::transaction(function () use ($booking) {
                 $booking->update([
@@ -55,7 +58,7 @@ class RetryOrCloseJob implements ShouldQueue
                 ]);
                 $booking->payment->update(['status' => 'cancelled']);
             });
-            Redis::del($customerLogic->getJsonStateKey($this->booking->customer_id));
+            Redis::del(CustomerLogic::getJsonStateKey($this->booking->customer->user_id));
             broadcast(new BookingUpdateEvent($this->booking->id, 'no_driver_found'));
             return;
         }
@@ -63,7 +66,7 @@ class RetryOrCloseJob implements ShouldQueue
         $bookingState['retry_count'] = $retry + 1;
         $bookingState['radius'] = $radiusSteps[min($bookingState['retry_count'], count($radiusSteps) - 1)];
         $bookingState['status'] = 'searching';
-        $redisJson->set($bookingLogic->getJsonStateKey($this->booking->id), $bookingState);
+        RedisJson::set(BookingLogic::getJsonStateKey($this->booking->id), $bookingState);
 
         FindDriverJob::dispatch($this->booking);
     }
