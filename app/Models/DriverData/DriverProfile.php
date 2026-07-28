@@ -8,8 +8,9 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use App\Models\Auth\User;
 use App\Models\Booking;
+use App\Interface\ServiceProfile;
  
-class DriverProfile extends Model
+class DriverProfile extends Model implements ServiceProfile
 {
     use HasFactory, SoftDeletes;
 
@@ -33,6 +34,16 @@ class DriverProfile extends Model
         static::created(function (DriverProfile $profile) {
             $profile->credit()->create();
         });
+    }
+
+    public static function serviceName(): string
+    {
+        return 'driver';
+    }
+    
+    public function getAccessStatus(): ?string
+    {
+        return $this->status === 'approved' ? static::serviceName() : null;
     }
 
     public function driverApplications()

@@ -45,7 +45,7 @@ class User extends Authenticatable implements JWTSubject
     public function getAccessibleServices(): array
     {
         return array_values(array_filter([
-            $this->driverProfile?->current_application?->getAccessStatus(),
+            $this->driverProfile?->getAccessStatus(),
             $this->customerProfile?->getAccessStatus(),
         ]));
     }

@@ -23,7 +23,7 @@ class Attachment extends Model
     public function getUrlAttribute(): string
     {
     return $this->visibility === 'public'
-        ? Storage::disk('s3')->url($this->file_path)
+        ? Storage::disk('s3')->temporaryUrl($this->file_path, now()->addDays(7))
         : Storage::disk('s3')->temporaryUrl($this->file_path, now()->addMinutes(60));
     }
 }

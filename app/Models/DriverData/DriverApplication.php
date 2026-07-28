@@ -5,11 +5,10 @@ namespace App\Models\DriverData;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use App\Interface\ServiceProfile;
 use App\Models\System\Attachment;
 use App\Models\Auth\User;
 
-class DriverApplication extends Model implements ServiceProfile
+class DriverApplication extends Model
 {
     use HasFactory, SoftDeletes;
 
@@ -23,16 +22,6 @@ class DriverApplication extends Model implements ServiceProfile
     protected $attributes = [
         'status' => 'pending',
     ];
-
-    public static function serviceName(): string
-    {
-        return 'driver';
-    }
-    
-    public function getAccessStatus(): ?string
-    {
-        return $this->status === 'approved' ? static::serviceName() : null;
-    }
 
     public function driverProfile()
     {
