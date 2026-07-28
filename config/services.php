@@ -28,6 +28,11 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    'ors' => [
+        'base_url' => env('ORS_BASE_URL', 'https://xicar-ors.parenthesis.app/ors'),
+        'api_key' => env('ORS_API_KEY'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

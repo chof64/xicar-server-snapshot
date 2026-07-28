@@ -17,7 +17,8 @@ public_html/storage
 public_html/hot
 
 storage/*.key
-.env
+# Environment files
+.env.coolify
 Homestead.yaml
 Homestead.json
 /.vagrant
