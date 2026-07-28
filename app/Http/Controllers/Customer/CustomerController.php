@@ -32,7 +32,7 @@ class CustomerController extends Controller
 
         return CustomerLogic::withLock($user->id, function () use ($user, $validated, $settings) {
             $customerID = $user->id;
-            $existingBooking = Booking::where('customer_id', $customerID)
+            $existingBooking = $user->customerProfile->bookings()
                 ->whereIn('status', ['pending', 'scheduled', 'in_progress'])
                 ->first();
 
@@ -210,12 +210,11 @@ class CustomerController extends Controller
         });
     }
 
-    public function getBookingHistory(Request $request)
+    public function getBookingHistory()
     {
-        $user = $request->user();
-        $customerID = $user['user_id'];
+        $user = auth('api')->user()->load('customerProfile');
 
-        $bookings = Booking::where('customer_id', $customerID)
+        $bookings = $user->driverProfile->booking()
             ->whereNotNull('driver_id')
             ->with(['driver.driverProfile', 'ratings'])
             ->orderBy('created_at', 'desc')
