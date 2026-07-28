@@ -6,7 +6,7 @@ enum CampaignTrigger: string
 {
     case DriverLogin = 'driver_login';
     case CustomerLogin = 'customer_login';
-    case DriverApplicationApproval = 'driver_application_approval';
+    case DriverRegistration = 'driver_registration';
     case CustomerRegistration = 'customer_registration';
 
     public static function values(): array

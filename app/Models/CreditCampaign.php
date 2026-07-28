@@ -13,6 +13,7 @@ class CreditCampaign extends Model
         'trigger_type',
         'starts_at',
         'ends_at',
+        'remaining_redemptions',
         'is_active',
     ];
 
@@ -36,5 +37,13 @@ class CreditCampaign extends Model
     public function scopeForTrigger(Builder $query, string $trigger): Builder
     {
         return $query->where('trigger_type', $trigger);
+    }
+
+    public function hasAvailableStock(): bool
+    {
+        if (is_null($this->remaining_redemptions)) {
+            return true;
+        }
+        return $this->remaining_redemptions > 0;
     }
 }

@@ -6,7 +6,7 @@ use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
 use App\Models\DriverData\DriverProfile;
 
-class DriverApprovedEvent
+class DriverRegisteredEvent
 {
     use Dispatchable, SerializesModels;
 

@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('trigger_type')->index();
             $table->dateTime('starts_at')->nullable();
             $table->dateTime('ends_at')->nullable();
+            $table->unsignedInteger('remaining_redemptions')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();
         });

@@ -2,26 +2,20 @@
 
 namespace App\Listeners;
 
-use App\Events\DriverApprovedEvent;
+use App\Events\DriverRegisteredEvent;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
-use App\Services\CampaignService;
+use App\Facades\CampaignService;
+use App\Enums\CampaignTrigger;
 
 class ProcessDriverCampaignListener
 {
-    /**
-     * Create the event listener.
-     */
-    public function __construct(private CampaignService $campaignService)
+    public function handle(DriverRegisteredEvent $event): void
     {
-        //
-    }
-
-    /**
-     * Handle the event.
-     */
-    public function handle(DriverApprovedEvent $event): void
-    {
-        //
+        CampaignService::processTrigger(
+            $event->driverProfile->user,
+            $event->driverProfile,
+            CampaignTrigger::DriverRegistration->value,
+        );
     }
 }

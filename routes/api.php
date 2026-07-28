@@ -46,7 +46,6 @@ Route::middleware(['auth.user', 'maintenance'])->group(function () {
     });
 
     Route::prefix('/customer/me')->name('customer.')->group(function () {
-        Route::get('/', [CustomerProfileController::class, 'details'])->name('details');
         Route::post('/update', [CustomerProfileController::class, 'updateOrCreateProfile'])->name('updateOrCreateProfile');
     });
 

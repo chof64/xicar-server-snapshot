@@ -2,20 +2,17 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Events\CustomerRegisteredEvent;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Http\Requests\CustomerProfileRequest;
 use App\Http\Resources\Client\CustomerResource;
 use App\Services\Resolvers\Customer\CustomerContextResolver;
 use Illuminate\Support\Facades\DB;
-use App\Services\AttachmentService;
+use App\Facades\AttachmentService;
 
 class CustomerProfileController extends Controller
 {
-    public function __construct(
-        private AttachmentService $attachmentService,
-    ) {}
-
     public function updateOrCreateProfile(CustomerProfileRequest $request)
     {
         $user = auth('api')->user();
@@ -27,19 +24,22 @@ class CustomerProfileController extends Controller
             );
             if (!$customerProfile->wasRecentlyCreated) {
                 foreach ($customerProfile->attachments as $attachment) {
-                    $this->attachmentService->delete($attachment);
+                    AttachmentService::delete($attachment);
                 }
+            } else {
+                DB::afterCommit(function () use ($customerProfile) {
+                    CustomerRegisteredEvent::dispatch($customerProfile);
+                });
             }
 
             if (!empty($validated['profile_picture'])) {
-                $this->attachmentService->store(
+                AttachmentService::store(
                     $customerProfile,
                     $validated['profile_picture'],
                     'profile_picture',
                     'public',
                 );
             }
-            
         });
 
         return response()->json([

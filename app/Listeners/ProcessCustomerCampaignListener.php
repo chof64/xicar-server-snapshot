@@ -2,25 +2,18 @@
 
 namespace App\Listeners;
 
-use App\Events\CustomerRegisterEvent;
-use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Queue\InteractsWithQueue;
+use App\Enums\CampaignTrigger;
+use App\Events\CustomerRegisteredEvent;
+use App\Facades\CampaignService;
 
 class ProcessCustomerCampaignListener
 {
-    /**
-     * Create the event listener.
-     */
-    public function __construct()
+    public function handle(CustomerRegisteredEvent $event): void
     {
-        //
-    }
-
-    /**
-     * Handle the event.
-     */
-    public function handle(CustomerRegisterEvent $event): void
-    {
-        //
+        CampaignService::processTrigger(
+            $event->customerProfile->user,
+            $event->customerProfile,
+            CampaignTrigger::CustomerRegistration->value,
+        );
     }
 }

@@ -10,6 +10,7 @@ class DriverContextResolver
         private DriverApplicationResolver $applicationResolver,
         private DriverDutyResolver $dutyResolver,
         private AppConfigResolver $appResolver,
+        private DriverCampaignResolver $campaignResolver,
     ){}
 
     public function resolve($user): array
@@ -18,6 +19,7 @@ class DriverContextResolver
             'app_config' => $this->appResolver->resolve($user),
             'driver_application_status' => $this->applicationResolver->resolve($user),
             'duty_status' => $this->dutyResolver->resolve($user),
+            'login_rewards' => $this->campaignResolver->resolve($user),
         ];
     }
 }

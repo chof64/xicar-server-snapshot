@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Driver;
 
+use App\Events\DriverRegisteredEvent;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\DriverProfileRequest;
 use App\Http\Requests\DriverApplicationRequest;
@@ -50,6 +51,12 @@ class DriverProfileController extends Controller
             ]);
 
             $this->updateAttachments($driverApplication, $validated);
+
+            if ($driverProfile->wasRecentlyCreated) {
+                DB::afterCommit(function () use ($driverProfile) {
+                    DriverRegisteredEvent::dispatch($driverProfile);
+                });
+            }
         });
 
         return response()->json([
