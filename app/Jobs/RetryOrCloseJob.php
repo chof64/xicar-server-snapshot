@@ -47,6 +47,7 @@ class RetryOrCloseJob implements ShouldQueue
         $radiusSteps = $settings->BookingSearchRadii;
 
         if ($retry >= $settings->BookingSearchMaxRetry) {
+            $this->booking->refresh();
             RedisJson::patch(BookingLogic::getJsonStateKey($this->booking->id), '$.status', 'closed');
             Redis::expire(BookingLogic::getJsonStateKey($this->booking->id), 600);
             $booking = Booking::find($this->booking->id);
