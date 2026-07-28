@@ -31,7 +31,7 @@ class CustomerProfileController extends Controller
                 }
             }
 
-            if (isset($validated['profile_picture']) && $validated['profile_picture']) {
+            if (!empty($validated['profile_picture'])) {
                 $this->attachmentService->store(
                     $customerProfile,
                     $validated['profile_picture'],
