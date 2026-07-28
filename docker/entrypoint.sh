@@ -15,6 +15,4 @@ if [ ! -e public/storage ]; then
     php artisan storage:link --no-interaction
 fi
 
-php artisan optimize:clear --no-interaction
-
 exec "$@"

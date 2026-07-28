@@ -54,7 +54,7 @@ RUN --mount=type=cache,target=/root/.npm \
     && npm run build \
     && rm -rf node_modules
 
-FROM php-base AS runtime
+FROM php-base AS app-runtime
 
 ENV APP_ENV=production \
     APP_DEBUG=false \
@@ -76,4 +76,15 @@ USER www-data
 EXPOSE 8080
 
 ENTRYPOINT ["/app/docker/entrypoint.sh"]
+
+FROM app-runtime AS web
 CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
+
+FROM app-runtime AS queue
+CMD ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90", "--max-jobs=500", "--max-time=3600"]
+
+FROM app-runtime AS scheduler
+CMD ["php", "artisan", "schedule:work"]
+
+FROM app-runtime AS reverb
+CMD ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
