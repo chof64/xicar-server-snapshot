@@ -21,7 +21,7 @@ class BookingFoundEvent implements ShouldBroadcast
         public string $phoneNumber,
         public string $profilePictureUrl,
         public $driverID,
-        public string $additionalInstructions,
+        public ?string $additionalInstructions,
     ) {}
 
     /**
