@@ -53,7 +53,7 @@
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
-            "@php artisan migrate --force",
+            "@migrate:deploy",
             "npm install",
             "npm run build"
         ],
@@ -78,6 +78,18 @@
             "@php artisan config:clear --ansi",
             "@lint:check",
             "@php artisan test"
+        ],
+        "migrate": [
+            "@php artisan migrate"
+        ],
+        "migrate:deploy": [
+            "@php artisan migrate --force --no-interaction"
+        ],
+        "seed:settings": [
+            "@php artisan db:seed --class=Database\\Seeders\\System\\SettingsSeeder --force"
+        ],
+        "seed:system": [
+            "@php artisan db:seed --class=Database\\Seeders\\System\\SystemSeeder --force"
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",

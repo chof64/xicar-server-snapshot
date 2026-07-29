@@ -22,7 +22,7 @@ FROM dunglas/frankenphp:1-php8.4-bookworm AS php-base
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
     apt-get update \
-    && apt-get install -y --no-install-recommends curl wget \
+    && apt-get install -y --no-install-recommends curl procps wget \
     && install-php-extensions \
         bcmath \
         exif \
@@ -128,7 +128,9 @@ RUN mkdir -p \
     && APP_KEY=base64:dGVzdGtleWZvcnN3YWdnZXJidWlsZG9ubHk= \
         php artisan l5-swagger:generate --no-interaction \
     && chown -R www-data:www-data bootstrap/cache storage \
-    && chmod +x /app/docker/entrypoint.sh
+    && chmod +x /app/docker/entrypoint.sh \
+        /app/docker/healthcheck-queue.sh \
+        /app/docker/healthcheck-reverb.sh
 
 USER www-data
 
@@ -148,10 +150,16 @@ CMD ["frankenphp", "run"]
 
 FROM app-runtime AS queue
 
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD ["/app/docker/healthcheck-queue.sh"]
+
 CMD ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90", "--max-jobs=500", "--max-time=3600"]
 
 FROM app-runtime AS reverb
 
 EXPOSE 8080
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD ["/app/docker/healthcheck-reverb.sh"]
 
 CMD ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]

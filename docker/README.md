@@ -12,11 +12,11 @@ different Docker **build target** (`--target`).
 
 ## Coolify services
 
-| Service | Build target | Process | Port |
-| ------- | ------------ | ------- | ---- |
-| web | `web` | `frankenphp run` | `8080` |
-| queue | `queue` | `php artisan queue:work` | — |
-| reverb | `reverb` | `php artisan reverb:start` | `8080` |
+| Service | Build target | Process | Port | Health check |
+| ------- | ------------ | ------- | ---- | ------------ |
+| web | `web` | `frankenphp run` | `8080` | `GET /up` (Laravel) |
+| queue | `queue` | `php artisan queue:work` | — | `pgrep` worker process |
+| reverb | `reverb` | `php artisan reverb:start` | `8080` | `GET /up` (Reverb) |
 
 In Coolify, set **Docker Build Target** (or equivalent) on each service:
 
@@ -45,9 +45,9 @@ php-base    dunglas/frankenphp:1-php8.4-bookworm + PHP extensions
   ├── vendor     composer install --no-dev --optimize-autoloader --classmap-authoritative
   ├── frontend   npm ci + vite build (separate, source-only layer invalidation)
   └── app-runtime   shared runtime base (vendor + assets + source)
-        ├── web      frankenphp + Caddyfile + healthcheck
-        ├── queue    queue:work
-        └── reverb   reverb:start on :8080
+        ├── web      frankenphp + Caddyfile + healthcheck (/up)
+        ├── queue    queue:work + healthcheck (process)
+        └── reverb   reverb:start on :8080 + healthcheck (/up)
 ```
 
 ### Why split `frontend` from `vendor`
@@ -74,6 +74,29 @@ Three BuildKit cache mounts keep rebuilds fast:
 Without these, every build re-downloads hundreds of MB. Coolify rebuilds each
 service separately on deploy; layer cache on the server speeds up subsequent
 builds after the first service finishes.
+
+## Health checks
+
+Each Coolify target defines a `HEALTHCHECK` in the Dockerfile. Coolify runs
+these inside the container (curl/wget/pgrep must be present — they are installed
+in the `php-base` stage).
+
+| Target | Script / probe | What it verifies |
+| ------ | ---------------- | ---------------- |
+| `web` | `curl http://localhost:8080/up` | FrankenPHP + Laravel boot |
+| `queue` | `docker/healthcheck-queue.sh` | `queue:work` process is alive |
+| `reverb` | `docker/healthcheck-reverb.sh` | Reverb HTTP server responds on `/up` |
+
+**Queue:** Laravel does not ship a `queue:status` command (unlike Horizon's
+`horizon:status`). The queue check confirms the worker process is running; it
+does not prove Redis connectivity or job throughput. For deeper monitoring, use
+`php artisan queue:monitor` on a schedule or an external APM.
+
+**Reverb:** Reverb exposes its own `GET /up` route (not Laravel's `/up`). The
+script honours `REVERB_SERVER_PORT` and `REVERB_SERVER_PATH` if you change them.
+
+Enable health checks in Coolify per service, or rely on the Dockerfile
+`HEALTHCHECK` (Dockerfile takes precedence when both are set).
 
 ## Local development
 
