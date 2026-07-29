@@ -92,3 +92,15 @@ docker history xicar-server:web
 - **Re-running `composer install` inside the `app-runtime` stage.** The
   vendor tree is COPYed from the `vendor` stage and not reinstalled, which
   keeps Composer out of the runtime image entirely.
+
+## Firebase Admin credentials (FCM)
+
+`FIREBASE_CREDENTIALS` is the single credential input for the server-side
+Firebase Admin SDK. Kreait accepts either a filesystem path or the raw
+minified contents of the service-account JSON file on a single line (the
+value must start with `{` for the package to detect the JSON form).
+
+Recommended production setup: paste the minified service-account JSON
+directly into `FIREBASE_CREDENTIALS` in Coolify and remove any
+`/app/storage/app/firebase-auth.json` volume mount. No Docker, PHP, or
+entrypoint changes are required for the JSON form.

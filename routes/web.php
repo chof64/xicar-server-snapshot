@@ -3,10 +3,8 @@
 use App\Http\Controllers\BookingsController;
 use App\Http\Controllers\DriverRegistrationsController;
 use App\Http\Controllers\LoginController;
-use App\Http\Controllers\MiddlewareTestController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/test/login', [MiddlewareTestController::class, 'login'])->name('test.login');
 Route::get('/', [LoginController::class, 'login'])->name('login');
 Route::get('/admin/dashboard', [LoginController::class, 'dashboard'])->name('admin.dashboard');
 Route::get('/admin/bookings', [BookingsController::class, 'index'])->name('admin.bookings.index');
@@ -21,20 +19,3 @@ Route::post('/admin/driver/registration/{uid}/appeal/resolve', [DriverRegistrati
 Route::get('/admin/reports', [DriverRegistrationsController::class, 'reportsIndex'])->name('admin.reports.index');
 Route::get('/admin/driver/tracking', [DriverRegistrationsController::class, 'tracking'])->name('admin.driver.tracking');
 Route::get('/admin/driver/tracking/data', [DriverRegistrationsController::class, 'trackingData'])->name('admin.driver.tracking.data');
-
-Route::middleware('firebase.auth')->group(function () {
-    Route::get('/test/auth-test', [MiddlewareTestController::class, 'authIndex'])->name('test.auth.index');
-    Route::get('/test/dashboard', [MiddlewareTestController::class, 'dashboard'])->name('dashboard');
-
-    Route::middleware('role:driver')->group(function () {
-        Route::get('/test/driver/driver-test', [MiddlewareTestController::class, 'driverIndex'])->name('test.driver.index');
-    });
-
-    Route::middleware('role:admin')->group(function () {
-        Route::get('/test/admin/admin-test', [MiddlewareTestController::class, 'adminIndex'])->name('test.admin.index');
-    });
-
-    Route::middleware('role:customer')->group(function () {
-        Route::get('/test/customer/customer-test', [MiddlewareTestController::class, 'customerIndex'])->name('test.customer.index');
-    });
-});

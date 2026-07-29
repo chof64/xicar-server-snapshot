@@ -3,7 +3,6 @@
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use App\Http\Middleware\MaintenanceMiddleware;
-use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\UserMiddleware;
 use App\Http\Middleware\EnsureServiceAccess;
 use Illuminate\Foundation\Application;
@@ -24,7 +23,6 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->encryptCookies(except: [
             'appearance',
             'sidebar_state',
-            'firebase_token',
         ]);
 
         $middleware->web(append: [
