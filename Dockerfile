@@ -42,6 +42,7 @@ WORKDIR /app
 
 COPY composer.json composer.lock ./
 
+# Install vendor packages without scripts so the source tree is not needed yet.
 RUN --mount=type=cache,target=/root/.composer/cache \
     composer install \
         --no-dev \
@@ -51,6 +52,19 @@ RUN --mount=type=cache,target=/root/.composer/cache \
         --prefer-dist \
         --optimize-autoloader \
         --classmap-authoritative
+
+# Bring in the application source and regenerate the classmap against it.
+# Without this step the authoritative classmap produced above is frozen against
+# an empty `app/` directory (only composer.json/composer.lock were present when
+# `composer install` ran), so any class added in `app/` is invisible to the
+# runtime and `class_exists()` returns false even when the file is on disk.
+COPY . .
+
+RUN --mount=type=cache,target=/root/.composer/cache \
+    composer dump-autoload \
+        --no-dev \
+        --classmap-authoritative \
+        --no-interaction
 
 # ---------- Frontend assets (Vite build) ----------
 # Wayfinder invokes `php artisan wayfinder:generate` during Vite's build, so
