@@ -21,7 +21,9 @@ FROM dunglas/frankenphp:1-php8.4-bookworm AS php-base
 
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
-    install-php-extensions \
+    apt-get update \
+    && apt-get install -y --no-install-recommends curl wget \
+    && install-php-extensions \
         bcmath \
         exif \
         gd \
@@ -154,6 +156,8 @@ ENTRYPOINT ["/app/docker/entrypoint.sh"]
 FROM app-runtime AS web
 COPY Caddyfile /etc/caddy/Caddyfile
 EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+    CMD ["curl", "-fsS", "http://localhost:8080/up"]
 CMD ["frankenphp", "run"]
 
 FROM app-runtime AS queue
