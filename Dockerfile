@@ -36,6 +36,10 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
 # ---------- Composer dependencies (no dev) ----------
 FROM php-base AS vendor
 
+# Set to "true" on beta/staging Coolify builds to include Swagger UI at
+# /api/documentation. Production builds should leave this at the default false.
+ARG INSTALL_SWAGGER=false
+
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 WORKDIR /app
@@ -60,11 +64,29 @@ RUN --mount=type=cache,target=/root/.composer/cache \
 # runtime and `class_exists()` returns false even when the file is on disk.
 COPY . .
 
+# Optionally add l5-swagger for beta images only. It stays in require-dev in the
+# repo for local development; this step installs only l5-swagger and its runtime
+# dependencies without pulling in other dev tools (PHPUnit, Sail, etc.).
 RUN --mount=type=cache,target=/root/.composer/cache \
-    composer dump-autoload \
+    if [ "$INSTALL_SWAGGER" = "true" ]; then \
+        composer require darkaonline/l5-swagger:"*" \
+            --no-update \
+            --no-interaction \
+            --no-scripts \
+            --no-progress && \
+        composer update darkaonline/l5-swagger \
+            --with-dependencies \
+            --no-dev \
+            --no-interaction \
+            --no-scripts \
+            --no-progress \
+            --prefer-dist; \
+    fi \
+    && composer dump-autoload \
         --no-dev \
         --classmap-authoritative \
-        --no-interaction
+        --no-interaction \
+        --no-scripts
 
 # ---------- Frontend assets (Vite build) ----------
 # Wayfinder invokes `php artisan wayfinder:generate` during Vite's build, so

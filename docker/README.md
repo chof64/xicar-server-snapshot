@@ -17,6 +17,41 @@ In production Coolify builds each role from the same Dockerfile via
 `--target web`, `--target queue`, etc. Locally the reference Compose file
 `docker-compose.coolify.yml` brings the whole stack up with one command.
 
+### Swagger UI (beta only)
+
+`l5-swagger` lives in `composer.json` `require-dev` for local development.
+Production images use `composer install --no-dev`, so Swagger is excluded by
+default.
+
+For **beta/staging** deployments, set this Docker build argument in Coolify:
+
+```
+INSTALL_SWAGGER=true
+```
+
+| Environment | Build arg           | `/api/documentation` |
+| ----------- | ------------------- | -------------------- |
+| Production  | (unset / `false`)   | Not available        |
+| Beta        | `INSTALL_SWAGGER=true` | Available         |
+
+Local beta emulation (already set in `docker-compose.coolify.yml`):
+
+```bash
+docker compose -f docker-compose.coolify.yml up --build
+```
+
+Manual prod-like build (no Swagger):
+
+```bash
+docker build --target web -t xicar-server:web .
+```
+
+Manual beta build (with Swagger):
+
+```bash
+docker build --build-arg INSTALL_SWAGGER=true --target web -t xicar-server:web .
+```
+
 ## Build stages
 
 ```

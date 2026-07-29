@@ -16,6 +16,9 @@ services:
     build:
       context: .
       target: web
+      args:
+        # Match beta Coolify: Swagger UI at /api/documentation
+        INSTALL_SWAGGER: "true"
     image: xicar-server:web
     restart: unless-stopped
     env_file: .env.coolify
