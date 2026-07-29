@@ -8,7 +8,7 @@ Docker 23+).
 
 | Target       | Process                              | Default port |
 | ------------ | ------------------------------------ | ------------ |
-| `web`        | `frankenphp run`                     | `8080`       |
+| `web`        | `frankenphp run` (Caddyfile)         | `8080`       |
 | `queue`      | `php artisan queue:work`             | —            |
 | `scheduler`  | `php artisan schedule:work`          | —            |
 | `reverb`     | `php artisan reverb:start`           | `8081`       |

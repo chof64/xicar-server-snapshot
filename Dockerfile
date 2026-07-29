@@ -116,8 +116,9 @@ ENTRYPOINT ["/app/docker/entrypoint.sh"]
 
 # ---------- Targets ----------
 FROM app-runtime AS web
+COPY Caddyfile /etc/caddy/Caddyfile
 EXPOSE 8080
-CMD ["frankenphp", "run", "--root", "/app/public", "--port", "8080"]
+CMD ["frankenphp", "run"]
 
 FROM app-runtime AS queue
 CMD ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90", "--max-jobs=500", "--max-time=3600"]
