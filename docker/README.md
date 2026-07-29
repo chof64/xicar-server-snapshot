@@ -17,45 +17,8 @@ In production Coolify builds each role from the same Dockerfile via
 `--target web`, `--target queue`, etc. Locally the reference Compose file
 `docker-compose.coolify.yml` brings the whole stack up with one command.
 
-### Swagger UI (beta only)
-
-`l5-swagger` lives in `composer.json` `require-dev` for local development.
-Production images use `composer install --no-dev`, so Swagger is excluded by
-default.
-
-For **beta/staging** deployments, set this Docker build argument in Coolify:
-
-```
-INSTALL_SWAGGER=true
-```
-
-| Environment | Build arg           | `/api/documentation` |
-| ----------- | ------------------- | -------------------- |
-| Production  | (unset / `false`)   | Not available        |
-| Beta        | `INSTALL_SWAGGER=true` | Available         |
-
-The OpenAPI spec (`storage/api-docs/api-docs.json`) is not baked into the
-image (it is gitignored and listed in `.dockerignore`). Beta images generate
-it at build time and again on each web container start so `/docs?api-docs.json`
-is always available to Swagger UI.
-
-Local beta emulation (already set in `docker-compose.coolify.yml`):
-
-```bash
-docker compose -f docker-compose.coolify.yml up --build
-```
-
-Manual prod-like build (no Swagger):
-
-```bash
-docker build --target web -t xicar-server:web .
-```
-
-Manual beta build (with Swagger):
-
-```bash
-docker build --build-arg INSTALL_SWAGGER=true --target web -t xicar-server:web .
-```
+Swagger UI is available at `/api/documentation`. The OpenAPI spec is generated
+once during the image build (see the `app-runtime` stage in the Dockerfile).
 
 ## Build stages
 

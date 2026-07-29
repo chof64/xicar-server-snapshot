@@ -10,6 +10,7 @@
     "license": "MIT",
     "require": {
         "php": "^8.3",
+        "darkaonline/l5-swagger": "*",
         "inertiajs/inertia-laravel": "^3.0",
         "kreait/firebase-php": "^8.2",
         "kreait/laravel-firebase": "^7.2",
@@ -26,7 +27,6 @@
         "tightenco/ziggy": "^2.6"
     },
     "require-dev": {
-        "darkaonline/l5-swagger": "*",
         "fakerphp/faker": "^1.24",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",

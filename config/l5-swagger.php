@@ -177,8 +177,7 @@ return [
              * Allows to generate specs either for OpenAPI 3.0.0 or OpenAPI 3.1.0.
              * By default the spec will be in version 3.0.0
              */
-            // Use a string default so this config file can load without l5-swagger
-            // installed (it is a require-dev package and absent in production images).
+            // Use a string default so config can load during composer scripts.
             'open_api_spec_version' => env('L5_SWAGGER_OPEN_API_SPEC_VERSION', '3.0.0'),
         ],
 
