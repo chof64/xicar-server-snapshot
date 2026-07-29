@@ -17,8 +17,13 @@ public_html/storage
 public_html/hot
 
 storage/*.key
-# Environment files
+# Environment files (also excluded from Docker build context via .dockerignore)
+.env
+.env.*
+!.env.example
 .env.coolify
+.env.backup
+.env.production
 Homestead.yaml
 Homestead.json
 /.vagrant
@@ -26,8 +31,6 @@ Homestead.json
 
 /public/build
 /storage/pail
-.env.backup
-.env.production
 .phpactor.json
 auth.json
 
