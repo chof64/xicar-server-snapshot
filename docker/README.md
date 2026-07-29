@@ -1,21 +1,39 @@
 # Docker build
 
-The Xicar server ships as a single multi-stage Dockerfile that produces four
-runtime targets, one per Laravel process. BuildKit is required (it ships with
-Docker 23+).
+The Xicar server ships as a single multi-stage Dockerfile with three
+Coolify build targets (web, queue, reverb). BuildKit is required (it ships
+with Docker 23+).
 
-## Targets
+Deploy path: push to the `snapshot` branch → Coolify builds from this
+Dockerfile → three containers (web, queue, reverb).
 
-| Target       | Process                              | Default port |
-| ------------ | ------------------------------------ | ------------ |
-| `web`        | `frankenphp run` (Caddyfile)         | `8080`       |
-| `queue`      | `php artisan queue:work`             | —            |
-| `scheduler`  | `php artisan schedule:work`          | —            |
-| `reverb`     | `php artisan reverb:start`           | `8081`       |
+Coolify does **not** support custom start commands, so each service uses a
+different Docker **build target** (`--target`).
 
-In production Coolify builds each role from the same Dockerfile via
-`--target web`, `--target queue`, etc. Locally the reference Compose file
-`docker-compose.coolify.yml` brings the whole stack up with one command.
+## Coolify services
+
+| Service | Build target | Process | Port |
+| ------- | ------------ | ------- | ---- |
+| web | `web` | `frankenphp run` | `8080` |
+| queue | `queue` | `php artisan queue:work` | — |
+| reverb | `reverb` | `php artisan reverb:start` | `8080` |
+
+In Coolify, set **Docker Build Target** (or equivalent) on each service:
+
+- Web service → `web`
+- Queue service → `queue`
+- Reverb service → `reverb`
+
+Do **not** run a scheduler container until scheduled tasks are defined in
+`routes/console.php` or `bootstrap/app.php` `->withSchedule()`.
+
+### Environment variables
+
+- Shared runtime env from Coolify secrets (same keys as `.env.example`).
+- `RUN_MIGRATIONS=true` on **web only**; `false` on queue and reverb (optional
+  safeguard — workers already skip migrations via the entrypoint).
+- `VITE_REVERB_*` / `REVERB_*` as **Docker build-time** env vars if compiled
+  assets must point at production WebSocket URLs (baked in during `npm run build`).
 
 Swagger UI is available at `/api/documentation`. The OpenAPI spec is generated
 once during the image build (see the `app-runtime` stage in the Dockerfile).
@@ -26,11 +44,10 @@ once during the image build (see the `app-runtime` stage in the Dockerfile).
 php-base    dunglas/frankenphp:1-php8.4-bookworm + PHP extensions
   ├── vendor     composer install --no-dev --optimize-autoloader --classmap-authoritative
   ├── frontend   npm ci + vite build (separate, source-only layer invalidation)
-  └── app-runtime
-        ├── web
-        ├── queue
-        ├── scheduler
-        └── reverb
+  └── app-runtime   shared runtime base (vendor + assets + source)
+        ├── web      frankenphp + Caddyfile + healthcheck
+        ├── queue    queue:work
+        └── reverb   reverb:start on :8080
 ```
 
 ### Why split `frontend` from `vendor`
@@ -54,47 +71,43 @@ Three BuildKit cache mounts keep rebuilds fast:
 - `/root/.composer/cache` — Composer download cache (in `vendor`)
 - `/root/.npm` — npm cache (in `frontend`)
 
-Without these, every build re-downloads hundreds of MB.
+Without these, every build re-downloads hundreds of MB. Coolify rebuilds each
+service separately on deploy; layer cache on the server speeds up subsequent
+builds after the first service finishes.
 
 ## Local development
 
+Day-to-day development uses `composer dev` (PHP server + queue listener +
+Vite). To smoke-test a target locally:
+
 ```bash
-# Build all four targets and start them
-docker compose -f docker-compose.coolify.yml up --build
-
-# Rebuild only the web target after a PHP change
 docker build --target web -t xicar-server:web .
-
-# Smoke-test the image directly
-docker run --rm -p 8080:8080 --env-file .env.coolify xicar-server:web
+docker run --rm -p 8080:8080 --env-file .env xicar-server:web
 ```
 
 ## Adding a new PHP extension
 
-Edit the `install-php-extensions` list in the `php-base` stage. All four
-runtime targets inherit it, so one edit covers all roles.
+Edit the `install-php-extensions` list in the `php-base` stage. All three
+targets inherit it via `app-runtime`.
 
 ## Layer debugging
 
 ```bash
-# See which lines invalidate which layers
-docker build --progress=plain -t xicar-server:web . 2>&1 | less
-
-# Inspect a single layer
+docker build --progress=plain --target web -t xicar-server:web . 2>&1 | less
 docker history xicar-server:web
 ```
 
 ## Common pitfalls
 
+- **Wrong build target.** Queue/reverb will not start correctly if built with
+  `--target web` (or vice versa). Match the target to the Coolify service role.
 - **Forgetting to set `DOCKER_BUILDKIT=1`.** Without BuildKit the cache
   mounts are silently ignored and you lose most of the speed-up. Docker
   23+ enables it by default.
-- **Mounting `.env.coolify` into the image.** It is excluded via
-  `.dockerignore`; values reach the container at runtime through Coolify
-  or `env_file:`.
-- **Re-running `composer install` inside the `app-runtime` stage.** The
-  vendor tree is COPYed from the `vendor` stage and not reinstalled, which
-  keeps Composer out of the runtime image entirely.
+- **Mounting `.env` into the image.** It is excluded via `.dockerignore`;
+  values reach the container at runtime through Coolify env/secrets.
+- **Migrations on workers.** Only the web target runs migrations on start
+  (`frankenphp` in the entrypoint). Queue and reverb targets skip them.
 
 ## Firebase Admin credentials (FCM)
 

@@ -2,11 +2,11 @@
 #
 # Multi-stage build for the Xicar server.
 #
-# Final stages (select with --target):
-#   web       -> FrankenPHP serving HTTP on :8080
-#   queue     -> php artisan queue:work
-#   scheduler -> php artisan schedule:work
-#   reverb    -> php artisan reverb:start
+# Produces one shared runtime base (`app-runtime`) plus three Coolify targets.
+# Set the build target per Coolify service (Coolify does not support CMD override):
+#   web    -> --target web
+#   queue  -> --target queue
+#   reverb -> --target reverb
 #
 # Notes
 # -----
@@ -134,19 +134,24 @@ USER www-data
 
 ENTRYPOINT ["/app/docker/entrypoint.sh"]
 
-# ---------- Targets ----------
+# ---------- Coolify targets (set --target per service) ----------
 FROM app-runtime AS web
+
 COPY Caddyfile /etc/caddy/Caddyfile
+
 EXPOSE 8080
+
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
     CMD ["curl", "-fsS", "http://localhost:8080/up"]
+
 CMD ["frankenphp", "run"]
 
 FROM app-runtime AS queue
+
 CMD ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90", "--max-jobs=500", "--max-time=3600"]
 
-FROM app-runtime AS scheduler
-CMD ["php", "artisan", "schedule:work"]
-
 FROM app-runtime AS reverb
+
+EXPOSE 8080
+
 CMD ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
