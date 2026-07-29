@@ -1,5 +1,7 @@
 # xicar-server-snapshot
 
+chuchu
+
 This repository is a deployment-friendly mirror of `xicar-app/xicar-server`.
 The original upstream cannot be forked and we don't control it, so we keep a
 deployable copy here on the `snapshot` branch and mirror-push it back to the
