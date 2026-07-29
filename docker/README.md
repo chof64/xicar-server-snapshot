@@ -34,6 +34,11 @@ INSTALL_SWAGGER=true
 | Production  | (unset / `false`)   | Not available        |
 | Beta        | `INSTALL_SWAGGER=true` | Available         |
 
+The OpenAPI spec (`storage/api-docs/api-docs.json`) is not baked into the
+image (it is gitignored and listed in `.dockerignore`). Beta images generate
+it at build time and again on each web container start so `/docs?api-docs.json`
+is always available to Swagger UI.
+
 Local beta emulation (already set in `docker-compose.coolify.yml`):
 
 ```bash

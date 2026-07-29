@@ -122,6 +122,8 @@ RUN mkdir -p \
 # ---------- Runtime ----------
 FROM php-base AS app-runtime
 
+ARG INSTALL_SWAGGER=false
+
 ENV APP_ENV=production \
     APP_DEBUG=false \
     LOG_CHANNEL=stderr \
@@ -138,6 +140,7 @@ COPY                 .                     .
 
 RUN mkdir -p \
         bootstrap/cache \
+        storage/api-docs \
         storage/app/private \
         storage/framework/cache/data \
         storage/framework/sessions \
@@ -145,6 +148,10 @@ RUN mkdir -p \
         storage/framework/views \
         storage/logs \
     && php artisan package:discover --ansi \
+    && if [ "$INSTALL_SWAGGER" = "true" ]; then \
+        APP_KEY=base64:dGVzdGtleWZvcnN3YWdnZXJidWlsZG9ubHk= \
+            php artisan l5-swagger:generate --no-interaction; \
+    fi \
     && chown -R www-data:www-data bootstrap/cache storage \
     && chmod +x /app/docker/entrypoint.sh
 

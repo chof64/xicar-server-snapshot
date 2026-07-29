@@ -25,4 +25,11 @@ fi
 
 php artisan migrate --force --no-interaction
 
+# l5-swagger is optional (beta images only). The generated spec is gitignored
+# and excluded from the image via .dockerignore, so regenerate it on web boot.
+if [ "$1" = "frankenphp" ] && [ -d vendor/darkaonline/l5-swagger ]; then
+    mkdir -p storage/api-docs
+    php artisan l5-swagger:generate --no-interaction
+fi
+
 exec "$@"
