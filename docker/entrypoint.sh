@@ -1,11 +1,8 @@
 #!/bin/sh
 set -eu
 
-# Storage directories are created during the image build. Here we only need
-# the symlink for `public/storage` -> `storage/app/public` and then exec the
-# container's main process.
-if [ ! -e public/storage ]; then
-    php artisan storage:link --no-interaction
-fi
-
+# User uploads go to S3 (see FILESYSTEM_DISK in .env), so the app does not
+# need the `public/storage` -> `storage/app/public` symlink that
+# `php artisan storage:link` would create. Skipping it avoids the
+# `symlink(): Permission denied` error at container start.
 exec "$@"

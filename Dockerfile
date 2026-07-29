@@ -75,7 +75,6 @@ COPY --from=vendor /app/vendor ./vendor
 RUN mkdir -p \
         bootstrap/cache \
         storage/app/private \
-        storage/app/public \
         storage/framework/cache/data \
         storage/framework/sessions \
         storage/framework/views \
@@ -102,7 +101,6 @@ COPY                 .                     .
 RUN mkdir -p \
         bootstrap/cache \
         storage/app/private \
-        storage/app/public \
         storage/framework/cache/data \
         storage/framework/sessions \
         storage/framework/testing \
