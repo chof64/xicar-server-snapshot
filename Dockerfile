@@ -66,18 +66,21 @@ COPY package.json package-lock.json ./
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --no-audit --no-fund
 
-# Copy the application files needed by Artisan/Wayfinder and the frontend.
-COPY artisan composer.json composer.lock ./
-COPY bootstrap ./bootstrap
-COPY config ./config
-COPY routes ./routes
-COPY app ./app
-COPY resources ./resources
-COPY public ./public
-COPY vite.config.ts tsconfig.json ./
+# Copy the complete Laravel application so Artisan boots with the same files
+# as the runtime image. Dockerignore still excludes secrets, uploads, caches,
+# Node modules, and generated frontend output.
+COPY . .
 COPY --from=vendor /app/vendor ./vendor
 
-RUN npm run build
+RUN mkdir -p \
+        bootstrap/cache \
+        storage/app/private \
+        storage/app/public \
+        storage/framework/cache/data \
+        storage/framework/sessions \
+        storage/framework/views \
+        storage/logs \
+    && npm run build
 
 # ---------- Runtime ----------
 FROM php-base AS app-runtime
