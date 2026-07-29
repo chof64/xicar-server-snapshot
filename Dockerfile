@@ -127,4 +127,4 @@ FROM app-runtime AS scheduler
 CMD ["php", "artisan", "schedule:work"]
 
 FROM app-runtime AS reverb
-CMD ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8081"]
+CMD ["php", "artisan", "reverb:start", "--host=0.0.0.0", "--port=8080"]
